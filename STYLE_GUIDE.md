@@ -1,4 +1,8 @@
-# Bunon style guide (draft, 29 Nov 2026)
+# Bunon style guide
+
+> **Chosen (29 Nov 2026): study e, navy and cream, with font pairing 1.** IBM Plex Serif for page titles, IBM Plex Sans for body, tables and numbers, and Hind Siliguri for Bangla. Direction d's layout is kept: left sidebar, order tabs and step bar, cards, tables, one primary button.
+> - **To confirm before it ships:** the flat logo and favicon (`frontend/public/`).
+> - **History:** the sections below record how the choice was made (directions a to d, then study e).
 
 The prototype's look (olive and terracotta, watercolour backgrounds, serif headings, heavy shadows, many badges) reads as AI-generated. Bunon should look like a work tool a merchandiser keeps open all day, and it must stay readable on a projector. The layout and components stay; the visual design is replaced. Three directions are built on one screen (Step 4, follow-up & rescue), so the team can pick one.
 

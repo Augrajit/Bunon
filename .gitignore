@@ -26,3 +26,6 @@ data/runtime/
 
 # Full-size source photos (only the resized copy in assets/ is published)
 data/image/
+
+# Design references from another project (screenshots): look only, never commit
+design/reference/

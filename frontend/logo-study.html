@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>বুনন logo study</title>
+    <style>
+      body { margin: 0; font-family: Inter, system-ui, sans-serif; display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+      section { padding: 40px; display: grid; gap: 28px; align-content: start; }
+      .light { background: #F8F7F3; color: #1C2420; }
+      .dark { background: #111915; color: #E7ECE8; }
+      .row { display: flex; align-items: center; gap: 24px; }
+      .logo { color: #D7191F; display: inline-block; }
+      .logo img, .logo svg { display: block; }
+      small { font-size: 14px; opacity: .75; width: 90px; }
+      .side { border: 1px solid; border-color: rgba(128,128,128,.3); border-radius: 12px; padding: 16px; width: 240px; }
+      .dark .side { background: #16211B; } .light .side { background: #fff; }
+      h2 { font-size: 16px; margin: 0; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <section class="light"><h2>Light (page #F8F7F3)</h2></section>
+    <section class="dark"><h2>Dark (page #111915)</h2></section>
+    <script type="module">
+      const svg = await (await fetch('/logo-wordmark.svg')).text();
+      for (const s of document.querySelectorAll('section')) {
+        for (const h of [24, 32, 48]) {
+          const r = document.createElement('div'); r.className = 'row';
+          r.innerHTML = `<small>${h} px tall</small><span class="logo" style="height:${h}px">${svg.replace('<svg ', `<svg height="${h}" `)}</span>`;
+          s.append(r);
+        }
+        const side = document.createElement('div'); side.className = 'side';
+        side.innerHTML = `<span class="logo" style="height:30px">${svg.replace('<svg ', '<svg height="30" ')}</span>`;
+        const r2 = document.createElement('div'); r2.className = 'row';
+        r2.innerHTML = '<small>in the sidebar</small>'; r2.append(side); s.append(r2);
+        const f = document.createElement('div'); f.className = 'row';
+        f.innerHTML = '<small>favicon 16 / 32 / 64</small>' + [16, 32, 64].map(z => `<img src="/favicon.svg" width="${z}" height="${z}">`).join('');
+        s.append(f);
+      }
+    </script>
+  </body>
+</html>

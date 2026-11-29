@@ -215,3 +215,15 @@ The material cost is the same at every factory (the exporter supplies it), so it
 - **Where:** only on the developer's machine, in the ignored `data/Documents/`. They hold real company names, addresses, phone numbers, a tax ID, PO numbers, SKUs and a brand name. They are never committed, never uploaded, never sent to an LLM, and images are never sent at all (text replacement cannot anonymise a photo).
 - **How they are used:** as research input only (RESEARCH_ASKS.md, "Evidence received"). No figure from them is in the repo and no `config.py` value changes. A later feature (fabric delivery evidence, HANDOFF §4) will use values a person types by hand and anonymises with the existing mapping, so the same companies get the same fakes.
 - **Read with:** `openpyxl` / `xlrd` installed in a scratch folder (not project requirements); the photos were viewed locally.
+
+## 10. Logo, fonts and design references (front end, 29 Nov 2026)
+
+- **Embroidered বুনন badge** (`design/logo/`): made by the Bunon team for this project. It is used only on the login page and in pitch material. How it was made (drawn or generated, and with which tool) is to be confirmed by the team before it ships.
+- **Flat app wordmark and favicon** (`frontend/public/logo-wordmark.svg`, `favicon.svg`): drawn from the badge by `tools/make_logo.py`. The letters are glyph outlines of **Noto Sans Bengali** (SIL Open Font License 1.1); the thread and needle are original paths.
+- **Fonts** (self-hosted through `@fontsource`, all SIL Open Font License 1.1):
+  - Inter;
+  - Instrument Serif;
+  - Noto Sans Bengali;
+  - Noto Sans (the earlier style study).
+- **Design references** (`design/reference/`): screenshots of another project, used only to describe a look. They are git-ignored and never committed or shipped.
+- **Login photo** (prototype, `frontend/src/assets/images/`): source to be confirmed by the product owner before it ships.

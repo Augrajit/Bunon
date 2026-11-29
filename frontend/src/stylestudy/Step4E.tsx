@@ -1,4 +1,4 @@
-// Style study, direction d: Step 4 (follow-up & rescue) in the app shell (left sidebar, order tabs, 6-step bar),
+// Style study e (navy and cream, two font pairings): Step 4 (follow-up & rescue) in the app shell (left sidebar, order tabs, 6-step bar),
 // rendered from the engine snapshot in src/fixtures/step4.json. Formats numbers only; computes none.
 import {useState} from 'react';
 import {BarChart3, Briefcase, Factory, Menu, MessageSquare, Moon, Store, Sun} from 'lucide-react';
@@ -12,7 +12,6 @@ const day = (iso: string) =>
   new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'});
 
 const STEPS = ['Intake', 'Negotiation', 'Fabric & handover', 'Follow-up & rescue', 'Gate QC', 'Track record'];
-const SOURCE: Record<string, string> = {cache: 'AI, cached answer', live: 'AI, live', template: 'Template (no AI)'};
 const NAV = [
   {label: 'Exporter', icon: Briefcase}, {label: 'Factory', icon: Factory}, {label: 'Marketplace', icon: Store},
   {label: 'Deep Math', icon: BarChart3}, {label: 'Ask Bunon', icon: MessageSquare},
@@ -22,7 +21,7 @@ function Logo() {
   return <span className="logo" aria-label="বুনন Bunon" dangerouslySetInnerHTML={{__html: logo}} />;
 }
 
-export function Step4D({mode}: {mode: 'light' | 'dark'}) {
+export function Step4E({mode}: {mode: 'light' | 'dark'}) {
   const f = data.factory;
   const [chosen, setChosen] = useState<string>(data.options.find((o) => o.allowed)?.kind ?? '');
   const lastIsToday = data.last_rescue.day === data.order.day;
@@ -62,7 +61,7 @@ export function Step4D({mode}: {mode: 'light' | 'dark'}) {
 
         <main className="content">
           <section>
-            <h1 className="serif">{f.id} is at {pct(f.output_ratio)} of its daily target<span className="status watch">Watch</span></h1>
+            <h1 className="head">{f.id} is at {pct(f.output_ratio)} of its daily target<span className="status watch">Watch</span></h1>
             <p className="lead num">
               Day {data.order.day}, {day(data.order.date)}. {n(f.pieces_done)} of {n(f.planned)} pieces done,
               {' '}{f.workers_present} of {f.workers_planned} workers present. At this rate it makes {n(f.projected)} by
@@ -87,12 +86,12 @@ export function Step4D({mode}: {mode: 'light' | 'dark'}) {
                   {' '}(flagged above {pct(data.mismatch.threshold)}). The forecast uses the floor representative's count.</div>
               )}
             </section>
-            <section className="card" aria-labelledby="ai">
+            <section className="card brief" aria-labelledby="ai">
               <h2 id="ai">What it means</h2>
-              <div className="body ai">
-                <p><strong>{data.warning.headline}</strong></p>
-                <p>{data.warning.text}</p>
-                <div className="src">{SOURCE[data.warning.source] ?? data.warning.source} · numbers from the engine · level set by code</div>
+              <div className="body">
+                <p className="decision">{data.brief.decision}</p>
+                <ul>{data.brief.bullets.map((b) => <li key={b}>{b}</li>)}</ul>
+                <div className="src">Written by code from the engine's results, not by AI</div>
               </div>
             </section>
           </div>

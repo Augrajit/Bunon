@@ -221,9 +221,9 @@ The material cost is the same at every factory (the exporter supplies it), so it
 - **Embroidered বুনন badge** (`design/logo/`): made by the Bunon team for this project. It is used only on the login page and in pitch material. How it was made (drawn or generated, and with which tool) is to be confirmed by the team before it ships.
 - **Flat app wordmark and favicon** (`frontend/public/logo-wordmark.svg`, `favicon.svg`): drawn from the badge by `tools/make_logo.py`. The letters are glyph outlines of **Noto Sans Bengali** (SIL Open Font License 1.1); the thread and needle are original paths.
 - **Fonts** (self-hosted through `@fontsource`, all SIL Open Font License 1.1):
-  - Inter;
-  - Instrument Serif;
-  - Noto Sans Bengali;
+  - Candidate pairings: IBM Plex Serif and IBM Plex Sans with Hind Siliguri; Bricolage Grotesque and Source Sans 3 with Anek Bangla;
+  - Noto Sans Bengali (logo outlines);
   - Noto Sans (the earlier style study).
+  - Inter and Instrument Serif were tried in direction d and removed, to avoid copying the reference project's identity.
 - **Design references** (`design/reference/`): screenshots of another project, used only to describe a look. They are git-ignored and never committed or shipped.
 - **Login photo** (prototype, `frontend/src/assets/images/`): source to be confirmed by the product owner before it ships.

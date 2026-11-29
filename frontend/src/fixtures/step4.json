@@ -130,5 +130,13 @@
    "total_cost": null,
    "note": "not offered: waiting for the interviewee to confirm this ever happens"
   }
- ]
+ ],
+ "brief": {
+  "decision": "Choose a rescue today: after today no outside factory can take a whole style.",
+  "bullets": [
+   "The floor count is below the factory's own report; the forecast uses the floor count.",
+   "Without the buyer's agreement, \"move an unstarted style to another factory\" has the lowest expected total cost."
+  ],
+  "source": "code"
+ }
 }

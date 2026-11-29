@@ -101,3 +101,42 @@ The prototype's look (olive and terracotta, watercolour backgrounds, serif headi
 - `logo-study.png` (the wordmark at 24, 32 and 48 px and the favicon, on light and dark).
 
 **Live preview:** `http://localhost:5173/style-study-d.html?mode=light` (or `dark`) and `/logo-study.html`.
+
+## Study e (29 Nov 2026): navy and cream, two font pairings for Bunon's own identity
+
+**Decision:** the team kept direction d's layout but asked for Bunon's own identity: no fonts or colours from the reference project. Direction d's fonts (Inter, Instrument Serif) are removed.
+
+**Palette**
+
+| | Light | Dark |
+|---|---|---|
+| Page | cream #F4EDE0 | navy #14213D |
+| Cards | lighter cream #FFFCF6 | lighter navy #1C2C4F |
+| Text / secondary text | navy #14213D / #4F5872 | cream #F4EDE0 / #C5C9D6 |
+| Primary button and selected nav item | navy #14213D, cream text | cream #F4EDE0, navy text |
+| Status green / amber / red (brick) | #2F6B4A / #8A5300 / #A8381B | #86D3A6 / #F0C36A / #F59C7E |
+
+**Measured contrast**
+
+| | Text | Secondary | Button | Green | Amber (on its chip) | Red | Logo red on page |
+|---|---|---|---|---|---|---|---|
+| light | 15.6 | 6.1 (on page) | 13.7 | 6.2 | 5.6 | 6.3 | 4.5 |
+| dark | 11.9 | 8.3 | 13.7 | 7.8 | 7.5 | 6.5 | **3.1** |
+
+- **Logo red on navy is 3.1:1,** just above the 3:1 rule, so it sits on the navy without a cream chip. On a washed-out projector it is the weakest element on screen. A cream chip (4.5:1) is the fallback.
+- **Status red is a brick,** a different hue from the logo red.
+
+**Font pairings** (all SIL Open Font License, self-hosted with `@fontsource`)
+
+1. **IBM Plex Serif** (titles) + **IBM Plex Sans** (body and tables) + **Hind Siliguri** (Bangla). Sober and technical, a "trusted record" feel.
+2. **Bricolage Grotesque** (titles) + **Source Sans 3** (body and tables) + **Anek Bangla** (Bangla). Warmer and more contemporary; the narrower body font fits more in a table.
+
+**Number alignment:** both body fonts have equal-width digits by default (checked in the font files), so table numbers line up. The title fonts are not used for tables.
+
+**"What it means" box**
+- **Content:** one decision line and at most two short bullets, with no number already shown above.
+- **Source:** in this study it is written by code from the engine's results and labelled "not by AI". The AI version needs a new warning prompt (Step A, under the placeholder rule).
+
+**Screenshots** (`docs/style/`, 1440 px): `step4-e-font1-light.png`, `step4-e-font1-dark.png`, `step4-e-font2-light.png`, `step4-e-font2-dark.png`.
+
+**Live preview:** `http://localhost:5173/style-study-e.html?font=1&mode=light` (font 1 or 2, mode light or dark).

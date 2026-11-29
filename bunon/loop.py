@@ -196,6 +196,7 @@ class Forecast:
     workers_present: int | None = None
     workers_planned: int | None = None
     whole_styles: bool = False   # D31: the plan assigns whole styles (the warning signal is output vs target)
+    reporter: str = "factory"    # D35: who gave the latest count ("factory" or "floor_rep")
 
     @property
     def output_ratio(self) -> float:
@@ -281,7 +282,7 @@ def forecast_from_updates(world: op.World, b, point: BufferPoint, cands: list[Ca
         out.append(Forecast(f, planned, u.pieces_done, day, rate_plan, rate_seen, projected, shortfall,
                             point.risk.p_meet_qty, risk.p_meet_qty, risk.expected_good, risk.min_good_qty,
                             days_left, others, ratios, u.workers_present, u.workers_planned,
-                            bool(point.plan.style_qty)))
+                            bool(point.plan.style_qty), u.reporter))
     return sorted(out, key=lambda fc: (-fc.shortfall, fc.factory_id))
 
 

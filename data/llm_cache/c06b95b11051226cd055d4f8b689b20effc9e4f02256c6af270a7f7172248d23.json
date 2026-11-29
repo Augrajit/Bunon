@@ -1,0 +1,9 @@
+{
+ "task": "brief",
+ "prompt_version": "brief_v1",
+ "provider": "gemini",
+ "model": "gemini-3.5-flash-lite",
+ "created_utc": "2026-11-29T13:42:38+00:00",
+ "prompt": "A garment exporter's production manager is looking at a screen that already shows every number about\na late subcontract factory: its output, workers, projection, the order's chance and every rescue option with its cost.\nWrite the short \"What it means\" box beside those numbers.\n\nSTRICT RULES (an automatic checker enforces them; violating output is discarded):\n1. Write NO digits, NO number words (two, five, hundred, half ...) and NO placeholders: the numbers are already on\n   the screen. Do not repeat them.\n2. decision: one sentence, at most 22 words: what has to be decided and by when (use the FACTS).\n3. bullets: at most two, each at most 20 words, each a point from the FACTS that helps the decision.\n4. Do not choose a rescue option for the manager; you may say which option the FACTS name as cheapest.\n5. Refer to a factory only as {{fac:F0123}} with an ID from the FACTS. Plain, calm English. No blame.\n\nFACTS (key = value: meaning):\nbrief.factory = F1558: the factory that is behind\nbrief.rescue_by = today: until when a factory outside the plan can still take whole styles\nbrief.mismatch = yes: the exporter's floor representative counted fewer pieces than the factory reported; the forecast uses the floor count\nbrief.cheapest_own = Move an unstarted style to another factory: the option with the lowest expected total cost that does not need the buyer\nbrief.buyer_option = renegotiate the date: an option that holds only if the buyer agrees\n",
+ "raw": "{\n  \"decision\": \"Determine whether to approve the cheapest internal rescue or seek buyer renegotiation for {{fac:F1558}} today.\",\n  \"bullets\": [\n    \"Floor counts for {{fac:F1558}} trail reported output.\",\n    \"External rescues remain possible today.\"\n  ]\n}"
+}

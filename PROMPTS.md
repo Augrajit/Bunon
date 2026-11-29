@@ -91,6 +91,12 @@ plan.p_meet = 91.4%: recommended plan: probability of on-time full delivery
 - **The warning** gets `warn.short_styles` (the styles projected short, e.g. "S09 at F1558 (60 of 1,380)") and `warn.short_cost`. Both are required when present.
 - **Piece-split prompts** are unchanged.
 
+### A2i. `brief_v1`: the short "What it means" box (whole styles, D35)
+- **Output:** one decision line (at most 22 words) and at most two bullets (at most 20 words each).
+- **No numbers:** no digits, number words or placeholders except `{{fac:F0123}}`. The screen already shows every number.
+- **Facts:** decided by code: until when a rescue is possible, whether the floor count and the factory's report differ, the cheapest option that does not need the buyer, and whether renegotiating with the buyer is open.
+- **Checks:** `agent.validate_brief`, one retry, then the code template (`agent.brief_template`).
+
 ### A2b. `reply_v1` → `reply_v2`: a factory's reply (English / Bangla / Banglish) → accept / reject / counter
 
 **`reply_v2` (26 Nov 2026, SPEC.md D20)** adds two quoted fields to the same prompt: `price_bdt_per_piece` ("only if the reply states the price per piece the factory asks for… if the reply names two prices, take the one the factory asks for") and `ship_date` ("a calendar date for delivery or completion, as YYYY-MM-DD; dates in replies are day first; a relative date is not a date"). Enforcement in `validate_reply`: the price must be stated in its quote (`states_number`), the date in its quote (`states_date`); a price outside `PRICE_RANGE_BDT` is flagged, not dropped. **Decision rule (code):** a quoted rate more than `PRICE_MATCH_TOLERANCE` (2%, placeholder) above our planned CM rate for that factory makes a yes a counter; a "counter" whose only term is a rate at or within 2% of our planned rate becomes an accept. Live run on the six persona offers (placeholder text): all six decisions, quantities and rates match their answer keys (F2829's "Rate 60 BDT per piece" against our 59.68 is now an accept; F2184's "56 taka lagbe" against 50.18 a counter).

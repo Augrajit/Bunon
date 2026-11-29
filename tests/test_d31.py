@@ -150,3 +150,54 @@ def test_new_entrant_needs_a_vouch_and_a_recent_site_visit():
     c = next(x for x in op.build_candidates(w, op.demo_order(), op.default_params(op.demo_order()))
              if x.factory_id == "F0882")
     assert not c.proven  # so the unproven-factory cap limits it
+
+
+# --- D35: the order flow in service.py, the brief box, the floor-count label -----------------------------------------
+
+@pytest.fixture(scope="module")
+def flow():
+    from bunon import personas as ps
+    w = op.load_world()
+    b = sv.compute_plans(w, op.demo_order(), sv.PlanSettings(), n_compliant=442)
+    pf = ps.load()
+    offers = []
+    for r in lp.sourcing_list(b):
+        m = ps.messages_for(pf, r.factory_id, "offer_reply")
+        e = m[0].expected if m else None
+        offers.append(lp.OfferTerms(r.factory_id, e.decision if e else "none", e.qty if e else None,
+                                    e.delay_days if e else None, r.qty, e.price_bdt_per_piece if e else None))
+    ups = [lp.Update("F1558", 1_600, 1, lp.UPDATE_DAY, 42, 60, "floor_rep")]
+    return w, b, offers, ups, sv.forecast_view(w, b, offers, ups)
+
+
+def test_forecast_view_matches_the_engine_calls(flow):
+    w, b, offers, ups, v = flow
+    fc = v.forecasts[0]
+    assert fc.factory_id == "F1558" and fc.reporter == "floor_rep"
+    assert (v.last_day, v.last_by) == (12, "F2829")
+    assert [o.kind for o in v.options][:2] == ["move", "surge"]
+
+
+def test_warning_says_who_counted(flow, tmp_path):
+    from bunon.llm import LLMClient
+    w, b, offers, ups, v = flow
+    t = sv.warning(b, v, ups, None, factory_count=1_800, client=LLMClient(mode="offline", cache_dir=tmp_path))
+    assert t.source == "template" and "1,600" in t.explanation
+    fs = ag.warning_facts(v.forecasts[0], 1, 0.9, 12, C.AS_OF, "F2829", "watch", factory_count=1_800)
+    assert "floor representative" in fs["warn.pieces_done"].label and fs["warn.factory_count"].value == 1_800
+
+
+def test_brief_has_no_numbers_and_falls_back_to_code(flow, tmp_path):
+    from bunon.llm import LLMClient
+    w, b, offers, ups, v = flow
+    br = sv.brief(v, mismatch=True, client=LLMClient(mode="offline", cache_dir=tmp_path))
+    assert br.source == "template" and len(br.bullets) == 2
+    assert br.decision.startswith("Choose a rescue today")
+    assert "move an unstarted style" in br.bullets[1]
+    import re
+    assert not re.search(r"\d", br.decision + " ".join(br.bullets))
+    fs = ag.brief_facts(v.forecasts[0], 12, C.AS_OF, True, "Overtime", True)
+    assert ag.validate_brief(ag.BriefLLM(decision="Decide today on {{fac:F1558}}.", bullets=["a", "b", "c"]), fs)
+    assert ag.validate_brief(ag.BriefLLM(decision="Two styles are short today.", bullets=[]), fs)
+    assert not ag.validate_brief(ag.BriefLLM(decision="Decide on a rescue for {{fac:F1558}} today.",
+                                             bullets=["The floor count is lower than the factory's report."]), fs)

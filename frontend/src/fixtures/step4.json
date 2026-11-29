@@ -61,9 +61,9 @@
   "by": "F2829"
  },
  "warning": {
-  "headline": "Factory F1558 reports 1,600 pieces finished and a delay of 1 day.",
-  "text": "F1558 reported finishing 1,600 pieces and projects making 4,800 pieces total, leaving a shortfall of 1,920 pieces affecting styles S06 at F1558 (1,380 of 1,920); S09 at F1558 (0 of 1,380). The expected cost of these short pieces and rejects is 714,469 BDT, and the system recalculated the success chance to 95.5%. A rescue remains possible until 15 Jan 2027.",
-  "source": "cache"
+  "headline": "**F1558** is behind.",
+  "text": "**F1558** has finished 1,600 of 6,720 pieces (320 a day so far against 560 planned) and reports 1 day lost. At this rate it makes about 4,800 pieces by its ship-by day, 1,920 short. The chance the order succeeds moves from 92.1% to 95.5%. Projected short: S06 at F1558 (1,380 of 1,920); S09 at F1558 (0 of 1,380). Shipping short on the date would cost about 714,469 BDT in short pieces and rejects. A rescue is still possible until 15 Jan 2027.",
+  "source": "template"
  },
  "short_by_style": [
   {
@@ -132,11 +132,11 @@
   }
  ],
  "brief": {
-  "decision": "Choose a rescue today: after today no outside factory can take a whole style.",
+  "decision": "Determine whether to approve the cheapest internal rescue or seek buyer renegotiation for **F1558** today.",
   "bullets": [
-   "The floor count is below the factory's own report; the forecast uses the floor count.",
-   "Without the buyer's agreement, \"move an unstarted style to another factory\" has the lowest expected total cost."
+   "Floor counts for **F1558** trail reported output.",
+   "External rescues remain possible today."
   ],
-  "source": "code"
+  "source": "cache"
  }
 }

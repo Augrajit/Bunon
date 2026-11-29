@@ -804,7 +804,7 @@ FACTS (key = value: meaning):
 
 def warning_facts(fc, delay: int | None, target: float, last_day: int | None, last_date: date | None,
                   last_by: str | None, level: str, prev_p: float | None = None, short_styles: str | None = None,
-                  short_cost: float | None = None) -> FactSheet:
+                  short_cost: float | None = None, factory_count: int | None = None) -> FactSheet:
     """Facts for the warning text, all from loop.forecast_from_updates and loop.last_rescue_day (code). With
     several updated factories, `fc` is the one furthest behind and the order-wide shortfall is added; with a
     previous forecast from updates (`prev_p`), the chance then is added. Both are left out when absent, so the
@@ -826,6 +826,12 @@ def warning_facts(fc, delay: int | None, target: float, last_day: int | None, la
     }
     if delay:
         fs["warn.delay"] = Fact(delay, "days", "days late the factory reports")
+    if getattr(fc, "reporter", "factory") == "floor_rep":  # D35: say who counted (seen live: the AI credited
+        # the floor representative's count to the factory)
+        fs["warn.pieces_done"] = Fact(fc.pieces_done, "qty", "pieces the exporter's floor representative counted "
+                                      "at the factory (used for the forecast)")
+        if factory_count is not None:
+            fs["warn.factory_count"] = Fact(factory_count, "qty", "pieces the factory itself reported the same day")
     if getattr(fc, "whole_styles", False):  # D31: output against the daily target is the signal; attendance
         fs["warn.output_pct"] = Fact(min(fc.output_ratio, 9.99), "pct", "its daily output as a share of the target")
         fs.pop("warn.expected_good", None)
@@ -891,6 +897,136 @@ def validate_warning(w: WarningLLM, fs: FactSheet) -> list[str]:
     if not w.headline.strip() or not w.explanation.strip():
         errors.append("headline and explanation must not be empty")
     return errors
+
+
+# --- D35: the brief "What it means" box (whole styles): one decision line, at most two bullets, no numbers -------
+
+BRIEF_VERSION = "brief_v1"
+
+
+class BriefLLM(BaseModel):
+    decision: str = Field(description="One short sentence: what the production manager has to decide, and by when")
+    bullets: list[str] = Field(description="At most two short points that explain it")
+
+
+BRIEF_PROMPT = """A garment exporter's production manager is looking at a screen that already shows every number about
+a late subcontract factory: its output, workers, projection, the order's chance and every rescue option with its cost.
+Write the short "What it means" box beside those numbers.
+
+STRICT RULES (an automatic checker enforces them; violating output is discarded):
+1. Write NO digits, NO number words (two, five, hundred, half ...) and NO placeholders: the numbers are already on
+   the screen. Do not repeat them.
+2. decision: one sentence, at most {decision_words} words: what has to be decided and by when (use the FACTS).
+3. bullets: at most two, each at most {bullet_words} words, each a point from the FACTS that helps the decision.
+4. Do not choose a rescue option for the manager; you may say which option the FACTS name as cheapest.
+5. Refer to a factory only as {{{{fac:F0123}}}} with an ID from the FACTS. Plain, calm English. No blame.
+
+FACTS (key = value: meaning):
+{facts}
+{retry}"""
+
+BRIEF_DECISION_WORDS, BRIEF_BULLET_WORDS = 22, 20
+
+
+def brief_facts(fc, last_day: int | None, last_date: date | None, mismatch: bool,
+                cheapest_own_option: str | None, buyer_option: bool) -> FactSheet:
+    """Qualitative facts for the brief, all decided by code (no numbers are passed or allowed)."""
+    fs: FactSheet = {
+        "brief.factory": Fact(fc.factory_id, "text", "the factory that is behind"),
+        "brief.rescue_by": Fact("today" if last_day is not None and last_day == fc.day else
+                                (last_date.strftime("%d %b") if last_date is not None else "no longer possible"),
+                                "text", "until when a factory outside the plan can still take whole styles"),
+    }
+    if mismatch:
+        fs["brief.mismatch"] = Fact("yes", "text", "the exporter's floor representative counted fewer pieces than the "
+                                    "factory reported; the forecast uses the floor count")
+    if cheapest_own_option:
+        fs["brief.cheapest_own"] = Fact(cheapest_own_option, "text",
+                                        "the option with the lowest expected total cost that does not need the buyer")
+    if buyer_option:
+        fs["brief.buyer_option"] = Fact("renegotiate the date", "text",
+                                        "an option that holds only if the buyer agrees")
+    return fs
+
+
+def brief_template(fs: FactSheet) -> BriefLLM:
+    """The code-written brief: the fallback, and what the study screen showed."""
+    by = fs["brief.rescue_by"].value
+    decision = ("Choose a rescue today: after today no outside factory can take a whole style." if by == "today" else
+                "No outside factory can take a whole style any more; choose between overtime, shipping short and "
+                "renegotiating the date." if by == "no longer possible" else
+                "Choose a rescue before the last rescue day shown above.")
+    bullets = []
+    if "brief.mismatch" in fs:
+        bullets.append("The floor count is below the factory's own report; the forecast uses the floor count.")
+    if "brief.cheapest_own" in fs:
+        bullets.append(f"Without the buyer's agreement, \"{fs['brief.cheapest_own'].value.lower()}\" has the lowest "
+                       "expected total cost.")
+    return BriefLLM(decision=decision, bullets=bullets[:2])
+
+
+def validate_brief(b: BriefLLM, fs: FactSheet, template: bool = False) -> list[str]:
+    errors = []
+    texts = [("decision", b.decision)] + [(f"bullets[{i}]", t) for i, t in enumerate(b.bullets)]
+    for where, t in texts:
+        errors += check_text(where, t, fs)
+        bare = _PH.sub(" ", t)
+        if literal_numbers_or_words(bare):
+            errors.append(f"{where}: no numbers here, they are already on the screen")
+        if any(not k.strip().startswith("fac:") for k in _PH.findall(t)):
+            errors.append(f"{where}: no placeholders except {{{{fac:F0123}}}}")
+    if not b.decision.strip():
+        errors.append("decision must not be empty")
+    if len(b.bullets) > 2:
+        errors.append("at most two bullets")
+    if not template:
+        if len(b.decision.split()) > BRIEF_DECISION_WORDS:
+            errors.append(f"decision: longer than {BRIEF_DECISION_WORDS} words")
+        errors += [f"bullets[{i}]: longer than {BRIEF_BULLET_WORDS} words" for i, t in enumerate(b.bullets)
+                   if len(t.split()) > BRIEF_BULLET_WORDS]
+    return errors
+
+
+def literal_numbers_or_words(t: str) -> bool:
+    return bool(tn.literal_numbers(t)) or bool(_NUMBER_WORDS.search(t))
+
+
+_NUMBER_WORDS = re.compile(r"\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|"
+                           r"forty|fifty|hundred|thousand|lakh|crore|half|double|twice|percent)\b", re.IGNORECASE)
+
+
+@dataclass
+class Brief:
+    decision: str                          # rendered
+    bullets: list[str]
+    source: Literal["cache", "live", "template"]
+    errors: list[str]
+
+
+def write_brief(fs: FactSheet, client: LLMClient | None = None) -> Brief:
+    client = client or LLMClient()
+
+    def prompt(retry: str) -> str:
+        return BRIEF_PROMPT.format(decision_words=BRIEF_DECISION_WORDS, bullet_words=BRIEF_BULLET_WORDS,
+                                   facts=_facts_block(fs), retry=retry)
+
+    p = prompt("")
+    assert_pseudonymous(p)
+    errors: list[str] = []
+    for attempt in (1, 2):
+        try:
+            out, meta, _ = client.complete_json("brief", BRIEF_VERSION, p, BriefLLM)
+        except (CacheMiss, LLMError) as e:
+            errors.append(f"attempt {attempt}: {type(e).__name__}: {e}")
+            break
+        errs = validate_brief(out, fs)
+        if not errs:
+            return Brief(render_text(out.decision, fs), [render_text(t, fs) for t in out.bullets], meta.source, errors)
+        errors += [f"attempt {attempt}: {e}" for e in errs]
+        p = prompt("\nYOUR PREVIOUS ANSWER WAS REJECTED FOR THESE REASONS; FIX THEM:\n- " + "\n- ".join(errs))
+    t = brief_template(fs)
+    assert not validate_brief(t, fs, template=True), validate_brief(t, fs, template=True)
+    return Brief(t.decision, list(t.bullets), "template", errors)
 
 
 @dataclass

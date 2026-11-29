@@ -134,6 +134,7 @@ The login page has a "Continue as demo exporter" button; nothing typed there is 
    - a Bangla-safe junk filter for the analyst;
    - the old scripted factory replies removed from "Show the maths";
    - this docs tidy-up.
+   - **D35 (29 Nov), Step A done:** the order flow is in `bunon/service.py` and Streamlit calls it. The floor-count label is fixed and the brief box (`brief_v1`) is in. Next: the FastAPI layer (FRONTEND_PLAN.md), then the front end in navy and cream with IBM Plex (STYLE_GUIDE.md), then the renewal order below.
    - **D34 (29 Nov):** the costing sheets and challans are recorded as research input (RESEARCH_ASKS.md "Evidence received", asks 30-31; DATA_PROVENANCE.md §9). No engine change and no real values in the repo.
 2. **After the renewal, in this order (set 29 Nov 2026):**
    1. **Fabric delivery evidence, built together with §c cross-document checks.** Use hand-typed, anonymised values from the challans (a person types them into a private file; the existing anonymiser mapping gives the same companies the same fakes).

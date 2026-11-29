@@ -770,3 +770,25 @@ At 95% the remaining failures come mostly from correlated shocks, which the opti
 **Why the fabric price barely matters:** the exporter supplies the fabric, so it costs the same whichever factory sews. It does not change the plan; the over-cut is 0% and a higher price would only make an over-cut less attractive; the short-piece cost uses lost FOB. It moves cash cost totals only.
 
 **Next (HANDOFF §4):** fabric delivery evidence together with §c, then §b, then items 9-10, with the release check in the final week.
+
+### D35: 29 Nov 2026: Step A, the order flow in service.py; the brief "What it means" box; who counted
+
+**Why:** FRONTEND_PLAN.md (approved) needs one order flow that both the Streamlit app and the coming FastAPI layer call. The product owner also asked for a brief "What it means" box and for the floor-count mix-up in the AI warning to be fixed.
+
+**What (no engine change):**
+- **New flow functions in `bunon/service.py`:**
+  - `forecast_view` (split, forecasts from updates, last rescue day, rescue options), as a `ForecastView`;
+  - `split`, `warning`, `brief`, `order_message`;
+  - `plan_memo`, `replan_memo`;
+  - `read_email`, `read_reply`, `read_update`, `read_news`;
+  - `ask`, `suggest_cause`.
+- **`app.py`'s helpers** now only call these, so Streamlit stays the backup with the same behaviour.
+- **Who counted:** `loop.Forecast.reporter` records who gave the latest count. When it is the exporter's floor representative, `warning_facts` says so and carries the factory's own figure (`warn.factory_count`). Seen live: the cached warning had credited the floor count (1,600) to the factory (1,800).
+- **Brief box (`brief_v1`):** in whole-style orders the "What it means" box is one decision line plus at most two bullets.
+  - It carries **no numbers and no placeholders** except `{{fac:F0123}}`, because the numbers are already on screen.
+  - `agent.validate_brief` checks this: no digits or number words, at most two bullets, word limits.
+  - The code decides the facts (until when, mismatch, the cheapest option without the buyer). One retry, then the code template.
+  - The piece split keeps `warning_v1`.
+- **Re-warmed live:** the default, floor-representative and day-14 paths. Example: "Decide whether to move an unstarted style or renegotiate the date by today."
+
+**Tests:** 243 unit tests (+3: the forecast view, who counted, the brief's rules and fallback).

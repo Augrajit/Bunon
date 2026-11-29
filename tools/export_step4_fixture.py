@@ -89,21 +89,11 @@ def main() -> None:
                      "total_cost": None if o.quality_cost_bdt is None else (o.cost_delta_bdt or 0.0) + o.quality_cost_bdt,
                      "note": o.note} for o in opts],
     }
-    # A brief decision box written by CODE from the same results (no AI, labelled so): one decision line and at most
-    # two bullets, with no numbers that the screen already shows. The AI version needs a new warning prompt (Step A).
-    today = last is not None and last == fc.day
-    decision = ("Choose a rescue today: after today no outside factory can take a whole style." if today else
-                f"Choose a rescue by {sv.OrderBook.date_of(last):%d %b}." if last is not None else
-                "No outside factory can take a whole style any more; choose between overtime, shipping short and "
-                "renegotiating the date.")
-    bullets = []
-    if diff > C.REPORT_MISMATCH_PCT:
-        bullets.append("The floor count is below the factory's own report; the forecast uses the floor count.")
-    own = [o for o in opts if o.allowed and o.quality_cost_bdt is not None and o.kind != "renegotiate_date"]
-    if own:
-        best = min(own, key=lambda o: (o.cost_delta_bdt or 0.0) + o.quality_cost_bdt)
-        bullets.append(f"Without the buyer's agreement, \"{best.title.lower()}\" has the lowest expected total cost.")
-    data["brief"] = {"decision": decision, "bullets": bullets[:2], "source": "code"}
+    # The brief "What it means" box, from the same service function the apps call (brief_v1, cached; code
+    # template if not cached; the source is shown).
+    v = sv.forecast_view(world, b, offers, ups)
+    br = sv.brief(v, diff > C.REPORT_MISMATCH_PCT, LLMClient(mode="offline"))
+    data["brief"] = {"decision": br.decision, "bullets": br.bullets, "source": br.source}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({k: data[k] for k in ("factory", "chance", "last_rescue", "mismatch")}, indent=1))

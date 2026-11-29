@@ -162,6 +162,119 @@ def analyst_toolbox(world: op.World, b: PlanBundle) -> analyst.Toolbox:
 
 # --- a factory's own record (synthetic history) ---------------------------------------------------------
 
+# --- The order flow for the user interfaces (D35, Step A of FRONTEND_PLAN.md) -----------------------------------------
+# Streamlit (app.py) and the FastAPI layer call these same functions; neither computes anything itself. Every number
+# comes from the engine; every LLM step keeps its cache, quote and placeholder rules (client passed in).
+
+def read_email(email: str, client=None):
+    """The buyer's email → order terms (quote rule; agent.parse_order)."""
+    return ag.parse_order(email, C.DEMO_OWN_CAPACITY, client)
+
+
+def read_reply(text: str, planned_qty: int, client=None, planned_price: float | None = None):
+    return ag.parse_reply(text, planned_qty, client, planned_price=planned_price)
+
+
+def read_update(text: str, planned_qty: int, client=None):
+    return ag.parse_update(text, planned_qty, client)
+
+
+def read_news(text: str, client=None):
+    return ag.parse_news(text, client)
+
+
+def plan_memo(b: PlanBundle, client=None):
+    """The decision memo for the recommended plan (None when no plan is feasible)."""
+    return ag.write_memo(b.facts, "initial", client) if b.facts else None
+
+
+def replan_memo(b: PlanBundle, rp: ReplanResult, client=None):
+    return ag.write_memo(ag.factsheet_for_replan(b.facts, rp), "replan", client) if rp.new.risk is not None else None
+
+
+def ask(world: op.World, b: PlanBundle, question: str, client=None):
+    """A what-if question to the analyst (tool loop over the engine; placeholder rule)."""
+    return analyst.answer(question, analyst_toolbox(world, b), client)
+
+
+def split(world: op.World, b: PlanBundle, offers: list) -> tuple:
+    """The best split over the factories that said yes (loop.split_from_offers)."""
+    return lp.split_from_offers(world, b, list(offers))
+
+
+@dataclass(frozen=True)
+class ForecastView:
+    """Everything the follow-up step shows after the daily updates: one forecast per updated factory (furthest behind
+    first), the last rescue day and the factory that could still help, and the rescue options for the factory
+    furthest behind, all scored with every update."""
+    forecasts: list
+    last_day: int | None
+    last_by: str | None
+    options: list
+    point: BufferPoint
+    cands: list
+
+
+def forecast_view(world: op.World, b: PlanBundle, offers: list, updates: list) -> ForecastView:
+    res, cands = split(world, b, offers)
+    pt = res.recommended
+    declined = [o.factory_id for o in offers if o.decision == "reject"]
+    fcs = lp.forecast_from_updates(world, b, pt, cands, list(updates))
+    fc = fcs[0]
+    excl = {ln.factory_id for ln in pt.plan.lines} | set(declined)
+    if b.params.styles:  # whole styles: the last day an outside factory can still take an unstarted style whole
+        last, last_by = lp.last_style_rescue_day(world, b, pt, fc, excl, today=fc.day)
+    else:
+        last, last_by = lp.last_rescue_day(world, b, fc.order_shortfall, excl, today=fc.day)
+    opts = lp.rescue_options(world, b, pt, cands, fc, declined, fc.day)
+    return ForecastView(fcs, last, last_by, opts, pt, cands)
+
+
+def _short_styles(v: ForecastView) -> str | None:
+    fc = v.forecasts[0]
+    rows = [(f, s, got, v.point.plan.style_qty.get(s, 0)) for f, s, got, _ in lp.projected_by_style(v.point, fc.projections)]
+    return "; ".join(f"{s} at {f} ({got:,} of {q:,})" for f, s, got, q in rows if got < q) or None
+
+
+def warning(b: PlanBundle, v: ForecastView, updates: list, prev_p: float | None, factory_count: int | None = None,
+            client=None):
+    """The warning text (warning_v1, placeholder rule; template fallback). `factory_count`: the factory's own count the
+    same day when the forecast uses the floor representative's (D35: the facts then say who counted)."""
+    fc = v.forecasts[0]
+    delay = next((u.delay_days for u in updates if u.factory_id == fc.factory_id), None)
+    target = b.settings.target
+    short_styles, short_cost = None, None
+    if fc.whole_styles:
+        short_styles = _short_styles(v)
+        short_cost = next((o.quality_cost_bdt for o in v.options if o.kind == "accept_shortfall"), None)
+    fs = ag.warning_facts(fc, delay, target, v.last_day, OrderBook.date_of(v.last_day) if v.last_day is not None else None,
+                          v.last_by, lp.warning_level(fc, target, prev_p), prev_p, short_styles, short_cost, factory_count)
+    return ag.write_warning(fs, client)
+
+
+def brief(v: ForecastView, mismatch: bool, client=None):
+    """The short "What it means" box for whole styles (brief_v1): one decision line and at most two bullets, no
+    numbers. Which option is cheapest without the buyer is decided by code, not the LLM."""
+    fc = v.forecasts[0]
+    own = [o for o in v.options if o.allowed and o.quality_cost_bdt is not None and o.kind != "renegotiate_date"]
+    cheapest = min(own, key=lambda o: (o.cost_delta_bdt or 0.0) + o.quality_cost_bdt).title if own else None
+    buyer = any(o.kind == "renegotiate_date" and o.allowed for o in v.options)
+    fs = ag.brief_facts(fc, v.last_day, OrderBook.date_of(v.last_day) if v.last_day is not None else None, mismatch,
+                        cheapest, buyer)
+    return ag.write_brief(fs, client)
+
+
+def order_message(order: OrderConstraints, kind: str, extra: int, total: int, language: str, template: str,
+                  styles: tuple = (), client=None):
+    """A message to a factory (request / rescue / overtime) under the placeholder rule; template fallback."""
+    fs = ag.message_facts(kind, order, extra=extra, total=total, styles=styles)
+    return ag.write_message(kind, fs, language, template, client)
+
+
+def suggest_cause(delay, events: list, client=None):
+    return ag.suggest_attribution(delay, list(events), client)
+
+
 def factory_record(history: pd.DataFrame, factory_id: str) -> dict:
     """What a factory sees about itself. Source: the SYNTHETIC history only (labelled so in the UI);
     platform-verified records start with the track-record milestone."""

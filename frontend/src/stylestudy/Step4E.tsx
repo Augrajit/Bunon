@@ -11,6 +11,9 @@ const bdt = (v: number | null) => (v === null ? '—' : n(v));
 const day = (iso: string) =>
   new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'});
 
+// The API's text marks factory IDs as **F0123** (Markdown bold): show them bold, never as raw asterisks.
+const bold = (t: string) => t.split(/\*\*(.+?)\*\*/g).map((x, i) => (i % 2 ? <strong key={i}>{x}</strong> : x));
+
 const STEPS = ['Intake', 'Negotiation', 'Fabric & handover', 'Follow-up & rescue', 'Gate QC', 'Track record'];
 const NAV = [
   {label: 'Exporter', icon: Briefcase}, {label: 'Factory', icon: Factory}, {label: 'Marketplace', icon: Store},
@@ -89,9 +92,10 @@ export function Step4E({mode}: {mode: 'light' | 'dark'}) {
             <section className="card brief" aria-labelledby="ai">
               <h2 id="ai">What it means</h2>
               <div className="body">
-                <p className="decision">{data.brief.decision}</p>
-                <ul>{data.brief.bullets.map((b) => <li key={b}>{b}</li>)}</ul>
-                <div className="src">Written by code from the engine's results, not by AI</div>
+                <p className="decision">{bold(data.brief.decision)}</p>
+                <ul>{data.brief.bullets.map((b) => <li key={b}>{bold(b)}</li>)}</ul>
+                <div className="src">{data.brief.source === 'template' ? "Written by code from the engine's results, not by AI"
+                  : `AI, ${data.brief.source === 'cache' ? 'cached answer' : 'live'} · no numbers; they are above, from the engine`}</div>
               </div>
             </section>
           </div>

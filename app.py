@@ -310,7 +310,7 @@ def _styles_cell(ln) -> dict:
 
 
 def _read_email(email: str):
-    return ag.parse_order(email, C.DEMO_OWN_CAPACITY, LLMClient())
+    return sv.read_email(email, LLMClient())
 
 
 def read_email(email: str):
@@ -323,8 +323,7 @@ def run_plans(order_json: str, s: sv.PlanSettings) -> sv.PlanBundle:
 
 
 def _memo_for(args: tuple):
-    b = run_plans(*args)
-    return ag.write_memo(b.facts, "initial", LLMClient()) if b.facts else None
+    return sv.plan_memo(run_plans(*args), LLMClient())
 
 
 def memo_for(*args):
@@ -333,7 +332,7 @@ def memo_for(*args):
 
 def _replan_memo(args: tuple, rp_json: str):
     rp = ReplanResult.model_validate_json(rp_json)
-    return ag.write_memo(ag.factsheet_for_replan(run_plans(*args).facts, rp), "replan", LLMClient())
+    return sv.replan_memo(run_plans(*args), rp, LLMClient())
 
 
 @st.cache_data(show_spinner="Re-planning: confirmed factories locked, new ones start late…")
@@ -349,7 +348,7 @@ def run_replan(args: tuple, days: int):
 
 
 def _read_reply(text: str, planned_qty: int):
-    return ag.parse_reply(text, planned_qty, LLMClient())
+    return sv.read_reply(text, planned_qty, LLMClient())
 
 
 def read_reply(text: str, planned_qty: int):
@@ -369,7 +368,7 @@ def run_reply_replan(args: tuple, factory_id: str, decision: str, qty, delay, da
 
 
 def _read_news(text: str):
-    return ag.parse_news(text, LLMClient())
+    return sv.read_news(text, LLMClient())
 
 
 def read_news(text: str):
@@ -382,7 +381,7 @@ def run_news(args: tuple, area: str, severity: str, duration):
 
 
 def _run_question(args: tuple, question: str):
-    return analyst.answer(question, sv.analyst_toolbox(world(), run_plans(*args)), LLMClient())
+    return sv.ask(world(), run_plans(*args), question, LLMClient())
 
 
 def run_question(args: tuple, question: str):
@@ -1227,16 +1226,16 @@ def persona_file():
 
 
 def _parse_offer(text: str, qty: int, planned_price: float | None = None):
-    return ag.parse_reply(text, qty, LLMClient(), planned_price=planned_price)
+    return sv.read_reply(text, qty, LLMClient(), planned_price=planned_price)
 
 
 def _parse_update(text: str, qty: int):
-    return ag.parse_update(text, qty, LLMClient())
+    return sv.read_update(text, qty, LLMClient())
 
 
 @st.cache_data(show_spinner="Splitting the order over the offers…")
 def _split(args: tuple, offers: tuple):
-    return lp.split_from_offers(world(), run_plans(*args), list(offers))
+    return sv.split(world(), run_plans(*args), list(offers))
 
 
 @st.cache_data(show_spinner="Re-forecasting the order from the update…")
@@ -1244,18 +1243,8 @@ def _forecast(args: tuple, offers: tuple, ups: tuple):
     """Forecast from the latest update of every factory that sent one (all taken as certain together). Returns the
     forecasts (furthest behind first), the last rescue day for the order-wide shortfall, and the rescue options
     for the factory furthest behind, scored with every update."""
-    b = run_plans(*args)
-    res, cands = _split(args, offers)
-    declined = [o.factory_id for o in offers if o.decision == "reject"]
-    fcs = lp.forecast_from_updates(world(), b, res.recommended, cands, list(ups))
-    fc = fcs[0]
-    excl = {ln.factory_id for ln in res.recommended.plan.lines} | set(declined)
-    if b.params.styles:  # whole styles: the last day an outside factory can still take an unstarted style whole
-        last = lp.last_style_rescue_day(world(), b, res.recommended, fc, excl, today=fc.day)
-    else:
-        last = lp.last_rescue_day(world(), b, fc.order_shortfall, excl, today=fc.day)  # (day, factory)
-    opts = lp.rescue_options(world(), b, res.recommended, cands, fc, declined, fc.day)
-    return fcs, last, opts
+    v = sv.forecast_view(world(), run_plans(*args), list(offers), list(ups))
+    return v.forecasts, (v.last_day, v.last_by), v.options
 
 
 def _was_approved(oid: str, plan_id: str) -> bool:
@@ -1497,11 +1486,19 @@ def section_update(args, oid: str, offers: tuple, split_pt) -> tuple | None:
     if prev is not None and lp.chance_dropped(fc, prev):
         st.caption(f"The order's chance fell from {prev:.1%} at the previous update to {fc.p_after:.1%} "
                    f"(a warning from a drop of {C.WARN_DROP_PP * 100:.0f} points, a placeholder).")
-    w = llm_once("Explaining the forecast…", _warning_text, args, offers, ups, prev)
-    st.warning(w.headline + "\n\n" + w.explanation)
-    st.caption(f"Level set by code: **{level}**. "
-               f"{SOURCE_BADGE[w.source]}. Every number comes from the update's figures and the simulation; the "
-               "LLM writes only the words around placeholders, and the manager chooses what to do.")
+    mm = [x for x in book().report_mismatches(oid) if x["factory_id"] == fc.factory_id and x["day"] == fc.day]
+    if fc.whole_styles:  # D35: the brief box (one decision, at most two bullets, no numbers repeated)
+        w = llm_once("Explaining the forecast…", _brief_text, args, offers, ups, any(x["flagged"] for x in mm))
+        st.warning(f"**{w.decision}**" + "".join(f"\n- {t}" for t in w.bullets))
+        st.caption(f"Level set by code: **{level}**. {SOURCE_BADGE[w.source]}. Written without numbers: they are "
+                   "above, from the engine. The manager chooses what to do.")
+    else:
+        w = llm_once("Explaining the forecast…", _warning_text, args, offers, ups, prev,
+                     mm[0]["factory_count"] if mm and fc.reporter == "floor_rep" else None)
+        st.warning(w.headline + "\n\n" + w.explanation)
+        st.caption(f"Level set by code: **{level}**. "
+                   f"{SOURCE_BADGE[w.source]}. Every number comes from the update's figures and the simulation; the "
+                   "LLM writes only the words around placeholders, and the manager chooses what to do.")
     _more_updates(oid)
     return fc, last, opts
 
@@ -1589,29 +1586,24 @@ def _show_update(oid: str, m: dict, qty: dict) -> None:
                 "relying on it. It is left out of the forecast.")
 
 
-def _warning_text(args: tuple, offers: tuple, ups: tuple, prev):
-    fcs, (last, last_by), opts = _forecast(args, offers, ups)
-    fc = fcs[0]
-    delay = next(u.delay_days for u in ups if u.factory_id == fc.factory_id)
-    target = run_plans(*args).settings.target
-    short_styles, short_cost = None, None
-    if fc.whole_styles:  # D33: name the styles that would ship short, and what shipping short costs
-        pt = _split(args, offers)[0].recommended
-        rows = [(f, s, got, pt.plan.style_qty.get(s, 0)) for f, s, got, _ in lp.projected_by_style(pt, fc.projections)]
-        short_styles = "; ".join(f"{s} at {f} ({got:,} of {q:,})" for f, s, got, q in rows if got < q) or None
-        short_cost = next((o.quality_cost_bdt for o in opts if o.kind == "accept_shortfall"), None)
-    fs = ag.warning_facts(fc, delay, target, last, book().date_of(last) if last is not None else None, last_by,
-                          lp.warning_level(fc, target, prev), prev, short_styles, short_cost)
-    return ag.write_warning(fs, LLMClient())
+def _view(args: tuple, offers: tuple, ups: tuple):
+    return sv.forecast_view(world(), run_plans(*args), list(offers), list(ups))
+
+
+def _warning_text(args: tuple, offers: tuple, ups: tuple, prev, factory_count=None):
+    return sv.warning(run_plans(*args), _view(args, offers, ups), list(ups), prev, factory_count, LLMClient())
+
+
+def _brief_text(args: tuple, offers: tuple, ups: tuple, mismatch: bool):
+    return sv.brief(_view(args, offers, ups), mismatch, LLMClient())
 
 
 def _write_msg(args: tuple, kind: str, extra: int, total: int, lang: str, template: str, styles: tuple = ()):
-    fs = ag.message_facts(kind, run_plans(*args).order, extra=extra, total=total, styles=styles)
-    return ag.write_message(kind, fs, lang, template, LLMClient())
+    return sv.order_message(run_plans(*args).order, kind, extra, total, lang, template, styles, LLMClient())
 
 
 def _suggest_cause(delay, events: tuple):
-    return ag.suggest_attribution(delay, list(events), LLMClient())
+    return sv.suggest_cause(delay, list(events), LLMClient())
 
 
 def section_attribution(oid: str) -> None:

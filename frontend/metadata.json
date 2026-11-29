@@ -1,0 +1,8 @@
+{
+  "name": "Bunon (বুনন) — Garment Subcontracting Trust Layer",
+  "description": "AI coordinator and two-sided verified trust layer for garment subcontracting in Bangladesh. Direct Exporter-to-Subcontractor negotiation, Banglish daily floor tracking, early warning rescue, and two-way verified track records.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

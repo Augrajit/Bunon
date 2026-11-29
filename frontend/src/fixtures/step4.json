@@ -1,0 +1,134 @@
+{
+ "_source": "engine snapshot (tools/export_step4_fixture.py): demo programme, day 12, after the floor representative's count; numbers from bunon.loop / optimizer / simulation, text from the LLM cache or the template. For the style study only.",
+ "order": {
+  "code": "NK-2701",
+  "styles": 10,
+  "pieces": 16800,
+  "deadline": "2027-01-31",
+  "day": 12,
+  "date": "2027-01-15",
+  "target": 0.9
+ },
+ "factory": {
+  "id": "F1558",
+  "planned": 6720,
+  "pieces_done": 1600,
+  "projected": 4800,
+  "shortfall": 1920,
+  "output_ratio": 0.5714285714285714,
+  "rate_seen": 320.0,
+  "rate_plan": 560.0,
+  "workers_present": 42,
+  "workers_planned": 60,
+  "styles": [
+   "S01",
+   "S03",
+   "S06",
+   "S09"
+  ]
+ },
+ "reports": [
+  {
+   "by": "Factory (F1558)",
+   "day": 12,
+   "pieces": 1800,
+   "workers": "42 of 60",
+   "text": "Bhai update: aj porjonto 1,800 pcs ready hoise. 60 jon operator er moddhe 42 jon aisilo, productivity kom, 1 din late hobe.",
+   "simulated": true
+  },
+  {
+   "by": "Floor representative",
+   "day": 12,
+   "pieces": 1600,
+   "workers": "42 of 60",
+   "text": "Two lines short of operators; the cutting table is ahead of sewing.",
+   "simulated": true
+  }
+ ],
+ "mismatch": {
+  "diff_pct": 0.1111111111111111,
+  "threshold": 0.05,
+  "flagged": true
+ },
+ "chance": {
+  "before": 0.9212,
+  "after": 0.9555,
+  "level": "watch"
+ },
+ "last_rescue": {
+  "day": 12,
+  "date": "2027-01-15",
+  "by": "F2829"
+ },
+ "warning": {
+  "headline": "Factory F1558 reports 1,600 pieces finished and a delay of 1 day.",
+  "text": "F1558 reported finishing 1,600 pieces and projects making 4,800 pieces total, leaving a shortfall of 1,920 pieces affecting styles S06 at F1558 (1,380 of 1,920); S09 at F1558 (0 of 1,380). The expected cost of these short pieces and rejects is 714,469 BDT, and the system recalculated the success chance to 95.5%. A rescue remains possible until 15 Jan 2027.",
+  "source": "cache"
+ },
+ "short_by_style": [
+  {
+   "factory": "F1558",
+   "style": "S06",
+   "projected": 1380,
+   "ordered": 1920
+  },
+  {
+   "factory": "F1558",
+   "style": "S09",
+   "projected": 0,
+   "ordered": 1380
+  }
+ ],
+ "options": [
+  {
+   "kind": "move",
+   "title": "Move an unstarted style to another factory",
+   "allowed": true,
+   "chance": 0.9182,
+   "cash_cost": 29928.30406945385,
+   "short_cost": 191069.80802626113,
+   "total_cost": 220998.11209571498,
+   "note": "S03, S09 to F2829 (+2,880 pcs)"
+  },
+  {
+   "kind": "surge",
+   "title": "Overtime at the same factory",
+   "allowed": true,
+   "chance": 0.9555,
+   "cash_cost": 6750.0,
+   "short_cost": 575936.0868959065,
+   "total_cost": 582686.0868959065,
+   "note": "F1558 +480 with overtime (480 of 1,920 short)"
+  },
+  {
+   "kind": "accept_shortfall",
+   "title": "Ship short on the date",
+   "allowed": true,
+   "chance": 0.9555,
+   "cash_cost": 0.0,
+   "short_cost": 714469.24421032,
+   "total_cost": 714469.24421032,
+   "note": "S06 at F1558: 1,380 of 1,920 projected; S09 at F1558: 0 of 1,380 projected"
+  },
+  {
+   "kind": "renegotiate_date",
+   "title": "Renegotiate the date with the buyer",
+   "allowed": true,
+   "chance": 0.98335,
+   "cash_cost": null,
+   "short_cost": 172914.00760316348,
+   "total_cost": 172914.00760316348,
+   "note": "ask for 6 more days (to 06 Feb 2027); the chance holds only if the buyer agrees"
+  },
+  {
+   "kind": "split_running",
+   "title": "Move part of a running style",
+   "allowed": false,
+   "chance": null,
+   "cash_cost": null,
+   "short_cost": null,
+   "total_cost": null,
+   "note": "not offered: waiting for the interviewee to confirm this ever happens"
+  }
+ ]
+}

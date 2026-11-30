@@ -662,3 +662,38 @@ class ProfileOut(_M):
     site_visits: list[Visit]
     eligible_new_entrant: bool
     simulated: bool
+
+
+# --- ratings (D37): opinions after QC, both ways; kept apart from the verified record -------------------------------
+
+class Rating(_M):
+    rating_id: str
+    factory_id: str
+    side: Literal["exporter", "factory"] = Field(description="exporter: the exporter rated the factory; factory: "
+                                                             "the factory rated the exporter")
+    rater_role: str | None
+    scores: dict[str, int]
+    comment: str | None
+    reply: str | None
+    reply_role: str | None
+    day: int
+    simulated: str | None
+
+
+class RatingsOut(_M):
+    questions: dict[str, dict[str, str]]
+    ratings: list[Rating]
+    open_for_exporter: list[str] = Field(description="Factories with QC recorded that the exporter has not rated")
+    open_for_factory: list[str] = Field(description="Factories with QC recorded that have not rated the exporter")
+
+
+class RatingIn(_M):
+    factory_id: str
+    side: Literal["exporter", "factory"]
+    scores: dict[str, int]
+    comment: str = ""
+
+
+class RatingReplyIn(_M):
+    rating_id: str
+    text: str = Field(min_length=1, max_length=600)

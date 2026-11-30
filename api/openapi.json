@@ -2644,6 +2644,211 @@
     "title": "QcRow",
     "type": "object"
    },
+   "Rating": {
+    "additionalProperties": false,
+    "properties": {
+     "comment": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comment"
+     },
+     "day": {
+      "title": "Day",
+      "type": "integer"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "rater_role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rater Role"
+     },
+     "rating_id": {
+      "title": "Rating Id",
+      "type": "string"
+     },
+     "reply": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reply"
+     },
+     "reply_role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reply Role"
+     },
+     "scores": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Scores",
+      "type": "object"
+     },
+     "side": {
+      "description": "exporter: the exporter rated the factory; factory: the factory rated the exporter",
+      "enum": [
+       "exporter",
+       "factory"
+      ],
+      "title": "Side",
+      "type": "string"
+     },
+     "simulated": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Simulated"
+     }
+    },
+    "required": [
+     "rating_id",
+     "factory_id",
+     "side",
+     "rater_role",
+     "scores",
+     "comment",
+     "reply",
+     "reply_role",
+     "day",
+     "simulated"
+    ],
+    "title": "Rating",
+    "type": "object"
+   },
+   "RatingIn": {
+    "additionalProperties": false,
+    "properties": {
+     "comment": {
+      "default": "",
+      "title": "Comment",
+      "type": "string"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "scores": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Scores",
+      "type": "object"
+     },
+     "side": {
+      "enum": [
+       "exporter",
+       "factory"
+      ],
+      "title": "Side",
+      "type": "string"
+     }
+    },
+    "required": [
+     "factory_id",
+     "side",
+     "scores"
+    ],
+    "title": "RatingIn",
+    "type": "object"
+   },
+   "RatingReplyIn": {
+    "additionalProperties": false,
+    "properties": {
+     "rating_id": {
+      "title": "Rating Id",
+      "type": "string"
+     },
+     "text": {
+      "maxLength": 600,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "rating_id",
+     "text"
+    ],
+    "title": "RatingReplyIn",
+    "type": "object"
+   },
+   "RatingsOut": {
+    "additionalProperties": false,
+    "properties": {
+     "open_for_exporter": {
+      "description": "Factories with QC recorded that the exporter has not rated",
+      "items": {
+       "type": "string"
+      },
+      "title": "Open For Exporter",
+      "type": "array"
+     },
+     "open_for_factory": {
+      "description": "Factories with QC recorded that have not rated the exporter",
+      "items": {
+       "type": "string"
+      },
+      "title": "Open For Factory",
+      "type": "array"
+     },
+     "questions": {
+      "additionalProperties": {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "type": "object"
+      },
+      "title": "Questions",
+      "type": "object"
+     },
+     "ratings": {
+      "items": {
+       "$ref": "#/components/schemas/Rating"
+      },
+      "title": "Ratings",
+      "type": "array"
+     }
+    },
+    "required": [
+     "questions",
+     "ratings",
+     "open_for_exporter",
+     "open_for_factory"
+    ],
+    "title": "RatingsOut",
+    "type": "object"
+   },
    "RecordOut": {
     "additionalProperties": false,
     "properties": {
@@ -5714,6 +5919,228 @@
      }
     },
     "summary": "Record Qc"
+   }
+  },
+  "/orders/{order_id}/ratings": {
+   "get": {
+    "operationId": "ratings_orders__order_id__ratings_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RatingsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ratings"
+   },
+   "post": {
+    "operationId": "rate_orders__order_id__ratings_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RatingIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rate"
+   }
+  },
+  "/orders/{order_id}/ratings/reply": {
+   "post": {
+    "operationId": "reply_rating_orders__order_id__ratings_reply_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RatingReplyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reply Rating"
    }
   },
   "/orders/{order_id}/record": {

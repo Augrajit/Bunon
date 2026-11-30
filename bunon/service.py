@@ -944,6 +944,82 @@ class OrderBook:
                 "on_time_rate": len(on_time) / len(rows) if rows else None,
                 "avg_days_late": sum(late) / len(late) if late else None}
 
+    # --- ratings (SPEC.md D37): after QC only, both ways, 1-5 per question plus a comment and one reply ---------------
+    # A rating is an opinion, kept apart from the verified record (never averaged into it). Numbers are typed by
+    # people (or by the developer's script for the simulated factories, labelled so); no LLM is involved.
+    RATING_QUESTIONS = {
+        "exporter": {"communication": "Communication", "kept_dates": "Kept its word on dates",
+                     "quality_as_promised": "Quality as promised"},   # the exporter rates the factory
+        "factory": {"clear_orders": "Clear orders", "inputs_on_time": "Inputs (fabric, trims) on time",
+                    "paid_as_agreed": "Paid as agreed"},             # the factory rates the exporter
+    }
+    RATINGS_SCRIPT = C.ROOT / "data" / "demo" / "ratings_script.json"
+
+    def _rating_id(self, order_id: str, factory_id: str, side: str) -> str:
+        return f"{order_id}:rating-{side}-{factory_id}"
+
+    def ratings(self, order_id: str) -> list[dict]:
+        """Every rating on this order. The simulated factories' ratings of the exporter (the developer's script) arrive
+        once QC is recorded for that factory, labelled simulated."""
+        qc = {q["factory_id"] for q in self.store.rows("qc_records", order_id)}
+        have = {r["rating_id"] for r in self.store.rows("ratings", order_id)}
+        if self.RATINGS_SCRIPT.exists():
+            script = json.loads(self.RATINGS_SCRIPT.read_text(encoding="utf-8"))["ratings"]
+            for x in script:
+                rid = self._rating_id(order_id, x["factory_id"], "factory")
+                if x["factory_id"] in qc and rid not in have:
+                    self.store.insert("ratings", {
+                        "rating_id": rid, "order_id": order_id, "factory_id": x["factory_id"], "side": "factory",
+                        "rater_role": None, "scores": json.dumps(x["scores"]), "comment": x.get("comment"),
+                        "story_day": self.day(order_id), "is_simulated": 1, "placeholder": 1})
+        out = []
+        for r in self.store.rows("ratings", order_id):
+            out.append({**r, "scores": json.loads(r["scores"]), "is_simulated": bool(r["is_simulated"]),
+                        "placeholder": bool(r["placeholder"])})
+        return out
+
+    def rate(self, order_id: str, factory_id: str, side: str, scores: dict[str, int], comment: str, role: str) -> None:
+        """One rating per side per factory per order, after QC for that factory. side 'exporter': an exporter role rates
+        the factory; side 'factory': a factory role rates the exporter."""
+        if side == "exporter":
+            _require_exporter(role, "rate a factory")
+        elif side == "factory":
+            _require_factory(role, "rate the exporter")
+        else:
+            raise ValueError(f"unknown side {side!r}")
+        if not any(q["factory_id"] == factory_id for q in self.store.rows("qc_records", order_id)):
+            raise ValueError("ratings open only after QC is recorded for this factory")
+        qs = self.RATING_QUESTIONS[side]
+        if set(scores) != set(qs) or any(not isinstance(v, int) or not 1 <= v <= 5 for v in scores.values()):
+            raise ValueError("score every question from 1 to 5: " + ", ".join(qs))
+        rid = self._rating_id(order_id, factory_id, side)
+        if any(r["rating_id"] == rid for r in self.store.rows("ratings", order_id)):
+            raise ValueError("already rated on this order")
+        self.store.insert("ratings", {"rating_id": rid, "order_id": order_id, "factory_id": factory_id, "side": side,
+                                      "rater_role": role, "scores": json.dumps(scores),
+                                      "comment": comment.strip() or None, "story_day": self.day(order_id),
+                                      "is_simulated": 0, "placeholder": 0})
+        who = "exporter rated" if side == "exporter" else "rated the exporter"
+        self._event(order_id, "rating_given", f"{factory_id}: {who}" if side == "factory"
+                    else f"{who} {factory_id}", role, subject=factory_id)
+
+    def reply_to_rating(self, order_id: str, rating_id: str, text: str, role: str) -> None:
+        """The rated side answers a rating once (the factory answers the exporter's rating, and the other way)."""
+        r = next((x for x in self.store.rows("ratings", order_id) if x["rating_id"] == rating_id), None)
+        if r is None:
+            raise ValueError("no such rating")
+        if r["side"] == "exporter":
+            _require_factory(role, "reply to the exporter's rating")
+        else:
+            _require_exporter(role, "reply to a factory's rating")
+        if r["reply"]:
+            raise ValueError("already answered")
+        if not text.strip():
+            raise ValueError("write a reply")
+        self.store.insert("ratings", {**r, "reply": text.strip(), "reply_role": role})
+        self._event(order_id, "rating_replied", f"Reply to the rating at {r['factory_id']}", role,
+                    subject=r["factory_id"])
+
     # --- delay attribution (SPEC.md D23): AI suggests, code checks, an exporter role decides, the factory may dispute
     def record_news(self, order_id: str, quote: str, area: str, kind: str, severity: str, duration_days: int | None,
                     role: str, start_day: int | None = None) -> str:

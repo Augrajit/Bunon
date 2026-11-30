@@ -82,6 +82,11 @@ CREATE TABLE IF NOT EXISTS attributions (
     delay_id TEXT PRIMARY KEY, order_id TEXT NOT NULL, factory_id TEXT NOT NULL, category TEXT,
     reason_quote TEXT, evidence_event_ids TEXT, ai_suggestion TEXT, human_decision TEXT,
     disputed_by_factory INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS ratings (
+    rating_id TEXT PRIMARY KEY, order_id TEXT NOT NULL, factory_id TEXT NOT NULL,
+    side TEXT NOT NULL CHECK (side IN ('exporter', 'factory')), rater_role TEXT, scores TEXT NOT NULL,
+    comment TEXT, reply TEXT, reply_role TEXT, story_day INTEGER NOT NULL, is_simulated INTEGER NOT NULL DEFAULT 0,
+    placeholder INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS share_settings (
     factory_id TEXT NOT NULL, field TEXT NOT NULL,
     visibility TEXT NOT NULL CHECK (visibility IN ('private', 'exporters_worked_with', 'all_exporters')),
@@ -233,7 +238,7 @@ class Store:
 
     # --- generic rows for the loop tables (columns checked against the schema) --------------------------
     LOOP_TABLES = frozenset(("sourcing_rounds", "messages", "offers", "progress_updates", "forecasts",
-                             "rescue_options", "qc_records", "payments", "attributions"))
+                             "rescue_options", "qc_records", "payments", "attributions", "ratings"))
 
     def _columns(self, table: str) -> set[str]:
         if table not in self.LOOP_TABLES:

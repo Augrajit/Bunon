@@ -550,6 +550,37 @@ def payments(order_id: str, c: Ctx = Depends(ctx)):
     return M.Ok(detail=f"payment recorded for {len(unpaid)} factories")
 
 
+# --- ratings (D37) ---------------------------------------------------------------------------------------------------
+
+@app.get("/orders/{order_id}/ratings", response_model=M.RatingsOut)
+def ratings(order_id: str, c: Ctx = Depends(ctx)):
+    oid = _order(c, order_id)
+    rows = c.book.ratings(oid)
+    qc = [q["factory_id"] for q in c.book.store.rows("qc_records", oid)]
+    done = {(r["side"], r["factory_id"]) for r in rows}
+    return M.RatingsOut(
+        questions=c.book.RATING_QUESTIONS,
+        ratings=[M.Rating(rating_id=r["rating_id"], factory_id=r["factory_id"], side=r["side"],
+                          rater_role=r["rater_role"], scores=r["scores"], comment=r["comment"], reply=r["reply"],
+                          reply_role=r["reply_role"], day=r["story_day"],
+                          simulated=("simulated · written by the developer" if r["placeholder"] else "simulated")
+                          if r["is_simulated"] else None) for r in rows],
+        open_for_exporter=[f for f in qc if ("exporter", f) not in done],
+        open_for_factory=[f for f in qc if ("factory", f) not in done])
+
+
+@app.post("/orders/{order_id}/ratings", response_model=M.Ok)
+def rate(order_id: str, body: M.RatingIn, c: Ctx = Depends(ctx)):
+    c.book.rate(_order(c, order_id), body.factory_id, body.side, body.scores, body.comment, c.need_role())
+    return M.Ok(detail="rating saved")
+
+
+@app.post("/orders/{order_id}/ratings/reply", response_model=M.Ok)
+def reply_rating(order_id: str, body: M.RatingReplyIn, c: Ctx = Depends(ctx)):
+    c.book.reply_to_rating(_order(c, order_id), body.rating_id, body.text, c.need_role())
+    return M.Ok(detail="reply saved")
+
+
 # --- analyst, maths -------------------------------------------------------------------------------------------------
 
 @app.post("/orders/{order_id}/ask", response_model=M.AskOut)

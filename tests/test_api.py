@@ -232,6 +232,34 @@ def test_qc_record_and_payments(walk):
         assert k in kinds
 
 
+def test_ratings_after_qc_both_ways_and_apart_from_the_record(walk):
+    v, oid = walk["v"], walk["oid"]
+    r = v("get", f"/orders/{oid}/ratings")
+    sims = [x for x in r["ratings"] if x["side"] == "factory"]
+    assert {x["factory_id"] for x in sims} == {"F0288", "F1558", "F2829"}  # after QC only, labelled simulated
+    assert all(x["simulated"] == "simulated · written by the developer" for x in sims)
+    assert set(r["open_for_exporter"]) == {"F0288", "F1558", "F2829"}
+    good = {k: 4 for k in r["questions"]["exporter"]}
+    v("post", f"/orders/{oid}/ratings", FACTORY, ok=403, json={"factory_id": "F1558", "side": "exporter",
+                                                               "scores": good})
+    v("post", f"/orders/{oid}/ratings", PM, ok=409, json={"factory_id": "F1558", "side": "exporter",
+                                                          "scores": {**good, "kept_dates": 6}})
+    v("post", f"/orders/{oid}/ratings", PM, ok=409, json={"factory_id": "F2314", "side": "exporter",
+                                                          "scores": good})  # no QC: never delivered
+    v("post", f"/orders/{oid}/ratings", PM, json={"factory_id": "F1558", "side": "exporter", "scores": good,
+                                                  "comment": "Late, but honest about it."})
+    v("post", f"/orders/{oid}/ratings", PM, ok=409, json={"factory_id": "F1558", "side": "exporter", "scores": good})
+    rid = next(x["rating_id"] for x in v("get", f"/orders/{oid}/ratings")["ratings"]
+               if x["side"] == "exporter" and x["factory_id"] == "F1558")
+    v("post", f"/orders/{oid}/ratings/reply", PM, ok=403, json={"rating_id": rid, "text": "x"})
+    v("post", f"/orders/{oid}/ratings/reply", FACTORY, json={"rating_id": rid, "text": "Two lines lacked operators."})
+    r = v("get", f"/orders/{oid}/ratings")
+    mine = next(x for x in r["ratings"] if x["rating_id"] == rid)
+    assert mine["reply"] == "Two lines lacked operators." and mine["simulated"] is None
+    rec = v("get", f"/orders/{oid}/record")
+    assert "rating" not in str(rec).lower()  # never mixed into the verified record
+
+
 # --- factory side, marketplace, maths, analyst ----------------------------------------------------------------------
 
 def test_factory_answers_and_updates_in_its_app(api):

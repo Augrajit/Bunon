@@ -1,0 +1,11 @@
+{
+ "_note": "Simulated ratings of the exporter by the demo's simulated factories, written by the developer (labelled so in the app; SPEC.md D37). Shown only after QC is recorded for that factory. Replace with the team's text or remove.",
+ "ratings": [
+  {"factory_id": "F0288", "scores": {"clear_orders": 4, "inputs_on_time": 3, "paid_as_agreed": 4},
+   "comment": "Clear delivery orders. Fabric for two styles came a day after the date you gave us."},
+  {"factory_id": "F1558", "scores": {"clear_orders": 4, "inputs_on_time": 4, "paid_as_agreed": 4},
+   "comment": "Order details were clear. Your floor person was fair with us about the count."},
+  {"factory_id": "F2829", "scores": {"clear_orders": 5, "inputs_on_time": 4, "paid_as_agreed": 4},
+   "comment": "Short notice for the extra styles, but the paperwork was complete."}
+ ]
+}

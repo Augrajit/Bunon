@@ -307,7 +307,7 @@ class AskJob:
     def status(self, limit_s: float) -> str:
         if self.done.is_set():
             return "error" if self.error else "done"
-        return "timeout" if time.time() - self.started > limit_s else "running"
+        return "timeout" if time.time() - self.started >= limit_s else "running"
 
 
 def ask(engine: Engine, order: OrderConstraints, question: str, session: str, client_factory,

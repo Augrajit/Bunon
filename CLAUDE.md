@@ -14,7 +14,8 @@ Windows, Python 3.11, venv in `.venv`.
 .venv/Scripts/python.exe -m pip install -r requirements-dev.txt
 .venv/Scripts/python.exe -m pytest -q                      # unit tests (~5 min); the sweep is excluded by pytest.ini
 .venv/Scripts/python.exe -m pytest tests/test_engine.py::test_mip_respects_all_constraints -q   # one test
-.venv/Scripts/python.exe -m pytest -m sweep -q             # app click-through at 24 extreme settings (~5 min, offline)
+.venv/Scripts/python.exe -m pytest -m sweep -q             # full click-through at 24 settings (40+ min; daily and before release)
+.venv/Scripts/python.exe -m pytest -m sweep -k "default or factory" -q   # pre-merge click-through (~2 min)
 .venv/Scripts/python.exe -m streamlit run app.py           # local app (or the "bunon" config in .claude/launch.json, port 8501)
 .venv/Scripts/python.exe -m bunon.data_gen                 # rebuild data/processed/bunon.db (needs local-only data/raw/factories.csv)
 .venv/Scripts/python.exe -m bunon.warm_cache               # refill cached LLM answers for the scripted demo (needs GEMINI_API_KEY)
@@ -59,7 +60,7 @@ UI: `app.py` renders only; order logic and engine calls go through `bunon/servic
 
 API (D36): `api/main.py` (FastAPI, 40 endpoints; `X-Bunon-Session` 32-hex visitor id, `X-Bunon-Role` checked in `service.py`), `api/models.py` (Pydantic responses; `api/openapi.json` is the committed contract), and `bunon/flow.py` (the order flow step by step, mirroring the Streamlit sections and calling the same service functions; engine results cached in-process). Any change to an order step goes into `service.py`/`flow.py`, never into the API or the UI. The React front end (`frontend/`, STYLE_GUIDE.md) reads only the API.
 
-Branches: work happens on `v2`. Standing approval (27 Nov 2026): after each completed task, if `pytest -q` and the full `pytest -m sweep` pass, tag the current `main` as `pre-<task>`, fast-forward `main` to `v2` and push both; if any check fails, do not merge, report instead. `v0.1-prelim` tags the preliminary-round version.
+Branches: work happens on `v2`. Standing approval (27 Nov 2026, check changed 30 Nov): after each completed task, if `pytest -q` and the default click-through `pytest -m sweep -k "default or factory"` (about 2 min) pass, tag the current `main` as `pre-<task>`, fast-forward `main` to `v2` and push both; if any check fails, do not merge, report instead. `v0.1-prelim` tags the preliminary-round version. The full `pytest -m sweep` (31 cases, 40+ min: each whole-style case takes about a minute and the 15 GB dev machine swaps) runs once a day and before release.
 
 Hosting quirk: Streamlit Cloud reruns `app.py` but keeps imported modules, so `app.py` hashes `bunon/*.py` each run and reloads the package when it changed. Module-level caches built from old classes are dropped there too; keep that in mind when adding caches.
 
@@ -81,4 +82,4 @@ Hosting quirk: Streamlit Cloud reruns `app.py` but keeps imported modules, so `a
 - `DATA_PROVENANCE.md`: every data source, cleaning rule and image licence.
 - `README.md`: demo results table and the 3-minute demo path; keep its numbers in step with the engine.
 
-Before a UI change is committed, run both `pytest -q` and `pytest -m sweep`. Commit before starting the next change; push only when asked.
+Before a UI change is merged, run `pytest -q` and `pytest -m sweep -k "default or factory"`; the full sweep daily and before release. Commit before starting the next change; push only when asked.

@@ -70,6 +70,18 @@ class Runner:
         return self.check(key or label or prefix)
 
 
+@pytest.fixture(autouse=True)
+def _free_streamlit_caches():
+    """Each settings case computes its own plans (whole styles: about a minute) and Streamlit keeps them in its
+    caches; on a 15 GB machine the full sweep then swapped (42 min, 30 Nov). Clear them between cases."""
+    yield
+    import gc
+    import streamlit as st
+    st.cache_data.clear()
+    st.cache_resource.clear()
+    gc.collect()
+
+
 @pytest.mark.parametrize("name, over", CASES, ids=[c[0] for c in CASES])
 def test_every_action_at_extreme_settings(name, over, monkeypatch, tmp_path):
     from streamlit.testing.v1 import AppTest

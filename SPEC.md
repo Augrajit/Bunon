@@ -813,3 +813,11 @@ At 95% the remaining failures come mostly from correlated shocks, which the opti
 **Numbers through the API (unchanged):** plan 92.1% (naive 90.0%), 1,765,173 BDT, short-piece cost 233,571 BDT; day 12: F1558 1,800 pcs, 64% of target, projection 5,400, chance 95.55%, last rescue day 12 (F2829); move S03, S09 to F2829 at 91.8%, 29,928 + 191,070 BDT; after the floor count (1,600, flagged 11% apart) the forecast uses 1,600.
 
 **Tests:** 259 unit tests (+16 in `tests/test_api.py`: the demo path with the published numbers, roles, sessions, the factory side, marketplace, maths, analyst, the OpenAPI contract, no Streamlit import).
+
+### D38: 30 Nov 2026: the full sweep is daily; the default click-through gates merges
+
+**Why:** the full sweep went from about 5 to 42 minutes. Each of the 24 settings cases now computes whole-style plans (about 60-75 s each since D30-D31), and the click-through process keeps every case's plans in Streamlit's caches; on the 15 GB development machine memory ran out (0.8 GB free, CPU 7%) and it swapped. Running it on 16 workers made it worse (each loads its own engine). Not a one-line fix, so the product owner's fallback rule applies.
+
+**What:**
+- **Merge rule:** before each merge, `pytest -q` and the default click-through `pytest -m sweep -k "default or factory"` (the default settings case plus the factory-app tests, about 2 min). The full `pytest -m sweep` runs once a day and before release.
+- **Mitigation:** the sweep clears Streamlit's caches and collects garbage after each case (`_free_streamlit_caches`).

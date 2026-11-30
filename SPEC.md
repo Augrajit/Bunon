@@ -792,3 +792,24 @@ At 95% the remaining failures come mostly from correlated shocks, which the opti
 - **Re-warmed live:** the default, floor-representative and day-14 paths. Example: "Decide whether to move an unstarted style or renegotiate the date by today."
 
 **Tests:** 243 unit tests (+3: the forecast view, who counted, the brief's rules and fallback).
+
+### D36: 30 Nov 2026: the FastAPI layer; logo sign-off sheet
+
+**Why:** FRONTEND_PLAN.md (approved 29 Nov) puts a React front end over a FastAPI layer, with Streamlit as the backup. Milestone set by the product owner: the new front end working end to end on the demo path by **10 Dec 2026**.
+
+**What (no engine change):**
+- **`api/`** (FastAPI): 40 endpoints over `bunon/service.py`: session, meta, health; intake (parse, programme, confirm); plan, memo, new entrants, decisions; sourcing round, offers, split; daily updates, floor report, forecast, brief or warning, rescue options, choice, messages and replies, delay attribution; QC, track record, payments; "Ask Bunon", the maths view, the marketplace (ranked factories, profiles) and the factory side (inbox, reply, update, record, sharing, dispute).
+  - **Sessions:** a random 32-hex id in `X-Bunon-Session`, one SQLite store per visitor (`store.session_db_path` validates it); the per-visitor and per-day LLM caps apply (`llm.set_visitor`).
+  - **Roles:** `X-Bunon-Role`, checked in `service.py` as in Streamlit (403 otherwise). The story clock moves only in the loop's order (409 otherwise).
+  - **Contract:** every response is a Pydantic model (`api/models.py`); `api/openapi.json` is committed (`python -m api.export_openapi`) and a test fails on drift.
+  - **Boot precompute:** the demo plan (about 25 s) is computed in a background thread at start; `GET /health` reports `ready`.
+- **`bunon/flow.py`:** the order flow step by step for the API. Each function mirrors one Streamlit section (offers, split, updates and floor reports, follow-up, brief or warning, rescue drafts, send, replies, QC pre-fill) and calls the same `service.py` functions in the same order, so both front ends write the same rows. Engine results are cached in the process by plain values (order, settings, offers, updates). Planning settings are the defaults (no settings sidebar in the API yet).
+- **Fixes found by walking the path through the API:**
+  - **Attribution:** once the floor representative posted a count, the factory's stated delay dropped out of "why is it late?" (`OrderBook.delays` took the latest row, the floor count, which states no delay). Floor counts are now skipped there. This also changes Streamlit, for the better.
+  - The plan-decision permission message said "approvee".
+  - The rescue replies were never warmed, so both apps showed "read by hand"; `warm_cache` now reads them (1 live call). F2829's reply now reads as "accept".
+- **Logo sign-off sheet:** `docs/style/logo-signoff.png` (live `/logo-study.html`): wordmark and favicon on cream and navy. Logo red is 2.7:1 on a navy card, so on dark cards it sits on a cream chip (4.5:1); on the navy page it is 3.1:1. Awaiting the team's sign-off.
+
+**Numbers through the API (unchanged):** plan 92.1% (naive 90.0%), 1,765,173 BDT, short-piece cost 233,571 BDT; day 12: F1558 1,800 pcs, 64% of target, projection 5,400, chance 95.55%, last rescue day 12 (F2829); move S03, S09 to F2829 at 91.8%, 29,928 + 191,070 BDT; after the floor count (1,600, flagged 11% apart) the forecast uses 1,600.
+
+**Tests:** 259 unit tests (+16 in `tests/test_api.py`: the demo path with the published numbers, roles, sessions, the factory side, marketplace, maths, analyst, the OpenAPI contract, no Streamlit import).

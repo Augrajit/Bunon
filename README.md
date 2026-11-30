@@ -58,6 +58,12 @@ Before a release, also run the slow click-through of the app at extreme sidebar 
 pytest -m sweep
 ```
 
+The API for the new front end (FastAPI over the same service layer; docs at http://localhost:8000/docs):
+
+```bash
+python -m uvicorn api.main:app --port 8000
+```
+
 The processed database `data/processed/bunon.db` is committed. Rebuilding it from scratch needs the raw Open Supply Hub export at `data/raw/factories.csv`, which is not in this repo:
 
 ```bash

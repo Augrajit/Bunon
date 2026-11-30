@@ -12,7 +12,7 @@ Windows, Python 3.11, venv in `.venv`.
 
 ```bash
 .venv/Scripts/python.exe -m pip install -r requirements-dev.txt
-.venv/Scripts/python.exe -m pytest -q                      # unit tests (~40 s); the sweep is excluded by pytest.ini
+.venv/Scripts/python.exe -m pytest -q                      # unit tests (~5 min); the sweep is excluded by pytest.ini
 .venv/Scripts/python.exe -m pytest tests/test_engine.py::test_mip_respects_all_constraints -q   # one test
 .venv/Scripts/python.exe -m pytest -m sweep -q             # app click-through at 24 extreme settings (~5 min, offline)
 .venv/Scripts/python.exe -m streamlit run app.py           # local app (or the "bunon" config in .claude/launch.json, port 8501)
@@ -22,6 +22,8 @@ Windows, Python 3.11, venv in `.venv`.
 .venv/Scripts/python.exe -m bunon.checkpoint               # regenerate CHECKPOINT_DAY2.md
 .venv/Scripts/python.exe -m bunon.calibrate --target 0.90  # calibrate lateness to the base rate (writes data/calibration.json)
 .venv/Scripts/python.exe -m bunon.sensitivity              # regenerate SENSITIVITY.md (one input at a time; anchors 0.80/0.90/0.95)
+.venv/Scripts/python.exe -m uvicorn api.main:app --port 8000   # the FastAPI layer (docs at /docs; BUNON_API_ORIGINS for CORS)
+.venv/Scripts/python.exe -m api.export_openapi             # regenerate api/openapi.json after any API change (a test checks it)
 ```
 
 No linter or formatter is configured. Tests that need the private raw CSV or name mapping skip on a clean clone (5 skips is normal).
@@ -53,7 +55,9 @@ LLM layer:
 - `analyst.py`: what-if tool loop over `run_simulation`, `solve_plan`, `compare_plans` (max 6 calls, each logged and shown in the UI).
 - Consequence: changing a prompt string, prompt version (`*_VERSION` in `agent.py` / `analyst.py`), a demo input, **or anything that changes the engine's numbers** (they appear in memo and analyst prompts) invalidates cached answers, so the offline demo falls back to templates until they are re-generated live. Re-warm with `bunon.warm_cache`, then walk the app once in live mode; the sweep fails if intake is not cached.
 
-UI: `app.py` renders only; order logic and engine calls go through `bunon/service.py` (since D35 the order flow too: `forecast_view`, `warning`, `brief`, `order_message`, memos, readers, `ask`; the coming FastAPI layer calls the same functions) (no Streamlit import, tested) and state lives in `bunon/store.py` (SQLite per visitor session in `data/runtime/sessions/`, every PLAN_V2 table, an append-only `events` timeline on a story clock; `BUNON_STORE_DIR` and `BUNON_DECISIONS_DB` redirect them in tests). Demo login gate → welcome page → a demo role switcher (exporter or factory roles; only exporter roles confirm or approve) and three views: **Order timeline** (the demo: intake, plan + memo + approval, day-3 follow-up, "Ask Bunon", timeline), **Show the maths** (funnel, forecasts, plan comparison, steering) and **Factory app** (phone frame). LLM steps are memoised per session with `llm_once`, not `st.cache_data`, so one visitor's failure is not shared. Look and feel: base theme in `.streamlit/config.toml`, everything else in the single `THEME_CSS` block in `app.py`.
+UI: `app.py` renders only; order logic and engine calls go through `bunon/service.py` (since D35 the order flow too: `forecast_view`, `warning`, `brief`, `order_message`, memos, readers, `ask`; the FastAPI layer calls the same functions) (no Streamlit import, tested) and state lives in `bunon/store.py` (SQLite per visitor session in `data/runtime/sessions/`, every PLAN_V2 table, an append-only `events` timeline on a story clock; `BUNON_STORE_DIR` and `BUNON_DECISIONS_DB` redirect them in tests). Demo login gate → welcome page → a demo role switcher (exporter or factory roles; only exporter roles confirm or approve) and three views: **Order timeline** (the demo: intake, plan + memo + approval, day-3 follow-up, "Ask Bunon", timeline), **Show the maths** (funnel, forecasts, plan comparison, steering) and **Factory app** (phone frame). LLM steps are memoised per session with `llm_once`, not `st.cache_data`, so one visitor's failure is not shared. Look and feel: base theme in `.streamlit/config.toml`, everything else in the single `THEME_CSS` block in `app.py`.
+
+API (D36): `api/main.py` (FastAPI, 40 endpoints; `X-Bunon-Session` 32-hex visitor id, `X-Bunon-Role` checked in `service.py`), `api/models.py` (Pydantic responses; `api/openapi.json` is the committed contract), and `bunon/flow.py` (the order flow step by step, mirroring the Streamlit sections and calling the same service functions; engine results cached in-process). Any change to an order step goes into `service.py`/`flow.py`, never into the API or the UI. The React front end (`frontend/`, STYLE_GUIDE.md) reads only the API.
 
 Branches: work happens on `v2`. Standing approval (27 Nov 2026): after each completed task, if `pytest -q` and the full `pytest -m sweep` pass, tag the current `main` as `pre-<task>`, fast-forward `main` to `v2` and push both; if any check fails, do not merge, report instead. `v0.1-prelim` tags the preliminary-round version.
 

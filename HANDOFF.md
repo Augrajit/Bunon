@@ -1,6 +1,6 @@
 # HANDOFF: how to continue Bunon without the original assistant
 
-Written 26 Nov 2026 on branch `v2`, brought up to date on 28 Nov 2026 (after D33). Read this together with `CLAUDE.md` (rules and commands), `PLAN_V2.md` (the approved plan; its decisions block wins) and `SPEC.md` (dated decision log, D1–D33).
+Written 26 Nov 2026 on branch `v2`, brought up to date on 30 Nov 2026 (after D36). Read this together with `CLAUDE.md` (rules and commands), `PLAN_V2.md` (the approved plan; its decisions block wins) and `SPEC.md` (dated decision log, D1–D36).
 
 **State in one paragraph.**
 - **Where it lives.** `main` (the live app, https://buunon.streamlit.app/) and `v2` are the same. Every task is merged under the standing rule: `pytest -q` and the full `pytest -m sweep` pass, the old `main` is tagged `pre-<task>`, then `main` fast-forwards.
@@ -13,6 +13,7 @@ Written 26 Nov 2026 on branch `v2`, brought up to date on 28 Nov 2026 (after D33
   - **Then:** QC, the track record and the timeline.
 - **Cache:** everything replays offline from the LLM cache.
 - **Persona text:** written by the developer and labelled so in the app (D33).
+- **New front end (in progress):** a FastAPI layer (`api/`, D36) over the same service layer serves the React front end (`frontend/`, navy and cream, IBM Plex; STYLE_GUIDE.md). Milestone: end to end on the demo path by **10 Dec 2026**. Streamlit stays the backup and the live app until then.
 
 ---
 
@@ -42,10 +43,13 @@ Written 26 Nov 2026 on branch `v2`, brought up to date on 28 Nov 2026 (after D33
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements-dev.txt
 .venv/Scripts/python.exe -m streamlit run app.py            # http://localhost:8501
-.venv/Scripts/python.exe -m pytest -q                        # ~170 unit tests, ~1 min; 5 skips on a clean clone are normal
+.venv/Scripts/python.exe -m pytest -q                        # ~260 unit tests, ~5 min; 5 skips on a clean clone are normal
 .venv/Scripts/python.exe -m pytest tests/test_loop.py -q     # one file
 .venv/Scripts/python.exe -m pytest -m sweep -q               # app click-through at 24 extreme settings, ~5 min, offline
 .venv/Scripts/python.exe -m bunon.personas                   # validate data/demo/personas.json
+.venv/Scripts/python.exe -m uvicorn api.main:app --port 8000  # the API (docs at http://localhost:8000/docs)
+.venv/Scripts/python.exe -m api.export_openapi              # after any API change: regenerate api/openapi.json
+npm --prefix frontend run dev                                # the front end at http://localhost:5173
 ```
 
 The login page has a "Continue as demo exporter" button; nothing typed there is checked or stored. In the sidebar, pick a role. To walk the loop: confirm the order → approve the plan → approve and send the sourcing round → "Go to day 2" → approve the split → "Go to day 12" → choose a rescue → approve, send → "Go to day 26" → switch the role to Quality inspector → Record QC → the track record appears.
@@ -85,6 +89,8 @@ The login page has a "Continue as demo exporter" button; nothing typed there is 
 |---|---|
 | `bunon/store.py` | SQLite per visitor session (`data/runtime/sessions/<32-hex>.db`). Tables in `SCHEMA` (orders, sourcing_rounds, messages, offers, allocations, progress_updates, forecasts, rescue_options, qc_records, payments, events, attributions, share_settings). `events` is append-only: the timeline on the story clock. Column-checked `insert`, `rows`, `update_messages`. `cleanup_sessions(24h)`. |
 | `bunon/service.py` | No Streamlit import. `PlanSettings`, `compute_plans` → `PlanBundle`, what-if helpers, `factory_record` (synthetic history), and `OrderBook`: `confirm_order`, `advance_to`, `propose`, `decide`, `draft_round`, `approve_round`, `receive`, `record_offer`, `offer_terms`, `record_update`, `record_forecast`, `choose_rescue`, `send_message`, `record_qc`, `track_record`. Role checks live here. |
+| `bunon/flow.py` | (D36) The order flow step by step for the API: offers, split, updates and floor reports, follow-up, brief or warning, rescue drafts, send and replies, QC pre-fill, story-clock moves (`advance`, in the loop's order only), the step of the order. Mirrors the Streamlit sections and calls the same `service.py` functions. `Engine` holds the world and caches plan bundles and forecasts in the process. |
+| `api/main.py`, `api/models.py`, `api/openapi.json` | (D36) FastAPI, 40 endpoints. Headers `X-Bunon-Session` (32-hex, one store per visitor) and `X-Bunon-Role` (checked in `service.py`; 403 on a wrong role, 409 on an out-of-order step). Pydantic responses; the committed `openapi.json` is the front end's contract (`tests/test_api.py` fails on drift). Background precompute of the demo plan at start (`/health` → `ready`); `BUNON_API_WARM=0` skips it. CORS from `BUNON_API_ORIGINS`. |
 | `bunon/decisions.py` | Legacy approval log (`BUNON_DECISIONS_DB`) and the draft purchase-order text. |
 | `data/demo/personas_programme.json`, `floor_reports.json`, `factory_profiles.json` | The programme demo's simulated factories (F0288, F1558, F2314 standby, F2829 rescue), the floor representative's day-12 count and F0882's profile. All written by the developer (labelled in the app). `personas.json` below is the pre-D30 fixture, kept for the piece-split regression tests. |
 | `bunon/personas.py` + `data/demo/personas.json` | Persona fixture: six simulated factories (F1856, F1064, F2184, F0824, F0288, F2829) and the scripted QC shares. Every message is currently `placeholder: true` (developer's stand-in). How to swap in the team's text: `data/demo/PERSONAS_GUIDE.md`. |
@@ -94,7 +100,7 @@ The login page has a "Continue as demo exporter" button; nothing typed there is 
 `app.py` renders only. Login gate → welcome → role switcher → three views: **Order timeline** (`view_timeline`: intake, plan + memo + approval, then `section_sourcing`, `section_offers`, `section_split`, `section_update`, `section_rescue`, `section_qc`, `section_record`, then "Ask Bunon" and the event timeline), **Show the maths** (`view_maths`), **Factory app** (`view_factory`, phone frame). LLM steps are memoised per session with `llm_once`. Look and feel: `.streamlit/config.toml` plus the single `THEME_CSS` block. **Hosting quirk:** Streamlit Cloud keeps imported modules, so `app.py` hashes `bunon/*.py` and reloads a fixed list of modules; any new `bunon` module **must be added to that list** (a test in `tests/test_service.py` checks this).
 
 ### Tests (`tests/`)
-`test_engine.py` (optimizer, re-plans), `test_quality.py` (QC model), `test_agent.py` (quote rules, placeholder rule), `test_analyst.py`, `test_budget.py`, `test_data_gen.py` (privacy scan), `test_personas.py`, `test_service.py` (store, roles, cleanup, reload list), `test_loop.py` (the loop, payments, factory side, several updates), `test_attribution.py` (delay causes), `test_app_sweep.py` (`-m sweep`, Streamlit AppTest click-through at 24 settings), `test_factory_app.py` (`-m sweep`, the factory forms).
+`test_engine.py` (optimizer, re-plans), `test_quality.py` (QC model), `test_agent.py` (quote rules, placeholder rule), `test_analyst.py`, `test_budget.py`, `test_data_gen.py` (privacy scan), `test_personas.py`, `test_service.py` (store, roles, cleanup, reload list), `test_loop.py` (the loop, payments, factory side, several updates), `test_attribution.py` (delay causes), `test_app_sweep.py` (`-m sweep`, Streamlit AppTest click-through at 24 settings), `test_factory_app.py` (`-m sweep`, the factory forms), `test_api.py` (D36: the demo path through the API with the published numbers, roles, sessions, OpenAPI contract).
 
 ---
 
@@ -134,7 +140,14 @@ The login page has a "Continue as demo exporter" button; nothing typed there is 
    - a Bangla-safe junk filter for the analyst;
    - the old scripted factory replies removed from "Show the maths";
    - this docs tidy-up.
-   - **D35 (29 Nov), Step A done:** the order flow is in `bunon/service.py` and Streamlit calls it. The floor-count label is fixed and the brief box (`brief_v1`) is in. Next: the FastAPI layer (FRONTEND_PLAN.md), then the front end in navy and cream with IBM Plex (STYLE_GUIDE.md), then the renewal order below.
+   - **D36 (30 Nov), the FastAPI layer done** (`api/`, `bunon/flow.py`), plus the logo sign-off sheet (`docs/style/logo-signoff.png`; the team still has to sign off the flat wordmark and favicon). **Now, to 10 Dec (milestone: the new front end end to end on the demo path):**
+     1. Front end: delete `src/data/demoData.ts` and `src/logic/`; generate TypeScript types from `api/openapi.json` (`openapi-typescript`); an API client with loading, error and cold-start states ("Waking the engine", link to Streamlit if down).
+     2. Restyle in navy and cream with IBM Plex Serif / Sans and Hind Siliguri (STYLE_GUIDE.md): sidebar, step bar, cards, tables, one primary button per screen, the brief box, source badges, the synthetic-data notice.
+     3. Wire the screens in FRONTEND_PLAN §2 order: login → intake → plan/memo/approve → round → offers/split → day 12 (updates, floor report, forecast, brief, rescue) → QC → record; then the factory phone view, marketplace (profiles, vouches, trial path), maths, chat.
+     4. Ratings (a [new] service table: after QC only, two-way, 1–5 per question plus a comment and a reply; shown beside the verified record, never mixed in; demo ratings labelled simulated), after the order loop and before marketplace extras.
+     5. Tests: Vitest + Testing Library per screen with a mocked API; `tsc --noEmit` against the generated types; projector contrast and the factory view at phone width.
+     6. Hosting: the API on Hugging Face Spaces (Docker; Render as fallback), the static build on Cloudflare Pages; the login photo's source to confirm before it ships.
+   - **D35 (29 Nov), Step A done:** the order flow is in `bunon/service.py` and Streamlit calls it. The floor-count label is fixed and the brief box (`brief_v1`) is in. Then the FastAPI layer (D36, done), the front end (above), then the renewal order below.
    - **D34 (29 Nov):** the costing sheets and challans are recorded as research input (RESEARCH_ASKS.md "Evidence received", asks 30-31; DATA_PROVENANCE.md §9). No engine change and no real values in the repo.
 2. **After the renewal, in this order (set 29 Nov 2026):**
    1. **Fabric delivery evidence, built together with §c cross-document checks.** Use hand-typed, anonymised values from the challans (a person types them into a private file; the existing anonymiser mapping gives the same companies the same fakes).

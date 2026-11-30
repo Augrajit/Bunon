@@ -5,7 +5,7 @@ import {createContext, useCallback, useContext, useEffect, useState, type ReactN
 // "বুনন Bunon" in the app's font. Vite resolves this at build time, so a missing file is not an error.
 const BRAND = import.meta.glob('../brand/logo.svg', {query: '?raw', import: 'default', eager: true}) as Record<string, string>;
 const LOGO_SVG: string | null = Object.values(BRAND)[0] ?? null;
-import {ApiError} from './api';
+import {ApiError, ComputingError, type S} from './api';
 
 // --- formatting ----------------------------------------------------------------------------------------------------
 export const n = (v: number | null | undefined) => (v === null || v === undefined ? '—' : Math.round(v).toLocaleString('en-US'));
@@ -56,23 +56,69 @@ export function useApp(): AppState {
   return c;
 }
 
-// --- data hook: loads on mount and whenever the app refreshes after an action ----------------------------------------
-export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
+// --- data hook (D41) ------------------------------------------------------------------------------------------------
+// Loads on mount, when its inputs (deps) change, and when the app refreshes after an action.
+// - New inputs never show the previous inputs' numbers: the data is cleared at once.
+// - While the engine computes in the background (HTTP 202) it shows "recalculating" with the progress and asks again.
+// - After LOAD_TIMEOUT_MS it gives up with an error and a Retry button.
+export const timing = {LOAD_TIMEOUT_MS: 6 * 60_000, POLL_MS: 2_000};
+
+export interface Load<T> {
+  data: T | null;
+  error: ApiError | null;
+  loading: boolean;
+  computing: S['Computing'] | null;
+  retry: () => void;
+}
+
+export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []): Load<T> {
   const {version} = useApp();
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [loading, setLoading] = useState(true);
+  const [computing, setComputing] = useState<S['Computing'] | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const inputs = JSON.stringify(deps);
+  const [shownFor, setShownFor] = useState(inputs);
+  if (shownFor !== inputs) {  // new inputs: drop the old numbers before this render shows them
+    setShownFor(inputs);
+    setData(null);
+    setComputing(null);
+    setError(null);
+  }
   useEffect(() => {
     let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const t0 = Date.now();
     setLoading(true);
-    fn().then(
-      (d) => { if (live) { setData(d); setError(null); setLoading(false); } },
-      (e) => { if (live) { setError(e instanceof ApiError ? e : new ApiError(0, String(e))); setLoading(false); } },
-    );
-    return () => { live = false; };
+    setError(null);
+    const once = () => {
+      fn().then(
+        (d) => { if (live) { setData(d); setComputing(null); setLoading(false); } },
+        (e) => {
+          if (!live) return;
+          if (e instanceof ComputingError) {
+            if (Date.now() - t0 > timing.LOAD_TIMEOUT_MS) {
+              setComputing(null); setData(null); setLoading(false);
+              setError(new ApiError(504, `Still not ready after ${Math.round(timing.LOAD_TIMEOUT_MS / 1000)} s (${e.progress.what}). ` +
+                'The server may be busy or asleep.'));
+              return;
+            }
+            setComputing(e.progress); setData(null);
+            timer = setTimeout(once, timing.POLL_MS);
+            return;
+          }
+          setComputing(null); setData(null); setLoading(false);
+          setError(e instanceof ApiError ? e : new ApiError(0, String(e)));
+        },
+      );
+    };
+    once();
+    return () => { live = false; if (timer) clearTimeout(timer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [version, ...deps]);
-  return {data, error, loading};
+  }, [version, attempt, inputs]);
+  const retry = useCallback(() => setAttempt((a) => a + 1), []);
+  return {data, error, loading, computing, retry};
 }
 
 // An action button: runs the call, shows its error, refreshes every view on success.
@@ -88,7 +134,8 @@ export function useAction() {
       refresh();
       return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(e instanceof ComputingError ? `Still computing (${e.progress.stage}); try again in a moment.`
+        : e instanceof Error ? e.message : String(e));
       return false;
     } finally {
       setBusy(false);
@@ -120,10 +167,29 @@ export function Loading({what}: {what: string}) {
   return <div className="note" role="status"><span className="spinner" aria-hidden />{what}</div>;
 }
 
-// Loading / error / data in one place. `waitNote` explains a long first computation.
-export function Loaded<T>({q, what, children}: {q: {data: T | null; error: ApiError | null; loading: boolean}; what: string; children: (d: T) => ReactNode}) {
+export function Recalculating({p}: {p: S['Computing']}) {
+  return (
+    <div className="stack" role="status" aria-live="polite">
+      <div><span className="spinner" aria-hidden /><b>Recalculating:</b> {p.what.toLowerCase()}</div>
+      <div className="progress" aria-hidden><span style={{width: `${Math.round(Math.max(0.03, p.fraction) * 100)}%`}} /></div>
+      <div className="note">{p.stage} · {Math.round(p.elapsed_s)} s so far. The numbers appear when they are ready.</div>
+    </div>
+  );
+}
+
+// Loading / recalculating / error (with Retry) / data in one place. Never shows the previous inputs' data.
+export function Loaded<T>({q, what, children}: {q: Load<T>; what: string; children: (d: T) => ReactNode}) {
   if (q.data !== null) return <>{children(q.data)}</>;
-  if (q.error) return <Banner kind={q.error.status === 409 ? 'info' : 'bad'}>{q.error.message}</Banner>;
+  if (q.computing) return <Recalculating p={q.computing} />;
+  if (q.error) {
+    if (q.error.status === 409) return <Banner kind="info">{q.error.message}</Banner>;
+    return (
+      <Banner kind="bad">
+        <div className="row"><span>{q.error.message}</span>
+          <button className="secondary" type="button" onClick={q.retry}>Retry</button></div>
+      </Banner>
+    );
+  }
   return <Loading what={what} />;
 }
 

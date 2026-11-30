@@ -5,7 +5,9 @@ import {cleanup} from '@testing-library/react';
 import fixtures from './api_fixtures.json';
 
 type Stage = 'intake' | 'negotiation' | 'follow_up' | 'gate_qc' | 'track_record';
-export const mock: {stage: Stage; calls: {method: string; path: string; headers: Record<string, string>; body?: unknown}[]} = {stage: 'intake', calls: []};
+export const mock: {stage: Stage; calls: {method: string; path: string; headers: Record<string, string>; body?: unknown}[];
+  // answers that win over the fixtures, in order; `times` counts down (Infinity = always)
+  overrides: {match: RegExp; method?: string; status: number; body: unknown; times: number}[]} = {stage: 'intake', calls: [], overrides: []};
 const F = fixtures as unknown as Record<string, unknown>;
 
 function ordersFor(stage: Stage): unknown {
@@ -28,11 +30,17 @@ export function respond(method: string, url: string): unknown {
 beforeEach(() => {
   mock.stage = 'intake';
   mock.calls = [];
+  mock.overrides = [];
   localStorage.clear();
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     const method = init?.method ?? 'GET';
     mock.calls.push({method, path: url, headers: (init?.headers ?? {}) as Record<string, string>,
                      body: init?.body ? JSON.parse(String(init.body)) : undefined});
+    const o = mock.overrides.find((x) => x.times > 0 && x.match.test(url) && (!x.method || x.method === method));
+    if (o) {
+      o.times -= 1;
+      return new Response(JSON.stringify(o.body), {status: o.status, headers: {'Content-Type': 'application/json'}});
+    }
     try {
       return new Response(JSON.stringify(respond(method, url)), {status: 200, headers: {'Content-Type': 'application/json'}});
     } catch (e) {

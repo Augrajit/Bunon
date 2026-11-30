@@ -37,6 +37,77 @@
     "title": "AskIn",
     "type": "object"
    },
+   "AskJobOut": {
+    "additionalProperties": false,
+    "properties": {
+     "answer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AskOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "elapsed_s": {
+      "title": "Elapsed S",
+      "type": "number"
+     },
+     "job_id": {
+      "title": "Job Id",
+      "type": "string"
+     },
+     "limit_s": {
+      "title": "Limit S",
+      "type": "number"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "question": {
+      "title": "Question",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "running",
+       "done",
+       "timeout",
+       "error"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/AskStep"
+      },
+      "title": "Steps",
+      "type": "array"
+     }
+    },
+    "required": [
+     "job_id",
+     "status",
+     "question",
+     "elapsed_s",
+     "limit_s",
+     "steps",
+     "answer",
+     "message"
+    ],
+    "title": "AskJobOut",
+    "type": "object"
+   },
    "AskOut": {
     "additionalProperties": false,
     "properties": {
@@ -77,6 +148,46 @@
      "examples"
     ],
     "title": "AskOut",
+    "type": "object"
+   },
+   "AskStep": {
+    "additionalProperties": false,
+    "properties": {
+     "args": {
+      "additionalProperties": true,
+      "title": "Args",
+      "type": "object"
+     },
+     "done": {
+      "title": "Done",
+      "type": "boolean"
+     },
+     "kind": {
+      "enum": [
+       "prepare",
+       "model",
+       "tool"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "ok": {
+      "title": "Ok",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "kind",
+     "name",
+     "args",
+     "ok",
+     "done"
+    ],
+    "title": "AskStep",
     "type": "object"
    },
    "AttributionIn": {
@@ -248,6 +359,43 @@
      "kind"
     ],
     "title": "ChoiceIn",
+    "type": "object"
+   },
+   "Computing": {
+    "additionalProperties": false,
+    "description": "HTTP 202: the engine is still computing this; ask again (the front end shows \"recalculating\" with this progress).",
+    "properties": {
+     "elapsed_s": {
+      "title": "Elapsed S",
+      "type": "number"
+     },
+     "fraction": {
+      "description": "0-1, a rough share of the work done",
+      "title": "Fraction",
+      "type": "number"
+     },
+     "stage": {
+      "title": "Stage",
+      "type": "string"
+     },
+     "status": {
+      "const": "computing",
+      "default": "computing",
+      "title": "Status",
+      "type": "string"
+     },
+     "what": {
+      "title": "What",
+      "type": "string"
+     }
+    },
+    "required": [
+     "what",
+     "stage",
+     "fraction",
+     "elapsed_s"
+    ],
+    "title": "Computing",
     "type": "object"
    },
    "ConfirmIn": {
@@ -3951,6 +4099,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      }
     },
     "summary": "Demo Email"
@@ -4017,6 +4175,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -4055,6 +4223,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -4133,6 +4311,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -4222,6 +4410,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -4289,6 +4487,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -4368,6 +4576,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -4445,6 +4663,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -4524,6 +4752,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -4551,6 +4789,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      }
     },
     "summary": "Health"
@@ -4611,6 +4859,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -4638,6 +4896,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      }
     },
     "summary": "Meta"
@@ -4691,6 +4959,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -4759,6 +5037,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -4826,6 +5114,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -4905,6 +5203,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -4921,6 +5229,7 @@
   },
   "/orders/{order_id}/ask": {
    "post": {
+    "description": "Start a what-if question (D41). Answers at once when it was answered before (the examples always are);\notherwise poll GET .../ask/{job_id}, which lists each step as it runs.",
     "operationId": "ask_orders__order_id__ask_post",
     "parameters": [
      {
@@ -4977,11 +5286,21 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/AskOut"
+         "$ref": "#/components/schemas/AskJobOut"
         }
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -4995,6 +5314,93 @@
      }
     },
     "summary": "Ask"
+   }
+  },
+  "/orders/{order_id}/ask/{job_id}": {
+   "get": {
+    "operationId": "ask_status_orders__order_id__ask__job_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AskJobOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ask Status"
    }
   },
   "/orders/{order_id}/attribution": {
@@ -5050,6 +5456,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -5126,6 +5542,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -5205,6 +5631,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -5283,6 +5719,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -5350,6 +5796,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -5419,6 +5875,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -5486,6 +5952,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -5559,6 +6035,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -5626,6 +6112,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -5695,6 +6191,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -5763,6 +6269,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -5830,6 +6346,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -5907,6 +6433,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -5974,6 +6510,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -6050,6 +6596,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -6129,6 +6685,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -6197,6 +6763,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -6264,6 +6840,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -6343,6 +6929,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -6410,6 +7006,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -6479,6 +7085,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -6546,6 +7162,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -6615,6 +7241,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -6682,6 +7318,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -6755,6 +7401,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -6822,6 +7478,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      },
      "422": {
       "content": {
@@ -6891,6 +7557,16 @@
       },
       "description": "Successful Response"
      },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
      "422": {
       "content": {
        "application/json": {
@@ -6918,6 +7594,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      }
     },
     "summary": "Programme"
@@ -6936,6 +7622,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
      }
     },
     "summary": "New Session"

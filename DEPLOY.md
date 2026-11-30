@@ -22,8 +22,11 @@ Measured locally (one visitor, the whole demo path, `api/serve.py` with the snap
 | Disk | ephemeral: sessions are lost on a restart or spin-down | in-memory |
 
 Our peak fits Render's 512 MB with more than 3x headroom, and it needs no card, so **Render**. Its 0.1 CPU is the limit:
-the demo path is precomputed, but anything off it (other planning settings, day 14, new "Ask Bunon" questions) is
-computed live and can take minutes. During the pitch, open the site a few minutes early (to wake it) and stay on the
+the demo path and the three example questions are precomputed, but anything off it (a changed order, day 14, new "Ask
+Bunon" questions) is computed live. Since D41 such work runs in the background: the screen shows "Recalculating" with
+progress (never the previous numbers), a changed order shows its plans after the three-plan comparison (about 7 s
+locally; see SPEC D41 for the time on Render) and finishes the memo afterwards, and a new question shows its steps and
+says so plainly after 60 s. During the pitch, open the site a few minutes early (to wake it) and stay on the
 demo path. Cloud Run is the fallback if more CPU is needed and a card is acceptable.
 
 ## Steps (about 15 minutes, plus a 10-15 minute first build)
@@ -41,7 +44,11 @@ demo path. Cloud Run is the fallback if more CPU is needed and a card is accepta
      them in logs or builds; do not put the key in the repository or in a file.
    - `BUNON_LLM_MODE` = `live` to let new AI questions call Gemini (capped at 40 calls per visitor and 400 per day; the
      counter resets when the service restarts or spins down). Leave it unset (`offline`) to replay only the cached
-     answers, which is all the demo path needs.
+     answers, which is all the demo path and the three example questions need; offline, a new question answers
+     "AI unavailable" at once.
+   - Optional: `BUNON_ASK_LIMIT_S` (default 60): after this many seconds a new question shows "too slow on this server"
+     and keeps working in the background; `BUNON_API_WAIT` (default 3): how long a request waits before answering
+     "recalculating" (D41).
 4. **Health check:** Settings → **Health Check Path** = `/api/health`.
 5. **Create Web Service.** The first build installs the front end and Python packages and computes the snapshot (about
    a minute of the build). Watch the log for `snapshot ... cached results`.

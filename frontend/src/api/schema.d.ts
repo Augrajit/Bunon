@@ -269,8 +269,29 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Ask */
+        /**
+         * Ask
+         * @description Start a what-if question (D41). Answers at once when it was answered before (the examples always are);
+         *     otherwise poll GET .../ask/{job_id}, which lists each step as it runs.
+         */
         post: operations["ask_orders__order_id__ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order_id}/ask/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ask Status */
+        get: operations["ask_status_orders__order_id__ask__job_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -739,6 +760,27 @@ export interface components {
             /** Question */
             question: string;
         };
+        /** AskJobOut */
+        AskJobOut: {
+            answer: components["schemas"]["AskOut"] | null;
+            /** Elapsed S */
+            elapsed_s: number;
+            /** Job Id */
+            job_id: string;
+            /** Limit S */
+            limit_s: number;
+            /** Message */
+            message: string | null;
+            /** Question */
+            question: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done" | "timeout" | "error";
+            /** Steps */
+            steps: components["schemas"]["AskStep"][];
+        };
         /** AskOut */
         AskOut: {
             /** Answer Markdown */
@@ -755,6 +797,24 @@ export interface components {
              * @enum {string}
              */
             source: "cache" | "live" | "template" | "unavailable";
+        };
+        /** AskStep */
+        AskStep: {
+            /** Args */
+            args: {
+                [key: string]: unknown;
+            };
+            /** Done */
+            done: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "prepare" | "model" | "tool";
+            /** Name */
+            name: string;
+            /** Ok */
+            ok: boolean;
         };
         /** AttributionIn */
         AttributionIn: {
@@ -820,6 +880,29 @@ export interface components {
         ChoiceIn: {
             /** Kind */
             kind: string;
+        };
+        /**
+         * Computing
+         * @description HTTP 202: the engine is still computing this; ask again (the front end shows "recalculating" with this progress).
+         */
+        Computing: {
+            /** Elapsed S */
+            elapsed_s: number;
+            /**
+             * Fraction
+             * @description 0-1, a rough share of the work done
+             */
+            fraction: number;
+            /** Stage */
+            stage: string;
+            /**
+             * Status
+             * @default computing
+             * @constant
+             */
+            status: "computing";
+            /** What */
+            what: string;
         };
         /** ConfirmIn */
         ConfirmIn: {
@@ -2015,6 +2098,15 @@ export interface operations {
                     "application/json": components["schemas"]["Text"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
         };
     };
     factories_factories_get: {
@@ -2040,6 +2132,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FactoriesOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -2071,6 +2172,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -2113,6 +2223,15 @@ export interface operations {
                     "application/json": components["schemas"]["Ok"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -2151,6 +2270,15 @@ export interface operations {
                     "application/json": components["schemas"]["InboxMsg"][];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -2185,6 +2313,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FactoryRecordOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -2227,6 +2364,15 @@ export interface operations {
                     "application/json": components["schemas"]["Ok"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -2265,6 +2411,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -2307,6 +2462,15 @@ export interface operations {
                     "application/json": components["schemas"]["Ok"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -2334,6 +2498,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
         };
@@ -2365,6 +2538,15 @@ export interface operations {
                     "application/json": components["schemas"]["IntakeOut"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -2394,6 +2576,15 @@ export interface operations {
                     "application/json": components["schemas"]["Meta"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
         };
     };
     orders_orders_get: {
@@ -2417,6 +2608,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderOut"][];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -2457,6 +2657,15 @@ export interface operations {
                     "application/json": components["schemas"]["OrderOut"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -2491,6 +2700,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -2533,6 +2751,15 @@ export interface operations {
                     "application/json": components["schemas"]["OrderOut"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -2570,7 +2797,62 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AskOut"];
+                    "application/json": components["schemas"]["AskJobOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_status_orders__order_id__ask__job_id__get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 32-hex visitor id from POST /session */
+                "x-bunon-session": string;
+                /** @description Demo role (GET /meta lists them) */
+                "x-bunon-role"?: string | null;
+            };
+            path: {
+                order_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskJobOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -2607,6 +2889,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttributionOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -2649,6 +2940,15 @@ export interface operations {
                     "application/json": components["schemas"]["Ok"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -2687,6 +2987,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -2729,6 +3038,15 @@ export interface operations {
                     "application/json": components["schemas"]["Ok"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -2763,6 +3081,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ForecastOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -2801,6 +3128,15 @@ export interface operations {
                     "application/json": components["schemas"]["MathsOut"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -2835,6 +3171,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Memo"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -2873,6 +3218,15 @@ export interface operations {
                     "application/json": components["schemas"]["NewEntrant"][];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -2907,6 +3261,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OffersOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -2945,6 +3308,15 @@ export interface operations {
                     "application/json": components["schemas"]["Ok"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -2981,6 +3353,15 @@ export interface operations {
                     "application/json": components["schemas"]["PlanOut"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -3015,6 +3396,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QcOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -3057,6 +3447,15 @@ export interface operations {
                     "application/json": components["schemas"]["Ok"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -3091,6 +3490,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RatingsOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -3133,6 +3541,15 @@ export interface operations {
                     "application/json": components["schemas"]["Ok"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -3173,6 +3590,15 @@ export interface operations {
                     "application/json": components["schemas"]["Ok"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -3209,6 +3635,15 @@ export interface operations {
                     "application/json": components["schemas"]["RecordOut"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -3243,6 +3678,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RescueOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -3285,6 +3729,15 @@ export interface operations {
                     "application/json": components["schemas"]["Ok"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -3319,6 +3772,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RescueMsgsOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -3357,6 +3819,15 @@ export interface operations {
                     "application/json": components["schemas"]["Ok"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -3391,6 +3862,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoundOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -3429,6 +3909,15 @@ export interface operations {
                     "application/json": components["schemas"]["Ok"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -3463,6 +3952,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SplitOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -3501,6 +3999,15 @@ export interface operations {
                     "application/json": components["schemas"]["Event"][];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -3535,6 +4042,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UpdatesOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
             /** @description Validation Error */
@@ -3573,6 +4089,15 @@ export interface operations {
                     "application/json": components["schemas"]["WarningOut"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -3602,6 +4127,15 @@ export interface operations {
                     "application/json": components["schemas"]["ProgrammeOut"];
                 };
             };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
         };
     };
     new_session_session_post: {
@@ -3620,6 +4154,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
         };

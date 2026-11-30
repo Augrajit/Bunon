@@ -19,11 +19,14 @@ EXPORTER, PM, QI, FLOOR, FACTORY = ("Merchandiser", "Production manager", "Quali
 @pytest.fixture(scope="module")
 def api(tmp_path_factory):
     d = tmp_path_factory.mktemp("api")
-    old = {k: os.environ.get(k) for k in ("BUNON_STORE_DIR", dl.LOG_DB_ENV, "BUNON_API_WARM", C.LLM_MODE_ENV)}
+    old = {k: os.environ.get(k) for k in ("BUNON_STORE_DIR", dl.LOG_DB_ENV, "BUNON_API_WARM", C.LLM_MODE_ENV,
+                                          "BUNON_API_WAIT", "BUNON_ASK_LIMIT_S")}
     os.environ.update({"BUNON_STORE_DIR": str(d / "sessions"), dl.LOG_DB_ENV: str(d / "decisions.db"),
-                       "BUNON_API_WARM": "0", C.LLM_MODE_ENV: "offline"})
+                       "BUNON_API_WARM": "0", C.LLM_MODE_ENV: "offline",
+                       "BUNON_API_WAIT": "900", "BUNON_ASK_LIMIT_S": "900"})
     from fastapi.testclient import TestClient
-    from api.main import app
+    from api.main import ENGINE, app
+    ENGINE.wait_s = 900.0  # these tests read results synchronously; test_changed_order_* checks the 202 path
     with TestClient(app) as c:
         yield c
     for k, v in old.items():
@@ -299,10 +302,17 @@ def test_maths_and_analyst(walk):
     mx = v("get", f"/orders/{oid}/maths")
     comp = {x["name"]: x["chance"] for x in mx["comparison"]}
     assert comp["ours"] == pytest.approx(0.9212, abs=5e-4) and comp["baseline"] == pytest.approx(0.900, abs=5e-4)
-    a = v("post", f"/orders/{oid}/ask", json={"question": "If a nationwide hartal lasts 2 days, can any plan still "
-                                                          "reach our target?"})
+    q = "If a nationwide hartal lasts 2 days, can any plan still reach our target?"
+    j = v("post", f"/orders/{oid}/ask", json={"question": q})
+    while j["status"] == "running":
+        j = v("get", f"/orders/{oid}/ask/{j['job_id']}")
+    assert j["status"] == "done", j
+    a = j["answer"]
     assert a["source"] in ("cache", "template", "unavailable") and len(a["examples"]) == 3
     assert all(c["name"] in ("run_simulation", "solve_plan", "compare_plans") for c in a["calls"])
+    assert [s["name"] for s in j["steps"] if s["kind"] == "tool"] == [c["name"] for c in a["calls"]]  # steps shown
+    again = v("post", f"/orders/{oid}/ask", json={"question": q})  # answered before: at once, for any visitor
+    assert again["status"] == "done" and again["answer"]["answer_markdown"] == a["answer_markdown"]
 
 
 # --- contract and boundaries ----------------------------------------------------------------------------------------
@@ -352,3 +362,45 @@ def test_one_service_serves_the_api_and_the_front_end_and_the_snapshot_round_tri
     import pickle
     d = pickle.loads(p.read_bytes()); d["version"] = "other"; p.write_bytes(pickle.dumps(d))
     assert not fl.Engine().load(p)  # a snapshot from other code is ignored
+
+
+def test_changed_order_answers_computing_with_progress_then_the_numbers(api):
+    """D41: a changed order is computed in the background. The API answers 202 with the stage and progress until the
+    plans are ready (never earlier numbers), then 200; the memo waits for the full comparison."""
+    import time
+    from api.main import ENGINE
+    v = Visitor(api)
+    email = api.get("/demo/email").json()["text"]
+    it = v("post", "/intake/parse", json={"text": email})
+    p = it["prefill"]
+    o = v("post", "/orders", EXPORTER, json={"email": email, "total_qty": p["total_qty"], "own_capacity_qty": 0,
+                                             "deadline": p["deadline"], "fob_usd_per_piece": 2.6})  # a changed input
+    saved, ENGINE.wait_s = ENGINE.wait_s, 0.2
+    try:
+        t0 = time.time()
+        r = api.get(f"/orders/{o['order_id']}/plan", headers={"X-Bunon-Session": v.sid})
+        assert r.status_code == 202, r.text
+        body = r.json()
+        assert body["status"] == "computing" and body["what"] and 0 <= body["fraction"] <= 1 and "chance" not in body
+        while r.status_code == 202:
+            time.sleep(0.5)
+            r = api.get(f"/orders/{o['order_id']}/plan", headers={"X-Bunon-Session": v.sid})
+        first = time.time() - t0
+        assert r.status_code == 200 and r.json()["chance"] is not None
+        m = api.get(f"/orders/{o['order_id']}/memo", headers={"X-Bunon-Session": v.sid})
+        while m.status_code == 202:
+            time.sleep(0.5)
+            m = api.get(f"/orders/{o['order_id']}/memo", headers={"X-Bunon-Session": v.sid})
+        assert m.status_code == 200
+        print(f"changed order: first plans {first:.1f} s, full comparison {time.time() - t0:.1f} s")
+    finally:
+        ENGINE.wait_s = saved
+
+
+def test_ask_shows_a_clear_message_past_the_time_limit(api, monkeypatch):
+    walk_v = Visitor(api)
+    oid = walk_v.confirm()
+    monkeypatch.setenv("BUNON_ASK_LIMIT_S", "0")
+    j = walk_v("post", f"/orders/{oid}/ask", json={"question": "What if F0288 could only make half of its styles?"})
+    assert j["status"] == "timeout" and "too slow on this server" in j["message"]
+    assert j["steps"] and j["steps"][0]["kind"] == "prepare"

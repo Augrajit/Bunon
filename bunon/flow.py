@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 from dataclasses import dataclass
 
 from bunon import config as C
@@ -39,21 +40,48 @@ ADVANCES = {
 
 # --- process-wide engine state ---------------------------------------------------------------------------------------
 
+class Computing(Exception):
+    """An engine step is still running in the background (D41). The API answers 202 with this progress; the front end
+    shows "recalculating" and asks again."""
+
+    def __init__(self, what: str, stage: str, fraction: float, elapsed_s: float):
+        super().__init__(f"{what}: {stage}")
+        self.what, self.stage, self.fraction, self.elapsed_s = what, stage, fraction, elapsed_s
+
+
+class Job:
+    """One background engine step: its progress (stage, fraction), and its result or error when done."""
+
+    def __init__(self, what: str):
+        self.what, self.started = what, time.time()
+        self.stage, self.fraction = "starting", 0.0
+        self.result: object = None
+        self.error: BaseException | None = None
+        self.done = threading.Event()
+
+    def say(self, stage: str, fraction: float) -> None:
+        self.stage, self.fraction = stage, max(self.fraction, fraction)
+
+
 class Engine:
     """The world, the data report and the cached engine results (plan bundles; split, forecast and trial steps). One
-    per API process. A snapshot of the cache can be written at image build time and loaded at boot (`save`/`load`),
-    so a small host does not recompute the demo path (SPEC D40)."""
+    per API process. Long steps run as background jobs (D41): a request waits up to `wait_s` and otherwise gets
+    `Computing` with the job's progress. A snapshot of the cache can be written at image build time and loaded at
+    boot (`save`/`load`), so a small host does not recompute the demo path (D40)."""
 
     MEMO_MAX = 256
 
     def __init__(self) -> None:
+        import os
         self._lock = threading.Lock()
         self._world: op.World | None = None
         self._public: dict | None = None
-        self._bundle_locks: dict[str, threading.Lock] = {}
         self._bundles: dict[tuple[str, str], sv.PlanBundle] = {}
         self._memo: dict[tuple, object] = {}
+        self._jobs: dict[tuple, Job] = {}
+        self._asks: dict[str, object] = {}
         self.snapshot_loaded = False
+        self.wait_s = float(os.environ.get("BUNON_API_WAIT", "3"))
 
     @property
     def world(self) -> op.World:
@@ -73,16 +101,72 @@ class Engine:
         meta = self.public["meta"]
         return json.loads(meta.loc[meta["key"] == "report", "value"].iloc[0])
 
-    def plans(self, order: OrderConstraints, s: sv.PlanSettings | None = None) -> sv.PlanBundle:
-        """compute_plans, once per (order, settings) in this process (it takes about 25 s)."""
+    # --- background jobs -----------------------------------------------------------------------------------------
+    def _run(self, key: tuple, what: str, fn, store, wait: float | None = None):
+        """Start `fn(job)` once per key in a thread; `store(result)` keeps the result. Wait `wait` seconds (default
+        wait_s; None in `block` callers means until done) and raise Computing if it is still running. A failed job
+        raises its error once, so the next request starts it again."""
+        with self._lock:
+            job = self._jobs.get(key)
+            if job is None:
+                job = self._jobs[key] = Job(what)
+
+                def work(j=job):
+                    try:
+                        j.result = fn(j)
+                        store(j.result)
+                    except BaseException as e:  # handed to the caller below
+                        j.error = e
+                    finally:
+                        j.done.set()
+
+                threading.Thread(target=work, daemon=True, name="bunon-job").start()
+        job.done.wait(self.wait_s if wait is None else (None if wait == float("inf") else wait))
+        if not job.done.is_set():
+            raise Computing(job.what, job.stage, job.fraction, time.time() - job.started)
+        with self._lock:
+            if self._jobs.get(key) is job:
+                del self._jobs[key]
+        if job.error is not None:
+            raise job.error
+        return job.result
+
+    def progress(self) -> list[dict]:
+        with self._lock:
+            return [{"what": j.what, "stage": j.stage, "fraction": j.fraction,
+                     "elapsed_s": round(time.time() - j.started, 1)} for j in self._jobs.values()]
+
+    # --- plans -------------------------------------------------------------------------------------------------------
+    def plans(self, order: OrderConstraints, s: sv.PlanSettings | None = None, full: bool = False,
+              block: bool = False) -> sv.PlanBundle:
+        """The order's plans, cached per (order, settings) for every visitor (D41): first the three plans (about a third
+        of the work), then, in the background, the naive match, the over-cut curve and the memo's facts. `full` waits for
+        those too. Raises Computing while running, unless `block`."""
         s = s or sv.PlanSettings()
         key = (order.model_dump_json(), s.model_dump_json())
-        with self._lock:
-            lk = self._bundle_locks.setdefault(key[0] + key[1], threading.Lock())
-        with lk:
-            if key not in self._bundles:
-                self._bundles[key] = sv.compute_plans(self.world, order, s, self.report()["compliant_tee"])
-            return self._bundles[key]
+        wait = float("inf") if block else None
+
+        def keep(b):
+            self._bundles[key] = b
+
+        b = self._bundles.get(key)
+        if b is None:
+            b = self._run(("plans", key), "Computing the plans",
+                          lambda j: sv.compute_plans(self.world, order, s, self.report()["compliant_tee"], quick=True,
+                                                     progress=j.say), keep, wait)
+        if b.complete:
+            return b
+        first = b
+
+        def finish(j):
+            return sv.refine(self.world, first, self.report()["compliant_tee"], j.say)
+
+        if full or block:
+            return self._run(("refine", key), "Finishing the comparison", finish, keep, wait)
+        try:  # start the refinement in the background; answer with the first plans now
+            return self._run(("refine", key), "Finishing the comparison", finish, keep, 0.0)
+        except Computing:
+            return first
 
     def ready(self) -> bool:
         return bool(self._bundles)
@@ -92,28 +176,33 @@ class Engine:
         form's pre-filled values), then the plain demo order (the marketplace before any order)."""
         o = demo_intake_order()
         if o is not None:
-            self.plans(o)
-        self.plans(op.demo_order())
+            self.plans(o, block=True)
+        self.plans(op.demo_order(), block=True)
 
     # Engine steps on top of a bundle, cached on plain values (OfferTerms and Update are frozen dataclasses).
-    def _cached(self, key: tuple, fn):
+    def _cached(self, key: tuple, what: str, fn):
         if key in self._memo:
             return self._memo[key]
-        out = fn()
-        with self._lock:
-            if len(self._memo) >= self.MEMO_MAX:
-                self._memo.pop(next(iter(self._memo)))
-            self._memo[key] = out
-        return out
+
+        def keep(out):
+            with self._lock:
+                if len(self._memo) >= self.MEMO_MAX:
+                    self._memo.pop(next(iter(self._memo)))
+                self._memo[key] = out
+
+        return self._run(key, what, lambda j: fn(), keep)
 
     def split(self, b: sv.PlanBundle, offers: tuple) -> tuple:
-        return self._cached(("split", _bkey(b), offers), lambda: sv.split(self.world, b, list(offers)))
+        return self._cached(("split", _bkey(b), offers), "Splitting the order over the offers",
+                            lambda: sv.split(self.world, b, list(offers)))
 
     def view(self, b: sv.PlanBundle, offers: tuple, ups: tuple) -> sv.ForecastView:
-        return self._cached(("view", _bkey(b), offers, ups), lambda: sv.forecast_view(self.world, b, list(offers), list(ups)))
+        return self._cached(("view", _bkey(b), offers, ups), "Re-forecasting the order and scoring the rescues",
+                            lambda: sv.forecast_view(self.world, b, list(offers), list(ups)))
 
     def trial(self, b: sv.PlanBundle, factory_id: str):
-        return self._cached(("trial", _bkey(b), factory_id), lambda: sv.trial_style(self.world, b, factory_id))
+        return self._cached(("trial", _bkey(b), factory_id), "Pricing a trial style",
+                            lambda: sv.trial_style(self.world, b, factory_id))
 
     # --- snapshot ----------------------------------------------------------------------------------------------------
     @staticmethod
@@ -192,9 +281,90 @@ def personas() -> ps.PersonaFile:
 
 # --- one order -------------------------------------------------------------------------------------------------------
 
-def bundle(engine: Engine, book: sv.OrderBook, oid: str) -> sv.PlanBundle:
-    """The order's plans with the default planning settings (the API has no settings sidebar yet)."""
-    return _remember(engine.plans(book.order(oid)))
+def bundle(engine: Engine, book: sv.OrderBook, oid: str, full: bool = False) -> sv.PlanBundle:
+    """The order's plans with the default planning settings (the API has no settings sidebar yet). `full`: wait for the
+    naive match, the over-cut curve and the memo's facts too (D41). Raises Computing while they run."""
+    return engine.plans(book.order(oid), full=full)
+
+
+# --- "Ask Bunon" as a background job (D41) ----------------------------------------------------------------------------
+
+ASK_LIMIT_S = 60.0         # the visitor is told "too slow on this server" after this; the job may still finish
+ASK_HARD_STOP_S = 600.0    # the analyst loop stops between steps after this, whatever happens
+
+
+class AskJob:
+    def __init__(self, session: str, question: str):
+        import secrets
+        self.id, self.session, self.question = secrets.token_hex(8), session, question
+        self.started = time.time()
+        self.steps: list[dict] = []
+        self.run = None            # analyst.AnalystRun when finished
+        self.error: str | None = None
+        self.done = threading.Event()
+        self.finished: float | None = None
+
+    def status(self, limit_s: float) -> str:
+        if self.done.is_set():
+            return "error" if self.error else "done"
+        return "timeout" if time.time() - self.started > limit_s else "running"
+
+
+def ask(engine: Engine, order: OrderConstraints, question: str, session: str, client_factory,
+        limit_s: float | None = None) -> AskJob:
+    """Start (or answer from the cache) a what-if question. The engine work runs in a thread; each model and tool step
+    is recorded as it runs, for the front end to show. An answered question is kept for every visitor (the examples are
+    in the build-time snapshot), so it answers instantly next time."""
+    import os
+    limit = limit_s if limit_s is not None else float(os.environ.get("BUNON_ASK_LIMIT_S", ASK_LIMIT_S))
+    q = " ".join(question.split())
+    job = AskJob(session, q)
+    job.limit_s = limit
+    s = sv.PlanSettings()
+    key = ("ask", order.model_dump_json(), s.model_dump_json(), q)
+    with engine._lock:
+        engine._asks[job.id] = job
+        if len(engine._asks) > 200:
+            engine._asks.pop(next(iter(engine._asks)))
+    if key in engine._memo:
+        job.run = engine._memo[key]
+        job.steps = [{"kind": "tool", "name": c.name, "args": c.args, "ok": c.ok, "done": True} for c in job.run.calls]
+        job.finished = job.started
+        job.done.set()
+        return job
+
+    def work():
+        try:
+            job.steps.append({"kind": "prepare", "name": "plans", "args": {}, "ok": True, "done": False})
+            b = engine.plans(order, s, full=True, block=True)
+            job.steps[-1]["done"] = True
+
+            def on_step(ev):
+                if ev["done"] and job.steps and job.steps[-1]["name"] == ev["name"] and not job.steps[-1]["done"]:
+                    job.steps[-1] = ev
+                else:
+                    job.steps.append(ev)
+
+            run = sv.ask(engine.world, b, q, client_factory(), on_step=on_step,
+                         should_stop=lambda: time.time() - job.started > ASK_HARD_STOP_S)
+            job.run = run
+            if run.source in ("cache", "live", "template") and not any("time limit" in e for e in run.errors):
+                with engine._lock:
+                    engine._memo[key] = run
+        except Exception as e:  # shown to the visitor as an error with a retry
+            job.error = str(e) or type(e).__name__
+        finally:
+            job.finished = time.time()
+            job.done.set()
+
+    threading.Thread(target=work, daemon=True, name="bunon-ask").start()
+    job.done.wait(min(engine.wait_s, limit))
+    return job
+
+
+def ask_job(engine: Engine, job_id: str, session: str) -> AskJob | None:
+    job = engine._asks.get(job_id)
+    return job if job is not None and job.session == session else None
 
 
 def was_approved(book: sv.OrderBook, oid: str, plan_id: str) -> bool:

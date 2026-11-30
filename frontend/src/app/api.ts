@@ -14,6 +14,13 @@ export class ApiError extends Error {
   }
 }
 
+// HTTP 202 (D41): the engine is still computing this answer in the background; ask again. Carries its progress.
+export class ComputingError extends ApiError {
+  constructor(public progress: S['Computing']) {
+    super(202, `${progress.what}: ${progress.stage}`);
+  }
+}
+
 let session: string | null = null;
 let role: string | null = null;
 
@@ -60,6 +67,7 @@ async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown, aut
   } catch {
     throw new ApiError(0, 'The engine cannot be reached.');
   }
+  if (r.status === 202) throw new ComputingError((await r.json()) as S['Computing']);
   if (!r.ok) {
     let msg = r.statusText;
     try {
@@ -112,7 +120,8 @@ export const api = {
   ratings: (id: string) => call<S['RatingsOut']>('GET', `${o(id)}/ratings`),
   rate: (id: string, b: S['RatingIn']) => call<S['Ok']>('POST', `${o(id)}/ratings`, b),
   replyRating: (id: string, b: S['RatingReplyIn']) => call<S['Ok']>('POST', `${o(id)}/ratings/reply`, b),
-  ask: (id: string, question: string) => call<S['AskOut']>('POST', `${o(id)}/ask`, {question}),
+  ask: (id: string, question: string) => call<S['AskJobOut']>('POST', `${o(id)}/ask`, {question}),
+  askStatus: (id: string, job: string) => call<S['AskJobOut']>('GET', `${o(id)}/ask/${enc(job)}`),
   maths: (id: string) => call<S['MathsOut']>('GET', `${o(id)}/maths`),
   factories: (id?: string) => call<S['FactoriesOut']>('GET', `/factories${id ? `?order_id=${enc(id)}` : ''}`),
   profile: (fid: string) => call<S['ProfileOut']>('GET', `/factories/${enc(fid)}/profile`, undefined, false),

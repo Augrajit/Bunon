@@ -17,6 +17,7 @@ from __future__ import annotations
 import os
 import secrets
 import threading
+import time
 from contextlib import asynccontextmanager
 from datetime import date
 
@@ -66,6 +67,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Bunon API", version="0.1.0", lifespan=lifespan,
+              responses={202: {"model": M.Computing, "description": "Still computing: ask again (D41)"}},
               description="Order flow for the Bunon front end. Numbers from the engine; AI text labelled by source.")
 _origins = [o.strip() for o in os.environ.get("BUNON_API_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["GET", "POST"],
@@ -75,6 +77,12 @@ app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["GET",
 @app.exception_handler(PermissionError)
 async def _forbidden(_: Request, e: PermissionError):
     return JSONResponse(status_code=403, content={"detail": str(e)})
+
+
+@app.exception_handler(fl.Computing)
+async def _computing(_: Request, e: fl.Computing):
+    return JSONResponse(status_code=202, content=M.Computing(what=e.what, stage=e.stage, fraction=round(e.fraction, 3),
+                                                             elapsed_s=round(e.elapsed_s, 1)).model_dump())
 
 
 @app.exception_handler(ValueError)
@@ -267,7 +275,7 @@ def plan(order_id: str, c: Ctx = Depends(ctx)):
 
 @app.get("/orders/{order_id}/memo", response_model=M.Memo)
 def memo(order_id: str, c: Ctx = Depends(ctx)):
-    m = sv.plan_memo(fl.bundle(ENGINE, c.book, _order(c, order_id)), c.client())
+    m = sv.plan_memo(fl.bundle(ENGINE, c.book, _order(c, order_id), full=True), c.client())
     if m is None:
         raise HTTPException(409, "no feasible plan to explain")
     return M.Memo(markdown=m.rendered_md, source=m.source, errors=list(m.errors))
@@ -592,18 +600,45 @@ def reply_rating(order_id: str, body: M.RatingReplyIn, c: Ctx = Depends(ctx)):
 
 # --- analyst, maths -------------------------------------------------------------------------------------------------
 
-@app.post("/orders/{order_id}/ask", response_model=M.AskOut)
+def _ask_out(job: fl.AskJob) -> M.AskJobOut:
+    status = job.status(job.limit_s)
+    answer = None
+    if job.run is not None:
+        r = job.run
+        answer = M.AskOut(answer_markdown=r.answer_md, source=r.source,
+                          calls=[M.ToolCall(name=x.name, args=x.args, ok=x.ok, facts=x.facts, error=x.error)
+                                 for x in r.calls], examples=list(WHATIF_EXAMPLES))
+    message = {"timeout": f"This question is taking longer than {job.limit_s:.0f} s: too slow on this server's small "
+                          "CPU share. It keeps working in the background; ask the same question again in a few minutes, "
+                          "or try one of the examples (they answer instantly).",
+               "error": f"Something went wrong: {job.error}. Try again."}.get(status)
+    return M.AskJobOut(job_id=job.id, status=status, question=job.question,
+                       elapsed_s=round(min(time.time(), job.finished or time.time()) - job.started, 1),
+                       limit_s=job.limit_s, steps=[M.AskStep(**x) for x in job.steps], answer=answer, message=message)
+
+
+@app.post("/orders/{order_id}/ask", response_model=M.AskJobOut)
 def ask(order_id: str, body: M.AskIn, c: Ctx = Depends(ctx)):
-    b = fl.bundle(ENGINE, c.book, _order(c, order_id))
-    run = sv.ask(ENGINE.world, b, body.question, c.client())
-    return M.AskOut(answer_markdown=run.answer_md, source=run.source,
-                    calls=[M.ToolCall(name=x.name, args=x.args, ok=x.ok, facts=x.facts, error=x.error)
-                           for x in run.calls], examples=list(WHATIF_EXAMPLES))
+    """Start a what-if question (D41). Answers at once when it was answered before (the examples always are);
+    otherwise poll GET .../ask/{job_id}, which lists each step as it runs."""
+    oid = _order(c, order_id)
+    session = c.session
+    job = fl.ask(ENGINE, c.book.order(oid), body.question, session, lambda: (llm.set_visitor(session), LLMClient())[1])
+    return _ask_out(job)
+
+
+@app.get("/orders/{order_id}/ask/{job_id}", response_model=M.AskJobOut)
+def ask_status(order_id: str, job_id: str, c: Ctx = Depends(ctx)):
+    _order(c, order_id)
+    job = fl.ask_job(ENGINE, job_id, c.session)
+    if job is None:
+        raise HTTPException(404, "no such question in this session")
+    return _ask_out(job)
 
 
 @app.get("/orders/{order_id}/maths", response_model=M.MathsOut)
 def maths(order_id: str, c: Ctx = Depends(ctx)):
-    b = fl.bundle(ENGINE, c.book, _order(c, order_id))
+    b = fl.bundle(ENGINE, c.book, _order(c, order_id), full=True)
     comp = []
     for k in ("baseline", "baseline_buffered", "ours"):
         x = b.comp[k]

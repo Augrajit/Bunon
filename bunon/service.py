@@ -72,6 +72,8 @@ class PlanBundle:
     match: BufferPoint | None
     frontier: list[dict]
     facts: dict | None
+    complete: bool = True   # False: the first answer (the three plans); the naive match, the over-cut curve and the
+                            # memo's facts follow from `refine` (D41). The three plans' numbers are the same in both.
 
     @property
     def rec(self) -> BufferPoint:
@@ -82,22 +84,42 @@ class PlanBundle:
         return self.rec.risk is not None
 
 
-def compute_plans(world: op.World, order: OrderConstraints, s: PlanSettings, n_compliant: int) -> PlanBundle:
-    """Naive, naive + same buffer, and Bunon's plan, the buffer frontier, and the memo's fact sheet."""
+def compute_plans(world: op.World, order: OrderConstraints, s: PlanSettings, n_compliant: int,
+                  quick: bool = False, progress=None) -> PlanBundle:
+    """Naive, naive + same buffer, and Bunon's plan, the buffer frontier, and the memo's fact sheet. With `quick`, only
+    the three plans (about a third of the time, D41): `refine` adds the rest. `progress(stage, fraction)` is told as it
+    goes."""
+    say = progress or (lambda stage, fraction: None)
     order, p = s.apply(order)
+    say("finding the candidate factories", 0.02)
     cands = op.build_candidates(world, order, p)
+    say("comparing the naive plan, the naive plan with an over-cut, and Bunon's plan", 0.05)
     comp = op.compare_three(world, order, p, target_p=s.target, shocks=s.shocks, partial_lots=s.partial)
+    if quick:
+        say("the three plans are ready", 0.35)
+        return PlanBundle(order, s, p, cands, comp, None, [], None, complete=False)
+    return refine(world, PlanBundle(order, s, p, cands, comp, None, [], None, complete=False), n_compliant, say)
+
+
+def refine(world: op.World, b: PlanBundle, n_compliant: int, progress=None) -> PlanBundle:
+    """The rest of compute_plans after the first answer: the over-cut the naive plan needs to match Bunon's chance, the
+    over-cut curve, and the memo's facts. Returns a new, complete bundle; the three plans are unchanged."""
+    say = progress or (lambda stage, fraction: None)
+    order, s, p, cands, comp = b.order, b.settings, b.params, b.cands, b.comp
     rec = comp["ours"].recommended
+    say("how much over-cut the naive plan would need to match", 0.4)
     match = (op.baseline_to_match(world, order, p, rec.risk.p_meet_qty, shocks=s.shocks, partial_lots=s.partial)
              if rec.risk else None)
     frontier = []
+    say("the over-cut curve", 0.8)
     for pt in comp["ours"].frontier:
         bb = op.solve_baseline(cands, order.subcontract_qty, p, pt.buffer_pct)
         bp = op.evaluate(bb, cands, world, s.shocks, partial_lots=s.partial) if bb.status == "optimal" else None
         frontier.append({"buffer": pt.buffer_pct, "ours": pt.risk.p_meet_qty if pt.risk else None,
                          "baseline": bp.p_meet_qty if bp else None})
     facts = ag.factsheet_for_plan(order, comp, match, cands, s.slack, s.target, n_compliant) if rec.risk else None
-    return PlanBundle(order, s, p, cands, comp, match, frontier, facts)
+    say("done", 1.0)
+    return PlanBundle(order, s, p, cands, comp, match, frontier, facts, complete=True)
 
 
 # --- follow-up steps (engine only) --------------------------------------------------------------------
@@ -192,9 +214,10 @@ def replan_memo(b: PlanBundle, rp: ReplanResult, client=None):
     return ag.write_memo(ag.factsheet_for_replan(b.facts, rp), "replan", client) if rp.new.risk is not None else None
 
 
-def ask(world: op.World, b: PlanBundle, question: str, client=None):
-    """A what-if question to the analyst (tool loop over the engine; placeholder rule)."""
-    return analyst.answer(question, analyst_toolbox(world, b), client)
+def ask(world: op.World, b: PlanBundle, question: str, client=None, on_step=None, should_stop=None):
+    """A what-if question to the analyst (tool loop over the engine; placeholder rule). `on_step` and `should_stop`:
+    progress and a time limit for the API (D41)."""
+    return analyst.answer(question, analyst_toolbox(world, b), client, on_step, should_stop)
 
 
 def split(world: op.World, b: PlanBundle, offers: list) -> tuple:

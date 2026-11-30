@@ -697,3 +697,33 @@ class RatingIn(_M):
 class RatingReplyIn(_M):
     rating_id: str
     text: str = Field(min_length=1, max_length=600)
+
+
+# --- background work (D41) ------------------------------------------------------------------------------------------
+
+class Computing(_M):
+    """HTTP 202: the engine is still computing this; ask again (the front end shows "recalculating" with this progress)."""
+    status: Literal["computing"] = "computing"
+    what: str
+    stage: str
+    fraction: float = Field(description="0-1, a rough share of the work done")
+    elapsed_s: float
+
+
+class AskStep(_M):
+    kind: Literal["prepare", "model", "tool"]
+    name: str
+    args: dict
+    ok: bool
+    done: bool
+
+
+class AskJobOut(_M):
+    job_id: str
+    status: Literal["running", "done", "timeout", "error"]
+    question: str
+    elapsed_s: float
+    limit_s: float
+    steps: list[AskStep]
+    answer: AskOut | None
+    message: str | None

@@ -144,8 +144,9 @@ The login page has a "Continue as demo exporter" button; nothing typed there is 
    - **D37-D39 (30 Nov), the new front end works end to end locally on the demo path** (`frontend/src/app/`, ratings D37, the sweep rule D38). Done: the prototype's invented data and calculations deleted; types from the contract; navy and cream with IBM Plex; every screen in demo order; ratings; Vitest tests; phone width checked (no horizontal scroll at 375 px); hosting prepared (`Dockerfile`, `api/serve.py`, `api/snapshot.py`, `DEPLOY.md`; Render, D40). **Left, in this order:**
      1. **Deploy on Render** (one free web service, D40; needs the team's Render account and the Gemini key as a secret): DEPLOY.md. Then walk the demo path on the deployed site once, and time the wake-up.
      2. **The logo:** the team drops its approved logo into `frontend/src/brand/logo.svg` (one file; until then the app shows "বুনন Bunon" as text). The login photo is confirmed and shipped (DATA_PROVENANCE §5).
-     3. **Polish before the pitch:** a projector pass on the real screen (smallest text is the 13 px source lines); the factory view's update form defaults; the steering what-ifs (cut item 3) only if time allows.
-     4. Then the renewal order below.
+     3. **Off the demo path on Render (D41):** a changed order and new questions run as background jobs with progress; the timings on Render are in SPEC D41.
+     4. **Polish before the pitch:** a projector pass on the real screen (smallest text is the 13 px source lines); the factory view's update form defaults; the steering what-ifs (cut item 3) only if time allows.
+     5. Then the renewal order below.
    - **D36 (30 Nov), the FastAPI layer done** (`api/`, `bunon/flow.py`), plus the logo sign-off sheet.
    - **D35 (29 Nov), Step A done:** the order flow is in `bunon/service.py` and Streamlit calls it. The floor-count label is fixed and the brief box (`brief_v1`) is in. Then the FastAPI layer (D36, done), the front end (above), then the renewal order below.
    - **D34 (29 Nov):** the costing sheets and challans are recorded as research input (RESEARCH_ASKS.md "Evidence received", asks 30-31; DATA_PROVENANCE.md §9). No engine change and no real values in the repo.

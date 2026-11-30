@@ -49,12 +49,21 @@ def walk(c, sid: str) -> None:
     go("post", f"/orders/{oid}/rescue/messages/send", "Production manager")
     go("post", f"/orders/{oid}/advance", "Production manager", json={"to": "qc"})
     go("get", f"/orders/{oid}/qc")
+    # the three example questions (D41): answered here once, so the site answers them instantly
+    from api.main import WHATIF_EXAMPLES
+    for q in WHATIF_EXAMPLES:
+        j = go("post", f"/orders/{oid}/ask", json={"question": q})
+        while j["status"] in ("running", "timeout"):
+            time.sleep(0.5)
+            j = go("get", f"/orders/{oid}/ask/{j['job_id']}")
+        assert j["status"] == "done", j
 
 
 def main(out: str) -> None:
     tmp = tempfile.mkdtemp(prefix="bunon-snapshot-")
     os.environ.update({"BUNON_STORE_DIR": tmp + "/sessions", "BUNON_DECISIONS_DB": tmp + "/decisions.db",
-                       "BUNON_API_WARM": "0", "BUNON_LLM_MODE": "offline"})
+                       "BUNON_API_WARM": "0", "BUNON_LLM_MODE": "offline",
+                       "BUNON_API_WAIT": "900", "BUNON_ASK_LIMIT_S": "900"})
     os.environ.pop("BUNON_ENGINE_SNAPSHOT", None)
     from fastapi.testclient import TestClient
     from api.main import ENGINE, app

@@ -265,8 +265,13 @@ def _template(calls: list[ToolCallLog]) -> str:
     return " ".join(parts)
 
 
-def answer(question: str, toolbox: Toolbox, client: LLMClient | None = None) -> AnalystRun:
+def answer(question: str, toolbox: Toolbox, client: LLMClient | None = None, on_step=None,
+           should_stop=None) -> AnalystRun:
+    """`on_step(event)` hears each step as it runs (D41: {'kind': 'model'|'tool', 'name', 'args', 'ok', 'done'});
+    `should_stop()` ends the loop between steps (a time limit). Neither changes what is computed."""
     client = client or LLMClient()
+    tell = on_step or (lambda event: None)
+    stop = should_stop or (lambda: False)
     system = SYSTEM.format(max_calls=MAX_TOOL_CALLS,
                            facts="\n".join(f"{k} = {f.render()}: {f.label}" for k, f in toolbox.facts.items()))
     ag.assert_pseudonymous(system + question)
@@ -282,6 +287,10 @@ def answer(question: str, toolbox: Toolbox, client: LLMClient | None = None) -> 
     retried = False
 
     for step in range(1, MAX_MODEL_STEPS + 1):
+        if stop():
+            errors.append("stopped: the time limit was reached")
+            break
+        tell({"kind": "model", "name": "thinking", "args": {"step": step}, "ok": True, "done": False})
         key = client.step_key("analyst", ANALYST_VERSION, convo)
         out = client.cache_get(key)
         if out is None:
@@ -318,7 +327,13 @@ def answer(question: str, toolbox: Toolbox, client: LLMClient | None = None) -> 
                     results.append({"id": c["id"], "name": c["name"],
                                     "response": {"ok": False, "error": "tool limit reached; answer now"}})
                     continue
+                if stop():
+                    results.append({"id": c["id"], "name": c["name"],
+                                    "response": {"ok": False, "error": "time limit reached; answer now"}})
+                    continue
+                tell({"kind": "tool", "name": c["name"], "args": c["args"], "ok": True, "done": False})
                 cid, ok, facts, err = toolbox.call(c["name"], c["args"])
+                tell({"kind": "tool", "name": c["name"], "args": c["args"], "ok": ok, "done": True})
                 calls.append(ToolCallLog(step, cid, c["name"], c["args"], ok, facts, err))
                 resp = ({"ok": True, "call_id": cid, "facts": facts,
                          "cite_as": "write each value as {{key}}, e.g. {{" + next(iter(facts), "key") + "}}"}

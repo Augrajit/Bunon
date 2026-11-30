@@ -180,3 +180,10 @@ footer { padding: 0 32px 28px; font-size: 14px; color: var(--muted); max-width: 
   .hide-sm { display: none; }
 }
 @media (max-width: 480px) { th, td { padding: 9px 12px; } .hide-xs { display: none; } }
+
+/* recalculating progress (D41) */
+.progress { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; max-width: 420px; }
+.progress span { display: block; height: 100%; background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .progress span { transition: width 400ms ease-out; } }
+.steplist { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.steplist .now { font-weight: 600; }

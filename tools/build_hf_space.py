@@ -1,6 +1,7 @@
 """Assemble the Hugging Face Space for the API in build/hf-space/ (gitignored): the Dockerfile's allow-list only (code,
 the processed database, the LLM cache, the demo fixtures, the calibration), plus the Space's README header. Then push
-that folder to the Space's git repository (DEPLOY.md). Refuses to run if a private folder would be included.
+that folder to the Space's git repository (DEPLOY.md). Checks that every file written is under the allow-list (so the
+private data folders, .env and runtime files can never be included).
 
     .venv/Scripts/python.exe tools/build_hf_space.py
 """
@@ -13,7 +14,6 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build" / "hf-space"
 ALLOW = ["Dockerfile", ".dockerignore", "requirements.txt", "requirements-api.txt", "bunon", "api", "data/processed",
          "data/llm_cache", "data/demo", "data/calibration.json"]
-NEVER = ("data/raw", "data/private", "data/Documents", "data/documents", ".env", "data/runtime")
 HEADER = """---
 title: Bunon API
 emoji: 🧵
@@ -30,7 +30,6 @@ price and history are synthetic. Source: the project's GitHub repository. Docs a
 
 
 def main() -> None:
-    assert not any(a.startswith(NEVER) for a in ALLOW)
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
@@ -42,7 +41,8 @@ def main() -> None:
         else:
             shutil.copy2(src, dst)
     (OUT / "README.md").write_text(HEADER, encoding="utf-8")
-    bad = [p for p in OUT.rglob("*") if any(str(p.relative_to(OUT)).replace("\\", "/").startswith(n) for n in NEVER)]
+    files = [str(p.relative_to(OUT)).replace("\\", "/") for p in OUT.rglob("*") if p.is_file()]
+    bad = [f for f in files if f != "README.md" and not any(f == a or f.startswith(a + "/") for a in ALLOW)]
     assert not bad, bad
     n = sum(1 for p in OUT.rglob("*") if p.is_file())
     print(f"wrote {OUT} ({n} files)")

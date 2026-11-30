@@ -7,7 +7,7 @@ the API. Nothing here is automatic: each step needs the team's own accounts.
 ## 1. The API on a Hugging Face Space
 
 1. On huggingface.co, create a **new Space**: SDK **Docker**, hardware **CPU basic (free)**, visibility public.
-2. Assemble the Space folder (allow-list only; it refuses to include `data/raw`, `data/private`, `data/Documents`):
+2. Assemble the Space folder (allow-list only; it checks that every file written is on the list):
    ```
    .venv/Scripts/python.exe tools/build_hf_space.py          # writes build/hf-space/ (gitignored)
    ```

@@ -3,7 +3,7 @@
 import {useState} from 'react';
 import {BarChart3, Briefcase, Factory, Menu, MessageSquare, Moon, Store, Sun} from 'lucide-react';
 import data from '../fixtures/step4.json';
-import logo from '../../public/logo-wordmark.svg?raw';
+import logo from '../../design/logo-wordmark.svg?raw';
 
 const n = (v: number) => Math.round(v).toLocaleString('en-US');
 const pct = (v: number, d = 0) => `${(v * 100).toFixed(d)}%`;

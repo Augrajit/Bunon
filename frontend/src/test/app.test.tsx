@@ -20,6 +20,8 @@ describe('login and intake', () => {
   it('enters the demo, reads the email under the quote rule and offers to confirm', async () => {
     forgetSession();
     render(<App />);
+    expect(await screen.findByRole('img', {name: /AI-generated/})).toBeTruthy();  // the login photo, labelled
+    expect(screen.getAllByLabelText('বুনন Bunon').length).toBeGreaterThan(0);  // the logo slot (text until the file exists)
     fireEvent.click(await screen.findByRole('button', {name: 'Enter as the exporter'}));
     expect(await screen.findByText('A new order from the buyer')).toBeTruthy();
     await waitFor(() => expect((screen.getByLabelText('Buyer email') as HTMLTextAreaElement).value).toContain('16,800'));

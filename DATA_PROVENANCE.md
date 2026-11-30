@@ -122,6 +122,10 @@ The code was written with Claude Code (Anthropic) as pair programmer. Developmen
 | `assets/hero_sewing.svg` (fallback if the photo is missing) | Original vector illustration drawn by hand in SVG for this project, 18 Nov 2026. No photo, stock image or third-party artwork was used or traced. | Bunon project (written with an AI coding assistant) | Original work of this project; no third-party licence applies | 6.1 KB |
 | `assets/factory_floor.jpg` (login background, welcome banner) | Wikimedia Commons, [File:Working_conditions_of_Garment_workers_in_Bangladesh.jpg](https://commons.wikimedia.org/wiki/File:Working_conditions_of_Garment_workers_in_Bangladesh.jpg) (taken 24 Jul 2013). Downloaded 19 Nov 2026 and resized from 4608×3456 to 1600×1200 (JPEG q82); no other edits. The full-size original stays local in `data/image/` (gitignored). | Fahad Faisal | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the resized copy is shared under the same licence | 260 KB |
 
+| `frontend/src/app/login.jpg` (the new front end's login page) | Generated with Google AI Studio by a Bunon team member for this project (confirmed by the product owner, 1 Dec 2026; the prototype's file `bangladeshi_garment_manager_login_1795861752476.jpg`). It shows no real person. Resized locally from the 896×1200 original to the same size at JPEG q80 (no other edits); the original stays local in `data/image/` (gitignored). | Bunon team (AI-generated, Google AI Studio) | AI-generated for this project; no third-party licence applies. Labelled "an AI-generated image" in the page's description for screen readers | 124 KB |
+
+The front end's other prototype images (`public/assets/aistudio/`, the prototype's Latin logo among them, and a factory-floor picture) were removed on 1 Dec 2026: unused, and their sources not confirmed.
+
 The app shows the credit "Photo: Fahad Faisal, CC BY-SA 4.0, via Wikimedia Commons (resized)", with links to the source page and the licence, on the login and welcome pages. The SVG is shown only if the photo file is missing, with its own credit. No other images are embedded. A reference photo of unknown licence suggested during design review was not used.
 
 ## 6. Expert interview (single-source input)
@@ -219,11 +223,11 @@ The material cost is the same at every factory (the exporter supplies it), so it
 ## 10. Logo, fonts and design references (front end, 29 Nov 2026)
 
 - **Embroidered বুনন badge** (`design/logo/`): made by the Bunon team for this project. It is used only on the login page and in pitch material. How it was made (drawn or generated, and with which tool) is to be confirmed by the team before it ships.
-- **Flat app wordmark and favicon** (`frontend/public/logo-wordmark.svg`, `favicon.svg`): drawn from the badge by `tools/make_logo.py`. The letters are glyph outlines of **Noto Sans Bengali** (SIL Open Font License 1.1); the thread and needle are original paths.
+- **Flat wordmark and favicon drafts** (`frontend/design/logo-wordmark.svg`, `favicon-draft.svg`; not shipped since 1 Dec 2026): drawn from the badge by `tools/make_logo.py`. The app shows the text "বুনন Bunon" until the team drops its approved logo into `frontend/src/brand/logo.svg` (DEPLOY.md, "The logo slot"). The shipped favicon (`frontend/public/favicon.svg`) is a neutral placeholder: the letter ব in Hind Siliguri on navy. The letters are glyph outlines of **Noto Sans Bengali** (SIL Open Font License 1.1); the thread and needle are original paths.
 - **Fonts** (self-hosted through `@fontsource`, all SIL Open Font License 1.1):
   - Candidate pairings: IBM Plex Serif and IBM Plex Sans with Hind Siliguri; Bricolage Grotesque and Source Sans 3 with Anek Bangla;
   - Noto Sans Bengali (logo outlines);
   - Noto Sans (the earlier style study).
   - Inter and Instrument Serif were tried in direction d and removed, to avoid copying the reference project's identity.
 - **Design references** (`design/reference/`): screenshots of another project, used only to describe a look. They are git-ignored and never committed or shipped.
-- **Login photo** (prototype, `frontend/src/assets/images/`): source to be confirmed by the product owner before it ships.
+- **Login photo:** confirmed AI-generated (Google AI Studio, by a team member); see §5.

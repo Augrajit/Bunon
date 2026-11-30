@@ -49,10 +49,19 @@ WHATIF_EXAMPLES = (
 )
 
 
+def boot() -> None:
+    """At start: load the engine snapshot built into the image (BUNON_ENGINE_SNAPSHOT, SPEC D40) if it matches this
+    code; otherwise precompute the demo plans in the background. /health says when the demo is ready."""
+    snap = os.environ.get("BUNON_ENGINE_SNAPSHOT")
+    if snap and ENGINE.load(snap):
+        return
+    if os.environ.get("BUNON_API_WARM", "1") != "0":
+        threading.Thread(target=ENGINE.warm, daemon=True).start()
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    if os.environ.get("BUNON_API_WARM", "1") != "0":  # boot precompute in the background; /health says when ready
-        threading.Thread(target=ENGINE.warm, daemon=True).start()
+    boot()
     yield
 
 

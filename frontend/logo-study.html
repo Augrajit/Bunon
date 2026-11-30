@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="/favicon.svg" />
+    <link rel="icon" href="/design/favicon-draft.svg" />
     <title>বুনন logo sign-off</title>
     <!-- Logo sign-off sheet (STYLE_GUIDE.md): the flat wordmark and favicon (tools/make_logo.py, drawn from the team's
          badge) on the chosen navy and cream palette, light and dark. Logo red #D7191F appears in the logo only. -->
@@ -47,9 +47,9 @@
       import '@fontsource/ibm-plex-sans/600.css';
       import '@fontsource/hind-siliguri/500.css';
 
-      const svg = await (await fetch('/logo-wordmark.svg')).text();
+      const svg = await (await fetch('/design/logo-wordmark.svg')).text();
       const mark = (h) => `<span class="logo">${svg.replace('<svg ', `<svg height="${h}" `)}</span>`;
-      const fav = (z) => `<img src="/favicon.svg" width="${z}" height="${z}" alt="">`;
+      const fav = (z) => `<img src="/design/favicon-draft.svg" width="${z}" height="${z}" alt="">`;
       // WCAG contrast of the logo red against each background (computed here, not typed in)
       const lum = (hex) => {
         const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)

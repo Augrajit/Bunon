@@ -13,7 +13,6 @@ from __future__ import annotations
 import json
 import threading
 from dataclasses import dataclass
-from functools import lru_cache
 
 from bunon import config as C
 from bunon import loop as lp
@@ -41,7 +40,11 @@ ADVANCES = {
 # --- process-wide engine state ---------------------------------------------------------------------------------------
 
 class Engine:
-    """The world, the data report and the cached plan bundles. One per API process."""
+    """The world, the data report and the cached engine results (plan bundles; split, forecast and trial steps). One
+    per API process. A snapshot of the cache can be written at image build time and loaded at boot (`save`/`load`),
+    so a small host does not recompute the demo path (SPEC D40)."""
+
+    MEMO_MAX = 256
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -49,6 +52,8 @@ class Engine:
         self._public: dict | None = None
         self._bundle_locks: dict[str, threading.Lock] = {}
         self._bundles: dict[tuple[str, str], sv.PlanBundle] = {}
+        self._memo: dict[tuple, object] = {}
+        self.snapshot_loaded = False
 
     @property
     def world(self) -> op.World:
@@ -83,46 +88,102 @@ class Engine:
         return bool(self._bundles)
 
     def warm(self) -> None:
-        """Boot precompute: the demo order's plans, so the first click is fast (FRONTEND_PLAN §6)."""
+        """Boot precompute: the demo order exactly as the front end confirms it (intake read from the cache, the
+        form's pre-filled values), then the plain demo order (the marketplace before any order)."""
+        o = demo_intake_order()
+        if o is not None:
+            self.plans(o)
         self.plans(op.demo_order())
 
     # Engine steps on top of a bundle, cached on plain values (OfferTerms and Update are frozen dataclasses).
+    def _cached(self, key: tuple, fn):
+        if key in self._memo:
+            return self._memo[key]
+        out = fn()
+        with self._lock:
+            if len(self._memo) >= self.MEMO_MAX:
+                self._memo.pop(next(iter(self._memo)))
+            self._memo[key] = out
+        return out
+
     def split(self, b: sv.PlanBundle, offers: tuple) -> tuple:
-        return _split(self, _bkey(b), offers)
+        return self._cached(("split", _bkey(b), offers), lambda: sv.split(self.world, b, list(offers)))
 
     def view(self, b: sv.PlanBundle, offers: tuple, ups: tuple) -> sv.ForecastView:
-        return _view(self, _bkey(b), offers, ups)
+        return self._cached(("view", _bkey(b), offers, ups), lambda: sv.forecast_view(self.world, b, list(offers), list(ups)))
 
     def trial(self, b: sv.PlanBundle, factory_id: str):
-        return _trial(self, _bkey(b), factory_id)
+        return self._cached(("trial", _bkey(b), factory_id), lambda: sv.trial_style(self.world, b, factory_id))
+
+    # --- snapshot ----------------------------------------------------------------------------------------------------
+    @staticmethod
+    def code_version() -> str:
+        """A hash of everything the cached results depend on: the engine code, the data and the demo fixtures. A
+        snapshot from other code is ignored."""
+        import hashlib
+        h = hashlib.sha256()
+        files = sorted((C.ROOT / "bunon").glob("*.py")) + sorted((C.ROOT / "data" / "demo").glob("*.json"))
+        files += [C.ROOT / "data" / "calibration.json", C.PUBLIC_DB]
+        for f in files:
+            if f.exists():
+                h.update(f.name.encode())
+                h.update(f.read_bytes())
+        return h.hexdigest()
+
+    def save(self, path) -> int:
+        import pickle
+        from pathlib import Path
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "wb") as fh:
+            pickle.dump({"version": self.code_version(), "bundles": self._bundles, "memo": self._memo}, fh,
+                        protocol=pickle.HIGHEST_PROTOCOL)
+        return len(self._bundles) + len(self._memo)
+
+    def load(self, path) -> bool:
+        """Load a snapshot written by `save` with the same code and data; False (and nothing loaded) otherwise. The
+        file is written by this project's own build step, never taken from a visitor."""
+        import pickle
+        from pathlib import Path
+        if not Path(path).exists():
+            return False
+        with open(path, "rb") as fh:
+            d = pickle.load(fh)  # noqa: S301 - our own build artefact, checked against the code version below
+        if d.get("version") != self.code_version():
+            return False
+        self._bundles.update(d["bundles"])
+        self._memo.update(d["memo"])
+        self.snapshot_loaded = True
+        return True
+
+
+def demo_intake_order() -> OrderConstraints | None:
+    """The demo order as the front end confirms it: the demo email read from the LLM cache (offline), the form's
+    pre-filled values, the exporter's own capacity default and the programme's styles. None if intake is not cached."""
+    from datetime import date as _date
+    from bunon import programme as pg
+    from bunon.llm import LLMClient
+    intake = sv.read_email(C.DEMO_EMAIL_PATH.read_text(encoding="utf-8"), LLMClient(mode="offline"))
+
+    def ok(name):
+        f = intake.fields.get(name)
+        return f.value if f is not None and f.status == "ok" else None
+
+    total, deadline = ok("total_qty"), ok("deadline")
+    if total is None or deadline is None:
+        return None
+    return sv.order_from_intake(intake, total, C.DEMO_OWN_CAPACITY,
+                                deadline if isinstance(deadline, _date) else _date.fromisoformat(str(deadline)),
+                                ok("fob_usd_per_piece"), ok("late_penalty_pct_per_week"), ok("quality_aql"),
+                                styles=pg.load_styles() if C.DEMO_PROGRAMME else None)
 
 
 def _bkey(b: sv.PlanBundle) -> tuple[str, str]:
     return (b.order.model_dump_json(), b.settings.model_dump_json())
 
 
-# `b.order` inside a bundle carries the settings' loss; plans() is keyed on the order as confirmed. Keep a map.
-_BUNDLE_BY_KEY: dict[tuple[str, str], sv.PlanBundle] = {}
-
-
 def _remember(b: sv.PlanBundle) -> sv.PlanBundle:
-    _BUNDLE_BY_KEY[_bkey(b)] = b
+    """Kept for callers of the earlier API; bundles no longer need registering."""
     return b
-
-
-@lru_cache(maxsize=64)
-def _split(engine: Engine, key: tuple[str, str], offers: tuple):
-    return sv.split(engine.world, _BUNDLE_BY_KEY[key], list(offers))
-
-
-@lru_cache(maxsize=64)
-def _view(engine: Engine, key: tuple[str, str], offers: tuple, ups: tuple):
-    return sv.forecast_view(engine.world, _BUNDLE_BY_KEY[key], list(offers), list(ups))
-
-
-@lru_cache(maxsize=64)
-def _trial(engine: Engine, key: tuple[str, str], factory_id: str):
-    return sv.trial_style(engine.world, _BUNDLE_BY_KEY[key], factory_id)
 
 
 def personas() -> ps.PersonaFile:

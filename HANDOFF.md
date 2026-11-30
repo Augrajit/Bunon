@@ -141,9 +141,9 @@ The login page has a "Continue as demo exporter" button; nothing typed there is 
    - a Bangla-safe junk filter for the analyst;
    - the old scripted factory replies removed from "Show the maths";
    - this docs tidy-up.
-   - **D37-D39 (30 Nov), the new front end works end to end locally on the demo path** (`frontend/src/app/`, ratings D37, the sweep rule D38). Done: the prototype's invented data and calculations deleted; types from the contract; navy and cream with IBM Plex; every screen in demo order; ratings; Vitest tests; phone width checked (no horizontal scroll at 375 px); hosting prepared (`Dockerfile`, `tools/build_hf_space.py`, `DEPLOY.md`). **Left, in this order:**
-     1. **Deploy** (needs the team's Hugging Face and Cloudflare accounts): DEPLOY.md §1-2. Then walk the demo path on the deployed site once, and time the cold start.
-     2. **Team sign-offs:** the flat wordmark and favicon (`docs/style/logo-signoff.png`; the wordmark is one asset, `frontend/public/logo-wordmark.svg`, to swap), and the login photo's source (not shipped until confirmed).
+   - **D37-D39 (30 Nov), the new front end works end to end locally on the demo path** (`frontend/src/app/`, ratings D37, the sweep rule D38). Done: the prototype's invented data and calculations deleted; types from the contract; navy and cream with IBM Plex; every screen in demo order; ratings; Vitest tests; phone width checked (no horizontal scroll at 375 px); hosting prepared (`Dockerfile`, `api/serve.py`, `api/snapshot.py`, `DEPLOY.md`; Render, D40). **Left, in this order:**
+     1. **Deploy on Render** (one free web service, D40; needs the team's Render account and the Gemini key as a secret): DEPLOY.md. Then walk the demo path on the deployed site once, and time the wake-up.
+     2. **The logo:** the team drops its approved logo into `frontend/src/brand/logo.svg` (one file; until then the app shows "বুনন Bunon" as text). The login photo is confirmed and shipped (DATA_PROVENANCE §5).
      3. **Polish before the pitch:** a projector pass on the real screen (smallest text is the 13 px source lines); the factory view's update form defaults; the steering what-ifs (cut item 3) only if time allows.
      4. Then the renewal order below.
    - **D36 (30 Nov), the FastAPI layer done** (`api/`, `bunon/flow.py`), plus the logo sign-off sheet.

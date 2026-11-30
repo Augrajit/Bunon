@@ -1,6 +1,6 @@
 # Front-end plan: React UI over a FastAPI layer (29 Nov 2026, approved)
 
-**Status (30 Nov):** Step A done (D35); the FastAPI layer is built (`api/`, SPEC D36: 40 endpoints, OpenAPI contract, 16 API tests). **Update (30 Nov):** the front end is wired to the API end to end on the demo path (SPEC D39), with ratings (D37), tests and hosting prepared (DEPLOY.md). Left: deploy (team accounts), the logo sign-off, the login photo's source.
+**Status (30 Nov):** Step A done (D35); the FastAPI layer is built (`api/`, SPEC D36: 40 endpoints, OpenAPI contract, 16 API tests). **Update (30 Nov):** the front end is wired to the API end to end on the demo path (SPEC D39), with ratings (D37), tests and hosting prepared (DEPLOY.md). Left: deploy on Render (D40, DEPLOY.md), the team's logo file.
 
 Nothing here is built yet. The design and information architecture come from the teammate's AI Studio prototype
 (https://github.com/TanimTries/Buunon, commit 9d12d16), read on 29 Nov 2026. The engine does not change. Every
@@ -220,6 +220,7 @@ They move into `bunon/service.py` as `OrderBook` methods or module functions. Bo
 
 ## 6. Hosting (free)
 
+- **Superseded 1 Dec 2026 (SPEC D40):** one service on Render (free web service) serves the API and the built front end; see DEPLOY.md. The original plan was:
 - **Front end:** a static build on **Cloudflare Pages** (or GitHub Pages / Netlify). Free, no sleep.
 - **API: Hugging Face Spaces (Docker, free CPU).**
   - Enough memory for NumPy, PuLP and CBC.

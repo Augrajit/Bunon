@@ -1,57 +1,79 @@
-# Deploying the new front end and its API (free tiers)
+# Deploying Bunon's new front end (one free service on Render)
 
 The Streamlit app (https://buunon.streamlit.app/) stays the backup and redeploys from `main` as before. The new front end
-is a static site on Cloudflare Pages; its API runs on a Hugging Face Space (Docker, free CPU). Render is the fallback for
-the API. Nothing here is automatic: each step needs the team's own accounts.
+and its API run as **one service** on Render's free web service, built from the `Dockerfile`:
+- the API under `/api`, the built front end at `/` (`api/serve.py`), so the browser talks to one address and no CORS is needed;
+- an **engine snapshot** of the demo path is computed while the image builds (`api/snapshot.py`) and loaded at boot, so
+  the free tier's small CPU share does not recompute the demo (SPEC.md D40).
 
-## 1. The API on a Hugging Face Space
+Nothing here is automatic: the account and the service are created by a person.
 
-1. On huggingface.co, create a **new Space**: SDK **Docker**, hardware **CPU basic (free)**, visibility public.
-2. Assemble the Space folder (allow-list only; it checks that every file written is on the list):
-   ```
-   .venv/Scripts/python.exe tools/build_hf_space.py          # writes build/hf-space/ (gitignored)
-   ```
-3. Push it to the Space (its git URL is on the Space page; log in with an access token when git asks):
-   ```
-   cd build/hf-space
-   git init -b main
-   git add .
-   git commit -m "Bunon API"
-   git remote add space https://huggingface.co/spaces/<owner>/<space>
-   git push --force space main
-   ```
-4. In the Space's **Settings → Variables and secrets**:
-   - `BUNON_API_ORIGINS` = the front end's address from step 2 (for example `https://bunon.pages.dev`);
-   - optional, for live AI beyond the cache: secret `GEMINI_API_KEY` and variable `BUNON_LLM_MODE=live` (the caps of 40
-     calls per visitor and 400 per day apply; the budget file resets when the Space restarts).
-5. Check `https://<owner>-<space>.hf.space/health`: `ready` turns true about 30 seconds after a start (the demo plan is
-   precomputed). The Space sleeps after long inactivity; the front end shows "Waking the engine" and links the Streamlit
-   backup if it stays down.
+## Why Render (checked 1 Dec 2026)
 
-**Render (fallback):** a new Web Service from this repository, runtime Docker, the same `Dockerfile`, plan Free, the same
-environment variables. It sleeps after 15 minutes idle and wakes in 30–60 s.
+Measured locally (one visitor, the whole demo path, `api/serve.py` with the snapshot): **peak memory about 150 MB**
+(about 190 MB when the plan is computed from scratch, without the snapshot); ready about 1 s after the process starts.
 
-## 2. The front end on Cloudflare Pages
+| | Render free web service | Google Cloud Run |
+|---|---|---|
+| Memory | 512 MB, 0.1 CPU (render.com/pricing, render.com/docs/free) | from 512 MiB; 1 GiB comes with 0.5 vCPU |
+| Idle | spins down after 15 min without traffic; the next request takes about a minute | scales to zero |
+| Free limits | 750 instance hours per workspace per month; 5 GB bandwidth | 2 M requests, 360,000 GB-s, 180,000 vCPU-s per month |
+| Card | not required by the docs for a free web service | a billing account (card) is required for the free tier |
+| Disk | ephemeral: sessions are lost on a restart or spin-down | in-memory |
 
-1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**, pick this repository, branch `main`.
-2. Build settings:
-   - root directory `frontend`;
-   - build command `npm ci && npm run build`;
-   - output directory `dist`;
-   - environment variable `VITE_API_URL` = the Space's address (for example `https://<owner>-<space>.hf.space`).
-3. Deploy, then put the Pages address into the Space's `BUNON_API_ORIGINS` (step 1.4) and restart the Space.
+Our peak fits Render's 512 MB with more than 3x headroom, and it needs no card, so **Render**. Its 0.1 CPU is the limit:
+the demo path is precomputed, but anything off it (other planning settings, day 14, new "Ask Bunon" questions) is
+computed live and can take minutes. During the pitch, open the site a few minutes early (to wake it) and stay on the
+demo path. Cloud Run is the fallback if more CPU is needed and a card is acceptable.
 
-## 3. Before each deploy
+## Steps (about 15 minutes, plus a 10-15 minute first build)
+
+1. **Account.** Go to https://dashboard.render.com/register and sign up with **GitHub** (the account that can see the
+   Bunon repository). Choose the free **Hobby** workspace. No card is asked for a free web service.
+2. **Service.** In the dashboard: **New → Web Service** → **Git provider: GitHub** → allow Render to see the Bunon
+   repository → select it.
+   - **Name:** `bunon` (the address becomes `https://bunon.onrender.com`, or a variant if taken).
+   - **Branch:** `main`. **Region:** Singapore (closest to Bangladesh).
+   - **Language / Runtime:** **Docker** (Render finds the `Dockerfile` at the root).
+   - **Instance type:** **Free**.
+3. **Secrets (Environment Variables, on the same page under "Advanced", or later under the service's Environment tab):**
+   - `GEMINI_API_KEY` = the team's Gemini key. Render stores environment variable values encrypted and never shows
+     them in logs or builds; do not put the key in the repository or in a file.
+   - `BUNON_LLM_MODE` = `live` to let new AI questions call Gemini (capped at 40 calls per visitor and 400 per day; the
+     counter resets when the service restarts or spins down). Leave it unset (`offline`) to replay only the cached
+     answers, which is all the demo path needs.
+4. **Health check:** Settings → **Health Check Path** = `/api/health`.
+5. **Create Web Service.** The first build installs the front end and Python packages and computes the snapshot (about
+   a minute of the build). Watch the log for `snapshot ... cached results`.
+6. **Check:** open `https://<name>.onrender.com/api/health` (`"ready": true`), then the site itself, and walk the demo
+   path once: intake → plan → round → day 2 → split → day 12 → floor count → move → send → day 26 → QC → record.
+7. **Auto-deploy:** on by default; every push to `main` rebuilds (each build counts against 500 build minutes a month).
+
+To redeploy by hand: the service's **Manual Deploy → Deploy latest commit**.
+
+## The logo slot (one file)
+
+The approved logo goes in **`frontend/src/brand/logo.svg`** (one SVG file; use `fill="currentColor"` if it should take the
+app's text colour, or its own colours otherwise). Commit it and push to `main`; the next build uses it everywhere the
+brand appears (sidebar, phone top bar, login, wake-up screen). Without the file the app shows "বুনন Bunon" as text in
+its own font. The browser-tab icon is `frontend/public/favicon.svg` (a neutral placeholder today); replace it too if the
+team has an icon. Drafts from the badge are in `frontend/design/` (not shipped).
+
+## Before each deploy
 
 - `pytest -q` and `pytest -m sweep -k "default or factory"` (the standing merge rule); `npm --prefix frontend test`
   and `npm --prefix frontend run lint`.
 - After an API change: `python -m api.export_openapi`, `npm --prefix frontend run gen:api`,
   `python tools/export_api_fixtures.py` (tests fail if the contract or the types are stale).
-- The login photo and the prototype's other images are **not** shipped (their source is unconfirmed; FRONTEND_PLAN §0).
 
 ## Local run
 
 ```
-.venv/Scripts/python.exe -m uvicorn api.main:app --port 8000     # API, docs at http://localhost:8000/docs
-npm --prefix frontend run dev                                     # front end at http://localhost:5173 (proxies /api)
+npm --prefix frontend run build
+.venv/Scripts/python.exe -m api.snapshot data/engine_snapshot.pkl              # optional: as in the image
+$env:BUNON_ENGINE_SNAPSHOT = "data/engine_snapshot.pkl"                         # PowerShell; optional
+.venv/Scripts/python.exe -m uvicorn api.serve:app --port 8080                   # http://localhost:8080
 ```
+
+Development with hot reload: `python -m uvicorn api.main:app --port 8000` and `npm --prefix frontend run dev`
+(http://localhost:5173, which forwards `/api` to port 8000).

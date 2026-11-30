@@ -329,3 +329,26 @@ def test_front_end_types_are_generated_from_the_committed_contract():
     missing = [p for p in spec["paths"] if f'"{p}"' not in ts]
     missing += [m for m in spec["components"]["schemas"] if f"{m}: {{" not in ts]
     assert not missing, f"run `npm --prefix frontend run gen:api`: {missing[:5]}"
+
+
+def test_one_service_serves_the_api_and_the_front_end_and_the_snapshot_round_trips(tmp_path):
+    """D40: api.serve mounts the API at /api and the built front end at /; an engine snapshot saved after the demo plan
+    loads into a fresh engine only with the same code version."""
+    from fastapi.testclient import TestClient
+    from api import main
+    from api import serve
+    assert any(getattr(r, "path", "") == "/api" for r in serve.app.routes)
+    with TestClient(serve.app) as c:
+        assert c.get("/api/health").json()["ok"] is True
+        if serve.DIST.exists():
+            assert "<div id=\"root\">" in c.get("/").text
+    e = main.ENGINE
+    e.plans(__import__("bunon.optimizer", fromlist=["x"]).demo_order())
+    p = tmp_path / "snap.pkl"
+    assert e.save(p) >= 1
+    from bunon import flow as fl
+    fresh = fl.Engine()
+    assert fresh.load(p) and fresh.ready()
+    import pickle
+    d = pickle.loads(p.read_bytes()); d["version"] = "other"; p.write_bytes(pickle.dumps(d))
+    assert not fl.Engine().load(p)  # a snapshot from other code is ignored

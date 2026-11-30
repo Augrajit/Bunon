@@ -1,7 +1,10 @@
 // Shared pieces: number formatting (format only, never arithmetic on engine results), the data hook, and small
 // components (cards, banners, source badges).
 import {createContext, useCallback, useContext, useEffect, useState, type ReactNode} from 'react';
-import logo from '../../public/logo-wordmark.svg?raw';
+// The logo slot (DEPLOY.md): the approved logo is ONE file, src/brand/logo.svg. Until it exists, the brand is the text
+// "বুনন Bunon" in the app's font. Vite resolves this at build time, so a missing file is not an error.
+const BRAND = import.meta.glob('../brand/logo.svg', {query: '?raw', import: 'default', eager: true}) as Record<string, string>;
+const LOGO_SVG: string | null = Object.values(BRAND)[0] ?? null;
 import {ApiError} from './api';
 
 // --- formatting ----------------------------------------------------------------------------------------------------
@@ -96,7 +99,8 @@ export function useAction() {
 
 // --- components -----------------------------------------------------------------------------------------------------
 export function Logo({className = 'logo'}: {className?: string}) {
-  return <span className={className} role="img" aria-label="বুনন Bunon" dangerouslySetInnerHTML={{__html: logo}} />;
+  if (LOGO_SVG) return <span className={className} role="img" aria-label="বুনন Bunon" dangerouslySetInnerHTML={{__html: LOGO_SVG}} />;
+  return <span className={`${className} logo-text`} aria-label="বুনন Bunon"><span lang="bn" className="bn">বুনন</span> Bunon</span>;
 }
 
 export function Card({title, children, className = '', id}: {title?: ReactNode; children: ReactNode; className?: string; id?: string}) {

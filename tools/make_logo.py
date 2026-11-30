@@ -3,8 +3,8 @@ wordmark, a thread tail running from under the word to a needle, one colour. The
 from Noto Sans Bengali Black (OFL), shaped with HarfBuzz so the vowel sign sits correctly; the thread and needle
 are simple paths. Writes:
 
-  frontend/public/logo-wordmark.svg   the app wordmark (currentColor; the app sets the logo red)
-  frontend/public/favicon.svg         a square favicon: the first letter with the thread and needle, logo red
+  frontend/design/logo-wordmark.svg   the draft wordmark (currentColor; the app sets the logo red)
+  frontend/design/favicon-draft.svg   a square favicon: the first letter with the thread and needle, logo red
 
     python tools/make_logo.py        (needs uharfbuzz and fonttools; run in a scratch environment)
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FONT = ROOT / "frontend/node_modules/@fontsource/noto-sans-bengali/files/noto-sans-bengali-bengali-900-normal.woff"
-OUT = ROOT / "frontend/public"
+OUT = ROOT / "frontend/design"  # drafts for the team; the app's logo slot is frontend/src/brand/logo.svg
 LOGO_RED = "#D7191F"  # the badge's red: used in the logo only, never as a UI colour
 
 import uharfbuzz as hb  # noqa: E402
@@ -111,5 +111,5 @@ def favicon() -> str:
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "logo-wordmark.svg").write_text(wordmark(), encoding="utf-8")
-    (OUT / "favicon.svg").write_text(favicon(), encoding="utf-8")
-    print("wrote", OUT / "logo-wordmark.svg", OUT / "favicon.svg", file=sys.stderr)
+    (OUT / "favicon-draft.svg").write_text(favicon(), encoding="utf-8")
+    print("wrote", OUT / "logo-wordmark.svg", OUT / "favicon-draft.svg", file=sys.stderr)

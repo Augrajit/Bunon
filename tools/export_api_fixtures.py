@@ -20,7 +20,8 @@ OUT = ROOT / "frontend" / "src" / "test" / "api_fixtures.json"
 def main() -> None:
     tmp = tempfile.mkdtemp(prefix="bunon-fixtures-")
     os.environ.update({"BUNON_STORE_DIR": tmp + "/sessions", "BUNON_DECISIONS_DB": tmp + "/decisions.db",
-                       "BUNON_API_WARM": "0", "BUNON_LLM_MODE": "offline"})
+                       "BUNON_API_WARM": "0", "BUNON_LLM_MODE": "offline",
+                       "BUNON_API_WAIT": "900"})
     from fastapi.testclient import TestClient
     from api.main import app
 

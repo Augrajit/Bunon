@@ -128,6 +128,7 @@ The prototype's look (olive and terracotta, watercolour backgrounds, serif headi
 | dark | 11.9 | 8.3 | 13.7 | 7.8 | 7.5 | 6.5 | **3.1** |
 
 - **Logo red on navy is 3.1:1,** just above the 3:1 rule, so it sits on the navy without a cream chip. On a washed-out projector it is the weakest element on screen. A cream chip (4.5:1) is the fallback.
+- **Logo sign-off sheet (30 Nov):** `docs/style/logo-signoff.png` (live: `/logo-study.html`) shows the wordmark at 24–72 px, in the sidebar, on the login card, the favicon at 16–128 px and in a browser tab, in both modes. Logo red is 4.5:1 on cream, 5.1:1 on a cream card, 3.1:1 on the navy page, but **2.7:1 on a navy card**. Rule: in dark mode the logo sits on the page background (the sidebar is), and on a navy card it sits on a cream chip (4.5:1). Awaiting the team's sign-off.
 - **Status red is a brick,** a different hue from the logo red.
 
 **Font pairings** (all SIL Open Font License, self-hosted with `@fontsource`)

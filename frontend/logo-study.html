@@ -4,39 +4,76 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.svg" />
-    <title>বুনন logo study</title>
+    <title>বুনন logo sign-off</title>
+    <!-- Logo sign-off sheet (STYLE_GUIDE.md): the flat wordmark and favicon (tools/make_logo.py, drawn from the team's
+         badge) on the chosen navy and cream palette, light and dark. Logo red #D7191F appears in the logo only. -->
     <style>
-      body { margin: 0; font-family: Inter, system-ui, sans-serif; display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
-      section { padding: 40px; display: grid; gap: 28px; align-content: start; }
-      .light { background: #F8F7F3; color: #1C2420; }
-      .dark { background: #111915; color: #E7ECE8; }
-      .row { display: flex; align-items: center; gap: 24px; }
-      .logo { color: #D7191F; display: inline-block; }
-      .logo img, .logo svg { display: block; }
-      small { font-size: 14px; opacity: .75; width: 90px; }
-      .side { border: 1px solid; border-color: rgba(128,128,128,.3); border-radius: 12px; padding: 16px; width: 240px; }
-      .dark .side { background: #16211B; } .light .side { background: #fff; }
-      h2 { font-size: 16px; margin: 0; font-weight: 600; }
+      :root { --head: "IBM Plex Serif", Georgia, serif; --body: "IBM Plex Sans", "Hind Siliguri", system-ui, sans-serif; }
+      .light { --bg: #F4EDE0; --surface: #FFFCF6; --border: #E2D8C6; --text: #14213D; --muted: #4F5872; --tab: #E9E1D2; }
+      .dark { --bg: #14213D; --surface: #1C2C4F; --border: #2C3D63; --text: #F4EDE0; --muted: #C5C9D6; --tab: #0E1830; }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: var(--body); display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+      section { background: var(--bg); color: var(--text); padding: 36px 40px; display: grid; gap: 26px; align-content: start; }
+      h1 { font-family: var(--head); font-weight: 600; font-size: 24px; margin: 0; }
+      h2 { font-size: 14px; font-weight: 600; margin: 0 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+      .logo { color: #D7191F; display: inline-flex; }
+      .logo svg { display: block; width: auto; }
+      .row { display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap; }
+      .cap { font-size: 13px; color: var(--muted); margin-top: 6px; }
+      .chip { background: #F4EDE0; border-radius: 10px; padding: 6px 10px; display: inline-flex; }
+      .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+      .side { width: 248px; display: grid; gap: 14px; background: var(--bg); }
+      .nav { display: grid; gap: 4px; font-size: 15px; }
+      .nav span { padding: 8px 12px; border-radius: 8px; }
+      .nav .on { background: var(--text); color: var(--bg); font-weight: 600; }
+      .login { display: grid; gap: 10px; justify-items: start; }
+      .login p { margin: 0; color: var(--muted); font-size: 15px; }
+      .btn { background: var(--text); color: var(--bg); border-radius: 8px; padding: 10px 18px; font-weight: 600; font-size: 15px; }
+      .tabs { display: flex; gap: 2px; background: var(--tab); padding: 8px 8px 0; border-radius: 10px 10px 0 0; width: 360px; }
+      .tab { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 13px; border-radius: 8px 8px 0 0; color: var(--muted); }
+      .tab.on { background: var(--surface); color: var(--text); }
+      .fav { display: grid; justify-items: center; }
+      .num { font-variant-numeric: tabular-nums; }
+      table { border-collapse: collapse; font-size: 14px; }
+      td { padding: 4px 14px 4px 0; }
     </style>
   </head>
   <body>
-    <section class="light"><h2>Light (page #F8F7F3)</h2></section>
-    <section class="dark"><h2>Dark (page #111915)</h2></section>
+    <section class="light" data-bg="#F4EDE0" data-surface="#FFFCF6"><h1>Light · cream</h1></section>
+    <section class="dark" data-bg="#14213D" data-surface="#1C2C4F"><h1>Dark · navy</h1></section>
     <script type="module">
+      import '@fontsource/ibm-plex-serif/600.css';
+      import '@fontsource/ibm-plex-sans/400.css';
+      import '@fontsource/ibm-plex-sans/600.css';
+      import '@fontsource/hind-siliguri/500.css';
+
       const svg = await (await fetch('/logo-wordmark.svg')).text();
+      const mark = (h) => `<span class="logo">${svg.replace('<svg ', `<svg height="${h}" `)}</span>`;
+      const fav = (z) => `<img src="/favicon.svg" width="${z}" height="${z}" alt="">`;
+      // WCAG contrast of the logo red against each background (computed here, not typed in)
+      const lum = (hex) => {
+        const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+          .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      };
+      const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
       for (const s of document.querySelectorAll('section')) {
-        for (const h of [24, 32, 48]) {
-          const r = document.createElement('div'); r.className = 'row';
-          r.innerHTML = `<small>${h} px tall</small><span class="logo" style="height:${h}px">${svg.replace('<svg ', `<svg height="${h}" `)}</span>`;
-          s.append(r);
-        }
-        const side = document.createElement('div'); side.className = 'side';
-        side.innerHTML = `<span class="logo" style="height:30px">${svg.replace('<svg ', '<svg height="30" ')}</span>`;
-        const r2 = document.createElement('div'); r2.className = 'row';
-        r2.innerHTML = '<small>in the sidebar</small>'; r2.append(side); s.append(r2);
-        const f = document.createElement('div'); f.className = 'row';
-        f.innerHTML = '<small>favicon 16 / 32 / 64</small>' + [16, 32, 64].map(z => `<img src="/favicon.svg" width="${z}" height="${z}">`).join('');
-        s.append(f);
+        const add = (title, html) => { const d = document.createElement('div'); d.innerHTML = `<h2>${title}</h2>${html}`; s.append(d); };
+        add('Wordmark sizes', `<div class="row">${[24, 32, 48, 72].map(h => `<div>${mark(h)}<div class="cap">${h} px tall</div></div>`).join('')}</div>`);
+        add('In the sidebar (page background)', `<div class="card side">${mark(40)}<div class="nav"><span class="on">Orders</span><span>Factories</span><span>Show the maths</span></div></div>`);
+        const dark = s.classList.contains('dark');
+        // Below 3:1 on the navy card, so on dark cards the logo sits on a cream chip (STYLE_GUIDE.md)
+        add(dark ? 'On the login card (cream chip: red on the navy card is below 3:1)' : 'On the login card',
+            `<div class="card login">${dark ? `<span class="chip">${mark(64)}</span>` : mark(64)}<p>Subcontracting you can trust: plan, follow up, rescue, record.</p><span class="btn">Enter the demo</span></div>`);
+        add('Favicon', `<div class="row">${[16, 32, 64, 128].map(z => `<div class="fav">${fav(z)}<div class="cap">${z} px</div></div>`).join('')}</div>`);
+        add('Favicon in a browser tab', `<div class="tabs"><span class="tab on">${fav(16)} বুনন · Bunon</span><span class="tab">${fav(16)} Order NK-2701</span></div>`);
+        const bg = s.dataset.bg, sf = s.dataset.surface;
+        add('Contrast of logo red #D7191F', `<table class="num">
+          <tr><td>on the page ${bg}</td><td><b>${ratio('#D7191F', bg).toFixed(2)} : 1</b></td></tr>
+          <tr><td>on a card ${sf}</td><td><b>${ratio('#D7191F', sf).toFixed(2)} : 1</b></td></tr>
+          <tr><td>on a cream chip #F4EDE0</td><td><b>${ratio('#D7191F', '#F4EDE0').toFixed(2)} : 1</b></td></tr>
+          <tr><td>needed for a graphic (WCAG 1.4.11)</td><td>3.00 : 1</td></tr></table>`);
       }
     </script>
   </body>

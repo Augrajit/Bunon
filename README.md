@@ -64,6 +64,14 @@ The API for the new front end (FastAPI over the same service layer; docs at http
 python -m uvicorn api.main:app --port 8000
 ```
 
+and the new front end (React, navy and cream; reads only the API; deploy steps in DEPLOY.md):
+
+```bash
+npm --prefix frontend install
+npm --prefix frontend run dev      # http://localhost:5173
+npm --prefix frontend test
+```
+
 The processed database `data/processed/bunon.db` is committed. Rebuilding it from scratch needs the raw Open Supply Hub export at `data/raw/factories.csv`, which is not in this repo:
 
 ```bash

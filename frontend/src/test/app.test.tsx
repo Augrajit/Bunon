@@ -67,7 +67,7 @@ describe('the exporter steps', () => {
     enter('gate_qc');
     expect(await screen.findByText('The goods arrive for inspection')).toBeTruthy();
     expect(((await screen.findByRole('button', {name: 'Record QC'})) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByLabelText('Received from F2829')).toBeTruthy();
+    expect(await screen.findByLabelText('Received from F2829')).toBeTruthy();
   });
 
   it('the record shows the rescue factory, payments, and ratings apart from the record', async () => {

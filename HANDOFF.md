@@ -13,7 +13,7 @@ Written 26 Nov 2026 on branch `v2`, brought up to date on 30 Nov 2026 (after D36
   - **Then:** QC, the track record and the timeline.
 - **Cache:** everything replays offline from the LLM cache.
 - **Persona text:** written by the developer and labelled so in the app (D33).
-- **New front end (in progress):** a FastAPI layer (`api/`, D36) over the same service layer serves the React front end (`frontend/`, navy and cream, IBM Plex; STYLE_GUIDE.md). Milestone: end to end on the demo path by **10 Dec 2026**. Streamlit stays the backup and the live app until then.
+- **New front end (D39, working end to end locally; not deployed yet, DEPLOY.md):** a FastAPI layer (`api/`, D36) over the same service layer serves the React front end (`frontend/`, navy and cream, IBM Plex; STYLE_GUIDE.md). Milestone: end to end on the demo path by **10 Dec 2026**. Streamlit stays the backup and the live app until then.
 
 ---
 
@@ -141,13 +141,12 @@ The login page has a "Continue as demo exporter" button; nothing typed there is 
    - a Bangla-safe junk filter for the analyst;
    - the old scripted factory replies removed from "Show the maths";
    - this docs tidy-up.
-   - **D36 (30 Nov), the FastAPI layer done** (`api/`, `bunon/flow.py`), plus the logo sign-off sheet (`docs/style/logo-signoff.png`; the team still has to sign off the flat wordmark and favicon). **Now, to 10 Dec (milestone: the new front end end to end on the demo path):**
-     1. Front end: delete `src/data/demoData.ts` and `src/logic/`; generate TypeScript types from `api/openapi.json` (`openapi-typescript`); an API client with loading, error and cold-start states ("Waking the engine", link to Streamlit if down).
-     2. Restyle in navy and cream with IBM Plex Serif / Sans and Hind Siliguri (STYLE_GUIDE.md): sidebar, step bar, cards, tables, one primary button per screen, the brief box, source badges, the synthetic-data notice.
-     3. Wire the screens in FRONTEND_PLAN §2 order: login → intake → plan/memo/approve → round → offers/split → day 12 (updates, floor report, forecast, brief, rescue) → QC → record; then the factory phone view, marketplace (profiles, vouches, trial path), maths, chat.
-     4. Ratings (a [new] service table: after QC only, two-way, 1–5 per question plus a comment and a reply; shown beside the verified record, never mixed in; demo ratings labelled simulated), after the order loop and before marketplace extras.
-     5. Tests: Vitest + Testing Library per screen with a mocked API; `tsc --noEmit` against the generated types; projector contrast and the factory view at phone width.
-     6. Hosting: the API on Hugging Face Spaces (Docker; Render as fallback), the static build on Cloudflare Pages; the login photo's source to confirm before it ships.
+   - **D37-D39 (30 Nov), the new front end works end to end locally on the demo path** (`frontend/src/app/`, ratings D37, the sweep rule D38). Done: the prototype's invented data and calculations deleted; types from the contract; navy and cream with IBM Plex; every screen in demo order; ratings; Vitest tests; phone width checked (no horizontal scroll at 375 px); hosting prepared (`Dockerfile`, `tools/build_hf_space.py`, `DEPLOY.md`). **Left, in this order:**
+     1. **Deploy** (needs the team's Hugging Face and Cloudflare accounts): DEPLOY.md §1-2. Then walk the demo path on the deployed site once, and time the cold start.
+     2. **Team sign-offs:** the flat wordmark and favicon (`docs/style/logo-signoff.png`; the wordmark is one asset, `frontend/public/logo-wordmark.svg`, to swap), and the login photo's source (not shipped until confirmed).
+     3. **Polish before the pitch:** a projector pass on the real screen (smallest text is the 13 px source lines); the factory view's update form defaults; the steering what-ifs (cut item 3) only if time allows.
+     4. Then the renewal order below.
+   - **D36 (30 Nov), the FastAPI layer done** (`api/`, `bunon/flow.py`), plus the logo sign-off sheet.
    - **D35 (29 Nov), Step A done:** the order flow is in `bunon/service.py` and Streamlit calls it. The floor-count label is fixed and the brief box (`brief_v1`) is in. Then the FastAPI layer (D36, done), the front end (above), then the renewal order below.
    - **D34 (29 Nov):** the costing sheets and challans are recorded as research input (RESEARCH_ASKS.md "Evidence received", asks 30-31; DATA_PROVENANCE.md §9). No engine change and no real values in the repo.
 2. **After the renewal, in this order (set 29 Nov 2026):**

@@ -1,6 +1,6 @@
 # Front-end plan: React UI over a FastAPI layer (29 Nov 2026, approved)
 
-**Status (30 Nov):** Step A done (D35); the FastAPI layer is built (`api/`, SPEC D36: 40 endpoints, OpenAPI contract, 16 API tests). Next: the front end wired to the API (milestone: end to end on the demo path by 10 Dec 2026).
+**Status (30 Nov):** Step A done (D35); the FastAPI layer is built (`api/`, SPEC D36: 40 endpoints, OpenAPI contract, 16 API tests). **Update (30 Nov):** the front end is wired to the API end to end on the demo path (SPEC D39), with ratings (D37), tests and hosting prepared (DEPLOY.md). Left: deploy (team accounts), the logo sign-off, the login photo's source.
 
 Nothing here is built yet. The design and information architecture come from the teammate's AI Studio prototype
 (https://github.com/TanimTries/Buunon, commit 9d12d16), read on 29 Nov 2026. The engine does not change. Every

@@ -29,3 +29,6 @@ data/image/
 
 # Design references from another project (screenshots): look only, never commit
 design/reference/
+
+# Assembled deploy folders (tools/build_hf_space.py)
+build/

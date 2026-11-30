@@ -821,3 +821,24 @@ At 95% the remaining failures come mostly from correlated shocks, which the opti
 **What:**
 - **Merge rule:** before each merge, `pytest -q` and the default click-through `pytest -m sweep -k "default or factory"` (the default settings case plus the factory-app tests, about 2 min). The full `pytest -m sweep` runs once a day and before release.
 - **Mitigation:** the sweep clears Streamlit's caches and collects garbage after each case (`_free_streamlit_caches`).
+
+### D37: 30 Nov 2026: ratings, after QC, both ways, apart from the verified record
+
+**Why:** the product owner's ratings decision (29 Nov): a [new] service table, only after QC, two-way, 1-5 per question plus a comment, with a reply; shown beside the verified record, never mixed in; demo ratings labelled simulated.
+
+**What:**
+- **Store:** a `ratings` table (one row per side, factory and order; scores as JSON; one reply by the rated side).
+- **Service:** `OrderBook.RATING_QUESTIONS` (the exporter rates the factory on communication, kept dates, quality as promised; the factory rates the exporter on clear orders, inputs on time, paid as agreed), `rate` (after QC for that factory; exporter roles rate factories, factory roles rate the exporter; every question 1-5; once), `reply_to_rating` (the rated side, once), `ratings` (the simulated factories' ratings of the exporter arrive from `data/demo/ratings_script.json`, written by the developer and labelled so, once QC is recorded).
+- **API:** `GET/POST /orders/{id}/ratings`, `POST /orders/{id}/ratings/reply`. The track record and payments never read the ratings table.
+- No LLM is involved; numbers are typed by people.
+
+### D39: 30 Nov 2026: the new front end on the API; hosting prepared
+
+**What:**
+- **`frontend/src/app/`** replaces the prototype's screens: login (one click, no fields), intake, negotiation (plan, memo, trial style, round, offers, split), fabric booking, follow-up (updates, floor report, brief, rescue options, messages, delay cause), gate QC, record with payments and ratings, the factory phone view, marketplace (ranked, profiles), maths, and "Ask Bunon". Navy and cream with IBM Plex Serif / Sans and Hind Siliguri; the flat wordmark (one asset to swap if the team changes the logo), on a cream chip on dark cards.
+- **Data:** only the API. Types generated from `api/openapi.json` (`npm run gen:api`); strict TypeScript. The prototype's `demoData.ts`, `logic/` (its own calculations and scripted chat) and old components are deleted. No arithmetic on engine results in the front end (formatting only).
+- **Cold start:** the app waits for `/health` with one message and links the Streamlit backup after two minutes.
+- **Fixes found on the way:** the track record now lists a rescue's new factory ("took rescue work"); the prototype's asset-copy build step (which shipped its unconfirmed photos) is removed.
+- **Tests:** 7 Vitest + Testing Library tests per screen against a mocked API that replays real API responses (`tools/export_api_fixtures.py`); a Python test that the TS types match the committed contract.
+- **Hosting prepared, not deployed** (needs the team's accounts): `Dockerfile` (allow-list copy; checked by running the API from exactly those files: intake and memo replay from the cache, plan 92.1%), `tools/build_hf_space.py`, `DEPLOY.md` (Hugging Face Space, Cloudflare Pages, Render fallback).
+

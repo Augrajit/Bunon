@@ -1,0 +1,158 @@
+// The factory's side, in a phone frame: its inbox, answering a request, the daily update (typed by the factory, so no
+// AI reads it), its own record (platform rows, plus the synthetic history labelled so), the sharing choice, ratings and
+// disputing a delay cause.
+import {useState} from 'react';
+import {api, type S} from '../api';
+import {Banner, Card, ErrorLine, Loaded, Loading, n, pct, useAction, useApp, useLoad} from '../ui';
+import {Ratings} from './Record';
+
+export function FactoryView() {
+  const orders = useLoad(() => api.orders());
+  const order = orders.data?.[orders.data.length - 1] ?? null;
+  return (
+    <main className="content">
+      <section>
+        <h1 className="head">The factory's app</h1>
+        <p className="lead">What a subcontract factory sees on its phone. Pick a factory; switch the demo role to a factory
+          role to answer.</p>
+      </section>
+      {orders.data === null ? <Loading what="Loading…" /> : !order
+        ? <Banner>No order yet. Enter as the exporter and confirm the demo order first.</Banner>
+        : <Phone order={order} />}
+    </main>
+  );
+}
+
+function Phone({order}: {order: S['OrderOut']}) {
+  const id = order.order_id;
+  const round = useLoad(() => api.round(id).catch(() => null), [id]);
+  const extra = useLoad(() => api.rescueMessages(id).catch(() => null), [id]);
+  const ids = [...new Set([...(round.data?.drafts.map((d) => d.factory_id) ?? []),
+                          ...(extra.data?.messages.filter((m) => m.sent).map((m) => m.factory_id) ?? [])])];
+  const [fid, setFid] = useState<string>('');
+  const f = fid || ids[0] || '';
+  if (round.loading) return <Loading what="Loading…" />;
+  if (!ids.length) return <Banner>No factory has been asked yet: approve the plan and send the sourcing round.</Banner>;
+  return (
+    <div className="grid2">
+      <div className="phone">
+        <label className="note">Factory <select value={f} onChange={(e) => setFid(e.target.value)}>{ids.map((x) => <option key={x}>{x}</option>)}</select></label>
+        <Sharing fid={f} />
+        <Inbox order={order} fid={f} />
+        <UpdateForm order={order} fid={f} />
+      </div>
+      <div className="stack">
+        <OwnRecord fid={f} />
+        <Ratings order={order} factoryId={f} />
+      </div>
+    </div>
+  );
+}
+
+function Sharing({fid}: {fid: string}) {
+  const {role, factoryRoles} = useApp();
+  const rec = useLoad(() => api.factoryRecord(fid), [fid]);
+  const act = useAction();
+  const can = factoryRoles.includes(role);
+  if (!rec.data) return null;
+  const shared = rec.data.record_shared;
+  return (
+    <div className="msg">
+      <b>Your record for new exporters</b>
+      <p className="note">Exporters you work with always see their own orders with you. Sharing your record with exporters
+        you have not worked with helps them trust you.</p>
+      <div className="row">
+        <span>{shared === null ? 'Not chosen yet' : shared ? 'Shared' : 'Not shared'}</span>
+        <button className="secondary" type="button" disabled={act.busy || !can} onClick={() => act.run(() => api.sharing(fid, !shared))}>
+          {shared ? 'Stop sharing' : 'Share it'}</button>
+      </div>
+      <ErrorLine error={act.error} />
+    </div>
+  );
+}
+
+function Inbox({order, fid}: {order: S['OrderOut']; fid: string}) {
+  const {role, factoryRoles} = useApp();
+  const inbox = useLoad(() => api.inbox(fid, order.order_id), [fid, order.order_id]);
+  const [v, setV] = useState({decision: 'accept' as 'accept' | 'reject' | 'counter', qty: '', late: '0', text: ''});
+  const act = useAction();
+  return (
+    <Loaded q={inbox} what="Loading messages…">
+      {(msgs) => {
+        const asked = msgs.some((m) => m.kind === 'request');
+        const answered = msgs.some((m) => m.kind === 'offer_reply' && m.direction === 'in');
+        return (
+          <>
+            {msgs.map((m) => (
+              <div key={m.msg_id} className={`msg ${m.direction === 'out' ? 'out' : ''}`}>
+                <div className="note">{m.direction === 'out' ? 'From the exporter' : 'You'} · day {m.day}</div>
+                <div>{m.text}</div>
+              </div>
+            ))}
+            {asked && !answered && (
+              <div className="msg stack">
+                <b>Answer the request</b>
+                <div className="row">{(['accept', 'counter', 'reject'] as const).map((d) => (
+                  <label key={d} className="row"><input type="radio" name="dec" checked={v.decision === d} onChange={() => setV({...v, decision: d})} />{d}</label>
+                ))}</div>
+                <label className="note">Pieces you can make<input type="number" min={0} value={v.qty} onChange={(e) => setV({...v, qty: e.target.value})} /></label>
+                <label className="note">Days late (0 if on time)<input type="number" min={0} value={v.late} onChange={(e) => setV({...v, late: e.target.value})} /></label>
+                <label className="note">Message<input value={v.text} onChange={(e) => setV({...v, text: e.target.value})} /></label>
+                <button className="primary" type="button" disabled={act.busy || !factoryRoles.includes(role)}
+                        onClick={() => act.run(() => api.factoryReply(fid, {order_id: order.order_id, decision: v.decision,
+                          qty: v.qty ? Number(v.qty) : null, delay_days: Number(v.late) || 0, text: v.text}))}>Send answer</button>
+                {!factoryRoles.includes(role) && <span className="note">Switch to a factory role to answer.</span>}
+                <ErrorLine error={act.error} />
+              </div>
+            )}
+          </>
+        );
+      }}
+    </Loaded>
+  );
+}
+
+function UpdateForm({order, fid}: {order: S['OrderOut']; fid: string}) {
+  const {role, factoryRoles} = useApp();
+  const [v, setV] = useState({done: '', late: '0', why: '', present: '', planned: ''});
+  const act = useAction();
+  if (order.day < 2) return null;
+  return (
+    <div className="msg stack">
+      <b>Daily update for day {order.day}</b>
+      <label className="note">Pieces finished so far<input type="number" min={0} value={v.done} onChange={(e) => setV({...v, done: e.target.value})} /></label>
+      <label className="note">Workers present<input type="number" min={0} value={v.present} onChange={(e) => setV({...v, present: e.target.value})} /></label>
+      <label className="note">Workers planned<input type="number" min={0} value={v.planned} onChange={(e) => setV({...v, planned: e.target.value})} /></label>
+      <label className="note">Days late (0 if on time)<input type="number" min={0} value={v.late} onChange={(e) => setV({...v, late: e.target.value})} /></label>
+      <label className="note">Reason<input value={v.why} onChange={(e) => setV({...v, why: e.target.value})} /></label>
+      <button className="primary" type="button" disabled={act.busy || !factoryRoles.includes(role) || !v.done}
+              onClick={() => act.run(() => api.factoryUpdate(fid, {order_id: order.order_id, pieces_done: Number(v.done), delay_days: Number(v.late) || 0,
+                cause_text: v.why, workers_present: v.present ? Number(v.present) : null, workers_planned: v.planned ? Number(v.planned) : null}))}>Post update</button>
+      <ErrorLine error={act.error} />
+    </div>
+  );
+}
+
+function OwnRecord({fid}: {fid: string}) {
+  const rec = useLoad(() => api.factoryRecord(fid), [fid]);
+  return (
+    <Loaded q={rec} what="Loading the record…">
+      {(r) => {
+        const p = r.platform as Record<string, number | null>;
+        const h = r.synthetic_history;
+        return (
+          <Card title={`${fid}: your record`}>
+            <table><tbody>
+              <tr><td>Orders asked on Bunon</td><td className="r">{n(p.orders_asked)}</td></tr>
+              <tr><td>On time (platform)</td><td className="r">{pct(p.on_time_rate)}</td></tr>
+              <tr><td>QC pass (platform)</td><td className="r">{pct(p.qc_pass_rate, 1)}</td></tr>
+              <tr><td>Past jobs <span className="badge">synthetic history</span></td><td className="r">{n(h.jobs)}</td></tr>
+              <tr><td>On time, past jobs <span className="badge">synthetic</span></td><td className="r">{pct(h.on_time_rate)}</td></tr>
+            </tbody></table>
+            <div className="body note">Platform figures are counted from this demo's rows (simulated factories). Past jobs are synthetic (seed 42).</div>
+          </Card>
+        );
+      }}
+    </Loaded>
+  );
+}

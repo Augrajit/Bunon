@@ -1,0 +1,298 @@
+// Step 4, follow-up & rescue (days 12-14): the daily updates (the factory's report and the exporter's floor count, read
+// or typed), the forecast from the engine, the brief "What it means" box, the rescue options with their chance and cost,
+// the messages a person approves, and why the factory is late (AI suggests, a person decides).
+import {useState} from 'react';
+import {api, type S} from '../api';
+import {Banner, bdt, bold, Card, ErrorLine, Loaded, n, pct, Simulated, Source, useAction, useApp, useLoad, dayDate} from '../ui';
+
+const LEVEL: Record<string, string> = {'on track': 'ok', watch: 'watch', 'below target': 'bad'};
+
+export function FollowUp({order}: {order: S['OrderOut']}) {
+  const id = order.order_id;
+  const forecast = useLoad(() => api.forecast(id), [id]);
+  const updates = useLoad(() => api.updates(id), [id]);
+  return (
+    <>
+      <Loaded q={forecast} what="Reading today's updates and re-forecasting the order…">
+        {(f) => <Headline f={f} />}
+      </Loaded>
+      <div className="grid2">
+        <Loaded q={updates} what="Reading the updates…">{(u) => <Reports order={order} u={u} />}</Loaded>
+        {forecast.data && <Brief id={id} />}
+      </div>
+      {forecast.data && <Rescue order={order} f={forecast.data} />}
+      {forecast.data && <Attribution id={id} />}
+    </>
+  );
+}
+
+function Headline({f}: {f: S['ForecastOut']}) {
+  const fc = f.forecasts[0];
+  const lastToday = f.last_rescue_day === f.day;
+  return (
+    <section>
+      <h1 className="head">{fc.factory_id} is at {pct(fc.output_ratio)} of its daily target
+        <span className={`status ${LEVEL[f.level] ?? 'watch'}`}>{f.level === 'on track' ? 'On track' : f.level === 'watch' ? 'Watch' : 'Below target'}</span></h1>
+      <p className="lead num">Day {f.day}, {dayDate(f.date)}. {n(fc.pieces_done)} of {n(fc.planned)} pieces done
+        {fc.workers_present !== null && fc.workers_planned ? `, ${fc.workers_present} of ${fc.workers_planned} workers present` : ''}
+        {fc.reporter === 'floor_rep' ? ' (counted by your floor representative)' : ''}. At this rate it makes {n(fc.projected)} by
+        its ship-by date, {n(fc.shortfall)} short. The chance every style ships on time is {pct(f.chance_after, 1)}{' '}
+        (it was {pct(f.chance_before, 1)}). Last day to rescue: {f.last_rescue_day === null ? 'none left'
+          : lastToday ? 'today' : `day ${f.last_rescue_day}`}.</p>
+      {f.forecasts.length > 1 && (
+        <Card title={`${f.forecasts.length} factories sent updates`}>
+          <table><thead><tr><th>Factory</th><th className="r">Done</th><th className="r">Output vs target</th><th className="r">By ship-by day</th><th className="r">Short</th></tr></thead>
+            <tbody>{f.forecasts.map((x) => <tr key={x.factory_id}><td>{x.factory_id}</td><td className="r">{n(x.pieces_done)}</td>
+              <td className="r">{pct(x.output_ratio)}</td><td className="r">{n(x.projected)}</td><td className="r">{n(x.shortfall)}</td></tr>)}</tbody></table>
+        </Card>
+      )}
+    </section>
+  );
+}
+
+function Reports({order, u}: {order: S['OrderOut']; u: S['UpdatesOut']}) {
+  const {role, floorRole} = useApp();
+  const flagged = u.mismatches.filter((m) => m.flagged);
+  return (
+    <Card title="Today's reports">
+      <table>
+        <thead><tr><th>Reported by</th><th>Factory</th><th>What they said</th></tr></thead>
+        <tbody>
+          {u.updates.map((x) => (
+            <tr key={x.factory_id + x.day}><td>The factory<div><Simulated tag={x.simulated} /></div></td><td>{x.factory_id}</td>
+              <td><span className="quote">“{x.text}”</span><Source source={x.read_by} />
+                {!x.usable && <div className="warnt">No verified piece count: ask the factory. Left out of the forecast.</div>}</td></tr>
+          ))}
+          {u.floor_reports.map((x) => (
+            <tr key={'f' + x.factory_id + x.day}><td>Your floor representative</td><td>{x.factory_id}</td><td>{x.text}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      {flagged.map((m) => (
+        <div key={m.factory_id + m.day} className="body note num"><span className="flag">Counts differ at {m.factory_id} by {pct(m.diff_pct)}</span>{' '}
+          (factory {n(m.factory_count)}, floor {n(m.floor_count)}; flagged above {pct(u.mismatch_threshold)}, a placeholder).
+          The forecast uses the floor representative's count.</div>
+      ))}
+      {role === floorRole ? <FloorForm order={order} u={u} />
+        : u.floor_reports.length === 0 && <div className="body note">Switch to “{floorRole}” to post the day's count from inside a factory.</div>}
+    </Card>
+  );
+}
+
+function FloorForm({order, u}: {order: S['OrderOut']; u: S['UpdatesOut']}) {
+  const open = u.floor_report_open;
+  const pick = open.find((f) => u.floor_script.some((s) => s.factory_id === f)) ?? open[0];
+  const [chosen, setChosen] = useState<string | null>(null);
+  const fid = chosen && open.includes(chosen) ? chosen : pick;
+  if (!fid) return null;
+  return (
+    <div className="body stack">
+      <b>Floor report for day {order.day}</b> <span className="note">Typed by you; no AI reads it. Defaults are the demo's script.</span>
+      <FloorFields key={fid} order={order} u={u} fid={fid} open={open} onPick={setChosen} />
+    </div>
+  );
+}
+
+function FloorFields({order, u, fid, open, onPick}: {order: S['OrderOut']; u: S['UpdatesOut']; fid: string; open: string[]; onPick: (f: string) => void}) {
+  const d = u.floor_script.find((s) => s.factory_id === fid);
+  const [v, setV] = useState({pieces: d?.pieces_done ?? 0, present: d?.workers_present ?? 0, planned: d?.workers_planned ?? 0, note: d?.note ?? ''});
+  const act = useAction();
+  return (
+    <>
+      <div className="form">
+        <label>Factory<select value={fid} onChange={(e) => onPick(e.target.value)}>{open.map((f) => <option key={f}>{f}</option>)}</select></label>
+        <label>Pieces counted<input type="number" min={0} value={v.pieces} onChange={(e) => setV({...v, pieces: Number(e.target.value)})} /></label>
+        <label>Workers present<input type="number" min={0} value={v.present} onChange={(e) => setV({...v, present: Number(e.target.value)})} /></label>
+        <label>Workers planned<input type="number" min={0} value={v.planned} onChange={(e) => setV({...v, planned: Number(e.target.value)})} /></label>
+        <label style={{gridColumn: 'span 2'}}>What you saw<input value={v.note} onChange={(e) => setV({...v, note: e.target.value})} /></label>
+      </div>
+      <div className="row">
+        <button className="primary" type="button" disabled={act.busy} onClick={() => act.run(() => api.floorReport(order.order_id, {
+          factory_id: fid, pieces_done: v.pieces, workers_present: v.planned ? v.present : null, workers_planned: v.planned || null, note: v.note}))}>
+          Post floor report</button>
+        <ErrorLine error={act.error} />
+      </div>
+    </>
+  );
+}
+
+function Brief({id}: {id: string}) {
+  const w = useLoad(() => api.warning(id), [id]);
+  return (
+    <Card title="What it means" className="brief">
+      <div className="body">
+        <Loaded q={w} what="Explaining the forecast…">
+          {(x) => {
+            const e = x.explanation;
+            if (!e) return <p>Every factory that sent an update is on track. No rescue needed.</p>;
+            return e.kind === 'brief' ? (
+              <><p className="decision">{bold(e.decision ?? '')}</p><ul>{e.bullets.map((b) => <li key={b}>{bold(b)}</li>)}</ul>
+                <Source source={e.source} noNumbers /><div className="src">Level set by code: {e.level}. You choose what to do.</div></>
+            ) : (
+              <><p className="decision">{bold(e.headline ?? '')}</p><p>{bold(e.text ?? '')}</p>
+                <Source source={e.source} /><div className="src">Level set by code: {e.level}. Every number comes from the engine.</div></>
+            );
+          }}
+        </Loaded>
+      </div>
+    </Card>
+  );
+}
+
+function Rescue({order, f}: {order: S['OrderOut']; f: S['ForecastOut']}) {
+  const id = order.order_id;
+  const {role, exporterRoles} = useApp();
+  const rescue = useLoad(() => api.rescue(id), [id]);
+  const [pick, setPick] = useState<string | null>(null);
+  const act = useAction();
+  const can = exporterRoles.includes(role);
+  return (
+    <Loaded q={rescue} what="Scoring the rescue options…">
+      {(r) => {
+        const chosen = r.options.find((o) => o.kind === r.chosen) ?? null;
+        const sel = pick ?? r.options.find((o) => o.allowed)?.kind ?? null;
+        const moveApproved = chosen?.kind === 'move' && (chosen.plan_status === 'approved' || chosen.plan_status === 'superseded');
+        const needsMessages = chosen && (chosen.kind === 'surge' || moveApproved);
+        return (
+          <>
+            {!r.needed && <Banner kind="ok">No shortfall projected, so nothing to rescue.</Banner>}
+            {r.needed && (
+              <Card title="Rescue options">
+                <table>
+                  <thead><tr><th aria-label="Choose" /><th>Option</th><th className="r">Chance it ships on time</th>
+                    <th className="r hide-xs">Extra cost</th><th className="r hide-sm">Short pieces</th><th className="r">Total</th><th className="hide-sm">Details</th></tr></thead>
+                  <tbody>{r.options.map((o) => (
+                    <tr key={o.kind} className={!o.allowed ? 'disabled' : (chosen ? chosen.kind : sel) === o.kind ? 'sel' : ''}>
+                      <td><input type="radio" name="rescue" aria-label={o.title} disabled={!o.allowed || !!chosen}
+                                 checked={(chosen ? chosen.kind : sel) === o.kind} onChange={() => setPick(o.kind)} /></td>
+                      <td>{o.title}</td><td className="r">{pct(o.chance, 1)}</td>
+                      <td className="r hide-xs">{o.allowed ? bdt(o.cash_cost_bdt) : '—'}</td>
+                      <td className="r hide-sm">{bdt(o.short_cost_bdt)}</td><td className="r">{bdt(o.total_cost_bdt)}</td>
+                      <td className="hide-sm note">{o.note}</td></tr>
+                  ))}</tbody>
+                </table>
+                <div className="actions">
+                  {!chosen && <button className="primary" type="button" disabled={act.busy || !can || !sel}
+                                      onClick={() => act.run(() => api.chooseRescue(id, sel!))}>Choose this rescue</button>}
+                  {chosen && <span className="okt">Chosen: {chosen.title}</span>}
+                  {chosen?.kind === 'move' && !moveApproved && (
+                    <>
+                      <button className="primary" type="button" disabled={act.busy || !can}
+                              onClick={() => act.run(() => api.decide(id, {step: 'rescue', decision: 'approved'}))}>Approve the move plan</button>
+                      <button className="secondary" type="button" disabled={act.busy || !can}
+                              onClick={() => act.run(() => api.decide(id, {step: 'rescue', decision: 'rejected'}))}>Reject</button>
+                    </>
+                  )}
+                  {!chosen && order.day < 14 && <button className="secondary" type="button" disabled={act.busy || !can}
+                                                       onClick={() => act.run(() => api.advance(id, 'update2'))}>Wait: day 14, more updates arrive</button>}
+                  {!can && <span className="note">Switch to an exporter role (production manager) to choose.</span>}
+                  <span className="note">Nothing is sent until you approve the messages.</span>
+                  <ErrorLine error={act.error} />
+                </div>
+              </Card>
+            )}
+            {needsMessages && <Messages order={order} />}
+            {(!r.needed || (chosen && !needsMessages && chosen.kind !== 'move')) && <ToQc order={order} />}
+            {f.last_rescue_by && <div className="note">The factory that could still take a style today: {f.last_rescue_by}.</div>}
+          </>
+        );
+      }}
+    </Loaded>
+  );
+}
+
+function Messages({order}: {order: S['OrderOut']}) {
+  const id = order.order_id;
+  const {role, exporterRoles} = useApp();
+  const m = useLoad(() => api.rescueMessages(id), [id]);
+  const act = useAction();
+  return (
+    <Loaded q={m} what="Drafting the messages…">
+      {(x) => {
+        const allSent = x.messages.length > 0 && x.messages.every((y) => y.sent);
+        return (
+          <>
+            <Card title="Messages to approve">
+              <table>
+                <thead><tr><th>To</th><th className="hide-xs">Styles</th><th className="r">Extra pieces</th><th>Message</th><th>Status</th></tr></thead>
+                <tbody>{x.messages.map((y) => (
+                  <tr key={y.factory_id + y.kind}><td>{y.factory_id}</td><td className="hide-xs">{y.styles.join(', ')}</td><td className="r">{n(y.extra_pcs)}</td>
+                    <td className="note">{y.text}<Source source={y.source} /></td><td>{y.sent ? 'sent' : 'draft'}</td></tr>
+                ))}</tbody>
+              </table>
+              <div className="actions">
+                {!allSent && <button className="primary" type="button" disabled={act.busy || !exporterRoles.includes(role)}
+                                     onClick={() => act.run(() => api.sendRescue(id))}>Approve and send</button>}
+                {allSent && <span className="okt">Sent in the app</span>}
+                <ErrorLine error={act.error} />
+              </div>
+            </Card>
+            {x.replies.length > 0 && (
+              <Card title="Their answers">
+                <table><tbody>{x.replies.map((y) => (
+                  <tr key={y.factory_id}><td>{y.factory_id}<div><Simulated tag={y.simulated} /></div></td><td className="quote">“{y.text}”<Source source={y.read_by} /></td>
+                    <td>{y.decision === 'accept' ? <span className="okt">Accepts</span> : y.decision ? <span className="warnt">{y.decision}: re-plan before relying on it</span> : 'read by hand'}</td></tr>
+                ))}</tbody></table>
+              </Card>
+            )}
+            {allSent && <ToQc order={order} />}
+          </>
+        );
+      }}
+    </Loaded>
+  );
+}
+
+function ToQc({order}: {order: S['OrderOut']}) {
+  const {role, exporterRoles} = useApp();
+  const act = useAction();
+  return (
+    <Card>
+      <div className="actions">
+        <button className="primary" type="button" disabled={act.busy || !exporterRoles.includes(role)}
+                onClick={() => act.run(() => api.advance(order.order_id, 'qc'))}>Next: day 26, the goods arrive for inspection</button>
+        <ErrorLine error={act.error} />
+      </div>
+    </Card>
+  );
+}
+
+function Attribution({id}: {id: string}) {
+  const {role, exporterRoles} = useApp();
+  const a = useLoad(() => api.attribution(id), [id]);
+  const [cat, setCat] = useState<Record<string, string>>({});
+  const act = useAction();
+  if (a.data && a.data.delays.length === 0) return null;
+  return (
+    <Loaded q={a} what="Suggesting a cause…">
+      {(x) => (
+        <Card title="Why is it late? (for the factory's record)">
+          <div className="body stack">
+            <p className="note">The AI suggests a cause and quotes the factory's own words. It may say “an outside event” only
+              when a recorded news item covers the factory's district; otherwise at most “unclear”. A person decides, and
+              the factory can dispute. A delay counts against on-time whatever its cause.</p>
+            {x.delays.map((d) => (
+              <div key={d.delay_id} className="stack">
+                <div><b>{d.factory_id}</b> reports {d.delay_days} days late{d.cause_quote ? <>, in its words: <span className="quote">“{d.cause_quote}”</span></> : ', with no reason given'}.</div>
+                {d.suggested_label && <Banner>AI suggests: <b>{d.suggested_label}</b>.{d.explanation ? ` ${d.explanation}` : ''}</Banner>}
+                <Source source={d.source} />
+                {d.decided ? <div className="okt">Recorded: {d.decided_label} (decided by the {d.decided_by?.toLowerCase()}){d.disputed && <span className="flag"> · the factory disputes this</span>}</div>
+                  : exporterRoles.includes(role) && (
+                    <div className="row">
+                      <select aria-label={`Cause for ${d.factory_id}`} value={cat[d.delay_id] ?? d.suggested ?? 'unclear'}
+                              onChange={(e) => setCat({...cat, [d.delay_id]: e.target.value})}>
+                        {Object.entries(x.categories).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                      </select>
+                      <button className="secondary" type="button" disabled={act.busy}
+                              onClick={() => act.run(() => api.decideCause(id, {delay_id: d.delay_id, category: cat[d.delay_id] ?? d.suggested ?? 'unclear'}))}>Record the cause</button>
+                      <ErrorLine error={act.error} />
+                    </div>
+                  )}
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+    </Loaded>
+  );
+}

@@ -35,9 +35,11 @@ export default defineConfig(() => {
       },
     },
     optimizeDeps: {
-      include: ['react', 'react-dom', 'react-dom/client', 'motion/react'],
+      include: ['react', 'react-dom', 'react-dom/client'],
     },
     server: {
+      // The API (python -m uvicorn api.main:app --port 8000) under /api, so local dev needs no CORS.
+      proxy: {'/api': {target: 'http://localhost:8000', changeOrigin: true, rewrite: (p: string) => p.replace(/^\/api/, '')}},
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

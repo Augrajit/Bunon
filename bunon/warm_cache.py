@@ -107,6 +107,20 @@ def main() -> None:
             print(f"loop update {m.msg_id}: {u.meta.source if u.meta else 'failed'} -> {u.status}; done "
                   f"{u.pieces_done.value} (expected {m.expected.pieces_done}); delay {u.delay_days.value} "
                   f"(expected {m.expected.delay_days}); cause {u.cause.value!r}")
+    # D36: the answers to the rescue requests after the demo's move (read with the extra pieces asked for), so the
+    # rescue step shows the factory's decision instead of "read by hand".
+    if C.DEMO_PROGRAMME:
+        msg = ps.messages_for(pf, "F1558", "progress_update")[0].expected
+        ups = [lp.Update("F1558", msg.pieces_done, msg.delay_days, lp.UPDATE_DAY, msg.workers_present,
+                         msg.workers_planned)]
+        v = sv.forecast_view(w, b, offers, ups)
+        move = next((o for o in v.options if o.kind == "move" and o.replan is not None), None)
+        for d in (move.replan.diff if move else []):
+            extra = d["new_qty"] - d["old_qty"]
+            for m in ps.messages_for(pf, d["factory_id"], "rescue_reply") if extra > 0 else []:
+                r = ag.parse_reply(m.text, extra, client)
+                print(f"loop rescue reply {m.msg_id}: {r.meta.source if r.meta else 'failed'} -> {r.decision} "
+                      f"(expected {m.expected.decision}); asked {extra}")
     print(f"\nlive calls made: {client.calls}")
 
 

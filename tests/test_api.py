@@ -1,0 +1,291 @@
+"""The FastAPI layer (FRONTEND_PLAN.md §1, §5; SPEC.md D36): the demo path through the API with the published numbers,
+roles enforced, sessions validated, offline mode with no network, and the committed OpenAPI contract."""
+from __future__ import annotations
+
+import os
+import re
+
+import pytest
+
+from bunon import config as C
+from bunon import decisions as dl
+
+pytestmark = pytest.mark.skipif(not C.PUBLIC_DB.exists(), reason="run `python -m bunon.data_gen` first")
+
+EXPORTER, PM, QI, FLOOR, FACTORY = ("Merchandiser", "Production manager", "Quality inspector", "Floor representative",
+                                    "Factory owner")
+
+
+@pytest.fixture(scope="module")
+def api(tmp_path_factory):
+    d = tmp_path_factory.mktemp("api")
+    old = {k: os.environ.get(k) for k in ("BUNON_STORE_DIR", dl.LOG_DB_ENV, "BUNON_API_WARM", C.LLM_MODE_ENV)}
+    os.environ.update({"BUNON_STORE_DIR": str(d / "sessions"), dl.LOG_DB_ENV: str(d / "decisions.db"),
+                       "BUNON_API_WARM": "0", C.LLM_MODE_ENV: "offline"})
+    from fastapi.testclient import TestClient
+    from api.main import app
+    with TestClient(app) as c:
+        yield c
+    for k, v in old.items():
+        if v is None:
+            os.environ.pop(k, None)
+        else:
+            os.environ[k] = v
+
+
+class Visitor:
+    def __init__(self, client):
+        self.c = client
+        self.sid = client.post("/session").json()["session_id"]
+
+    def __call__(self, method: str, path: str, role: str | None = None, ok: int = 200, **kw):
+        h = {"X-Bunon-Session": self.sid, **({"X-Bunon-Role": role} if role else {})}
+        r = getattr(self.c, method)(path, headers=h, **kw)
+        assert r.status_code == ok, (method, path, r.status_code, r.text[:300])
+        return r.json()
+
+    def confirm(self) -> str:
+        email = self.c.get("/demo/email").json()["text"]
+        it = self("post", "/intake/parse", json={"text": email})
+        pre = it["prefill"]
+        o = self("post", "/orders", EXPORTER, json={
+            "email": email, "total_qty": pre["total_qty"], "own_capacity_qty": it["own_capacity_default"],
+            "deadline": pre["deadline"], "fob_usd_per_piece": pre.get("fob_usd_per_piece"),
+            "late_penalty_pct_per_week": pre.get("late_penalty_pct_per_week"),
+            "quality_aql": pre.get("quality_aql")})
+        return o["order_id"]
+
+    def to_day12(self, oid: str) -> None:
+        self("get", f"/orders/{oid}/plan")
+        self("post", f"/orders/{oid}/decisions", EXPORTER, json={"step": "plan", "decision": "approved"})
+        self("get", f"/orders/{oid}/round")
+        self("post", f"/orders/{oid}/round/approve", EXPORTER)
+        self("post", f"/orders/{oid}/advance", EXPORTER, json={"to": "replies"})
+        self("get", f"/orders/{oid}/split")
+        self("post", f"/orders/{oid}/decisions", EXPORTER, json={"step": "split", "decision": "approved"})
+        self("post", f"/orders/{oid}/advance", PM, json={"to": "update"})
+
+
+@pytest.fixture(scope="module")
+def walk(api):
+    """The demo path, as a presenter clicks it, with every response kept for the tests below."""
+    v = Visitor(api)
+    r: dict = {"v": v}
+    oid = r["oid"] = v.confirm()
+    r["order0"] = v("get", f"/orders/{oid}")
+    r["plan"] = v("get", f"/orders/{oid}/plan")
+    r["memo"] = v("get", f"/orders/{oid}/memo")
+    r["new"] = v("get", f"/orders/{oid}/new-entrants")
+    r["approve_as_factory"] = v("post", f"/orders/{oid}/decisions", FACTORY, ok=403,
+                                json={"step": "plan", "decision": "approved"})
+    v("get", f"/orders/{oid}/round", ok=409)  # nothing is drafted before the plan is approved
+    v("post", f"/orders/{oid}/decisions", EXPORTER, json={"step": "plan", "decision": "approved"})
+    r["round"] = v("get", f"/orders/{oid}/round")
+    v("post", f"/orders/{oid}/advance", EXPORTER, ok=409, json={"to": "replies"})  # not before the round is sent
+    v("post", f"/orders/{oid}/round/approve", EXPORTER)
+    v("post", f"/orders/{oid}/advance", EXPORTER, json={"to": "replies"})
+    r["offers"] = v("get", f"/orders/{oid}/offers")
+    r["split"] = v("get", f"/orders/{oid}/split")
+    v("post", f"/orders/{oid}/advance", EXPORTER, ok=409, json={"to": "update"})  # not before the split is approved
+    v("post", f"/orders/{oid}/decisions", EXPORTER, json={"step": "split", "decision": "approved"})
+    r["order2"] = v("get", f"/orders/{oid}")
+    v("post", f"/orders/{oid}/advance", PM, json={"to": "update"})
+    r["updates"] = v("get", f"/orders/{oid}/updates")
+    r["forecast"] = v("get", f"/orders/{oid}/forecast")
+    r["rescue"] = v("get", f"/orders/{oid}/rescue")
+    r["warning"] = v("get", f"/orders/{oid}/warning")
+    fs = r["updates"]["floor_script"][0]
+    body = {k: fs[k] for k in ("factory_id", "pieces_done", "workers_present", "workers_planned", "note")}
+    v("post", f"/orders/{oid}/floor-report", EXPORTER, ok=403, json=body)
+    v("post", f"/orders/{oid}/floor-report", FLOOR, json=body)
+    r["updates_floor"] = v("get", f"/orders/{oid}/updates")
+    r["forecast_floor"] = v("get", f"/orders/{oid}/forecast")
+    r["warning_floor"] = v("get", f"/orders/{oid}/warning")
+    r["attribution"] = v("get", f"/orders/{oid}/attribution")
+    v("post", f"/orders/{oid}/rescue/choice", FACTORY, ok=403, json={"kind": "move"})
+    v("post", f"/orders/{oid}/rescue/choice", PM, ok=409, json={"kind": "split_running"})  # not possible today
+    v("post", f"/orders/{oid}/rescue/choice", PM, json={"kind": "move"})
+    v("post", f"/orders/{oid}/decisions", PM, json={"step": "rescue", "decision": "approved"})
+    r["drafts"] = v("get", f"/orders/{oid}/rescue/messages")
+    v("post", f"/orders/{oid}/rescue/messages/send", PM)
+    r["replies"] = v("get", f"/orders/{oid}/rescue/messages")
+    v("get", f"/orders/{oid}/qc", ok=409)
+    v("post", f"/orders/{oid}/advance", PM, json={"to": "qc"})
+    r["qc"] = v("get", f"/orders/{oid}/qc")
+    v("post", f"/orders/{oid}/qc", EXPORTER, ok=403, json={"rows": r["qc"]["prefill"]})
+    v("post", f"/orders/{oid}/qc", QI, json={"rows": r["qc"]["prefill"]})
+    r["record"] = v("get", f"/orders/{oid}/record")
+    v("post", f"/orders/{oid}/payments", "Owner / director")
+    r["record_paid"] = v("get", f"/orders/{oid}/record")
+    r["order_end"] = v("get", f"/orders/{oid}")
+    r["timeline"] = v("get", f"/orders/{oid}/timeline")
+    return r
+
+
+# --- sessions, meta --------------------------------------------------------------------------------------------------
+
+def test_sessions_are_required_and_validated(api):
+    assert api.get("/orders").status_code == 422  # no header
+    assert api.get("/orders", headers={"X-Bunon-Session": "../../etc"}).status_code == 401
+    sid = api.post("/session").json()["session_id"]
+    assert re.fullmatch(r"[0-9a-f]{32}", sid)
+    assert api.get("/orders", headers={"X-Bunon-Session": sid, "X-Bunon-Role": "Admin"}).status_code == 400
+    other = api.post("/session").json()["session_id"]
+    assert api.get("/orders", headers={"X-Bunon-Session": other}).json() == []  # one store per visitor
+
+
+def test_meta_and_health(api):
+    m = api.get("/meta").json()
+    assert "synthetic" in m["notice"] and "simulated" in m["notice"] and m["llm_mode"] == "offline"
+    assert m["calibration"]["target"] == 0.9 and m["calibration"]["late_mult"] == 0.1828
+    assert api.get("/health").json()["ok"] is True
+    roles = api.post("/session").json()["roles"]
+    assert roles["floor_representative"] == FLOOR and FLOOR not in roles["exporter"]
+
+
+def test_programme_comes_from_the_delivery_orders(api):
+    p = api.get("/programme").json()
+    assert len(p["styles"]) == 10 and p["pieces"] == 16_800
+    assert all(s["material_bdt_per_piece"] > 0 for s in p["styles"])
+
+
+# --- the demo path and its published numbers (test_styles.test_published_demo_numbers) ------------------------------
+
+def test_plan_numbers_match_the_published_demo(walk):
+    p = walk["plan"]
+    assert walk["order0"]["step"] == "negotiation" and walk["order0"]["subcontract_qty"] == 16_800
+    assert p["chance"] == pytest.approx(0.9212, abs=0.0005) and p["naive_chance"] == pytest.approx(0.900, abs=0.0005)
+    assert round(p["cost_total_bdt"]) == 1_765_173 and round(p["short_cost_bdt"]) == 233_571
+    assert {ln["factory_id"]: (ln["pieces"], ln["styles"]) for ln in p["lines"]} == {
+        "F0288": (10_080, ["S02", "S04", "S05", "S07", "S08", "S10"]), "F1558": (6_720, ["S01", "S03", "S06", "S09"])}
+    assert walk["memo"]["source"] in ("cache", "template") and walk["memo"]["markdown"]
+    t = walk["new"][0]
+    assert t["factory_id"] == "F0882" and t["trial_style"] == "S10" and t["simulated"]
+    assert t["trial_chance"] == pytest.approx(0.888, abs=0.001) and round(t["trial_cost_delta_bdt"], -2) == 33_800
+
+
+def test_round_offers_and_split(walk):
+    assert [d["factory_id"] for d in walk["round"]["drafts"]] == ["F0288", "F1558", "F2314"]
+    assert not any(d["sent"] for d in walk["round"]["drafts"])  # drafts until a person approves
+    offers = {o["factory_id"]: o for o in walk["offers"]["offers"]}
+    assert {f: o["decision"] for f, o in offers.items()} == {"F0288": "accept", "F1558": "accept", "F2314": "accept"}
+    assert all(o["simulated"] and o["read_by"] == "cache" for o in offers.values())
+    assert walk["split"]["chance"] == pytest.approx(0.9212, abs=0.0005)
+    assert walk["order2"]["step"] == "fabric_handover"
+
+
+def test_day12_forecast_and_rescue_match_the_published_demo(walk):
+    f = walk["forecast"]
+    fc = f["forecasts"][0]
+    assert (fc["factory_id"], fc["pieces_done"], fc["projected"], fc["shortfall"]) == ("F1558", 1_800, 5_400, 1_320)
+    assert round(fc["output_ratio"], 2) == 0.64 and (fc["workers_present"], fc["workers_planned"]) == (42, 60)
+    assert f["chance_after"] == pytest.approx(0.9555, abs=0.0005) and f["level"] == "watch"
+    assert (f["last_rescue_day"], f["last_rescue_by"]) == (12, "F2829")
+    o = {x["kind"]: x for x in walk["rescue"]["options"]}
+    assert o["move"]["note"] == "S03, S09 to F2829 (+2,880 pcs)" and o["move"]["chance"] == pytest.approx(0.9182, abs=5e-4)
+    assert round(o["move"]["cash_cost_bdt"]) == 29_928 and round(o["move"]["short_cost_bdt"]) == 191_070
+    assert round(o["move"]["total_cost_bdt"]) == 29_928 + 191_070
+    assert round(o["accept_shortfall"]["short_cost_bdt"]) == 541_303 and not o["split_running"]["allowed"]
+
+
+def test_brief_box_has_no_numbers_and_a_source(walk):
+    for k in ("warning", "warning_floor"):
+        e = walk[k]["explanation"]
+        assert e["kind"] == "brief" and e["source"] in ("cache", "template") and len(e["bullets"]) <= 2
+        text = re.sub(r"F[0-9]{4}", "", e["decision"] + " ".join(e["bullets"]))  # factory ids are names
+        assert not re.search(r"\d", text)
+
+
+def test_floor_count_is_flagged_and_used(walk):
+    mm = walk["updates_floor"]["mismatches"][0]
+    assert (mm["factory_count"], mm["floor_count"], mm["flagged"]) == (1_800, 1_600, True)
+    fc = walk["forecast_floor"]["forecasts"][0]
+    assert fc["reporter"] == "floor_rep" and fc["pieces_done"] == 1_600
+    assert walk["updates_floor"]["floor_report_open"] == ["F0288"]  # F1558 counted today
+
+
+def test_a_floor_count_keeps_the_factorys_stated_delay_for_attribution(walk):
+    d = walk["attribution"]["delays"]
+    assert [(x["factory_id"], x["delay_days"]) for x in d] == [("F1558", 1)]
+
+
+def test_rescue_messages_need_a_person_and_the_reply_is_read(walk):
+    m = walk["drafts"]["messages"]
+    assert [(x["factory_id"], x["styles"], x["extra_pcs"], x["sent"]) for x in m] == [("F2829", ["S03", "S09"], 2_880, False)]
+    rep = walk["replies"]
+    assert rep["messages"][0]["sent"] and rep["replies"][0]["decision"] == "accept"
+    assert rep["replies"][0]["simulated"].startswith("simulated")
+
+
+def test_qc_record_and_payments(walk):
+    pre = {r["factory_id"]: r for r in walk["qc"]["prefill"]}
+    assert set(pre) == {"F0288", "F1558", "F2829"} and pre["F2829"]["expected"] == 2_880
+    rec = {r["factory_id"]: r for r in walk["record"]["factories"]}
+    assert rec["F0288"]["delivered_on_time"] is True and rec["F2314"]["decision"] == "accept"
+    due = walk["record"]["due"]
+    assert all(d["amount_bdt"] == pytest.approx(d["good"] * d["unit_price_bdt"], abs=0.01) for d in due)
+    assert walk["record_paid"]["exporter"]["payments"] == len(due)
+    assert walk["order_end"]["step"] == "track_record"
+    kinds = [e["kind"] for e in walk["timeline"]]
+    for k in ("order_confirmed", "plan_approved", "requests_sent", "floor_report_posted", "rescue_chosen",
+              "message_sent", "qc_recorded", "payment_recorded"):
+        assert k in kinds
+
+
+# --- factory side, marketplace, maths, analyst ----------------------------------------------------------------------
+
+def test_factory_answers_and_updates_in_its_app(api):
+    v = Visitor(api)
+    oid = v.confirm()
+    v("get", f"/orders/{oid}/plan")
+    v("post", f"/orders/{oid}/decisions", EXPORTER, json={"step": "plan", "decision": "approved"})
+    v("get", f"/orders/{oid}/round")
+    reply = {"order_id": oid, "decision": "accept", "qty": 6_720, "delay_days": 0, "text": "ok"}
+    v("post", "/factory/F1558/reply", FACTORY, ok=409, json=reply)  # nothing was sent yet
+    v("post", f"/orders/{oid}/round/approve", EXPORTER)
+    inbox = v("get", f"/factory/F1558/inbox?order_id={oid}")
+    assert [m["kind"] for m in inbox] == ["request"] and inbox[0]["sent"]
+    v("post", "/factory/F1558/reply", EXPORTER, ok=403, json=reply)
+    v("post", "/factory/F1558/reply", FACTORY, json=reply)
+    v("post", f"/orders/{oid}/advance", EXPORTER, json={"to": "replies"})
+    offers = {o["factory_id"]: o for o in v("get", f"/orders/{oid}/offers")["offers"]}
+    assert offers["F1558"]["read_by"] == "factory" and offers["F1558"]["simulated"] is None
+    v("post", "/factory/F1558/sharing", FACTORY, json={"share_with_new_exporters": True})
+    assert v("get", "/factory/F1558/record")["record_shared"] is True
+    assert v("get", "/factory/F1558/record")["synthetic_history"]["source"] == "synthetic_history"
+
+
+def test_marketplace_ranks_and_profiles(walk):
+    v = walk["v"]
+    fa = v("get", f"/factories?order_id={walk['oid']}")["factories"]
+    keys = [(-x["capacity_risk_adj"], -x["workers"]) for x in fa[:5]]
+    assert keys == sorted(keys)
+    assert any(x["factory_id"] == "F0882" and x["new_entrant"] for x in fa)
+    p = v("get", "/factories/F0882/profile")
+    assert p["eligible_new_entrant"] and p["simulated"] and p["vouches"]
+
+
+def test_maths_and_analyst(walk):
+    v, oid = walk["v"], walk["oid"]
+    mx = v("get", f"/orders/{oid}/maths")
+    comp = {x["name"]: x["chance"] for x in mx["comparison"]}
+    assert comp["ours"] == pytest.approx(0.9212, abs=5e-4) and comp["baseline"] == pytest.approx(0.900, abs=5e-4)
+    a = v("post", f"/orders/{oid}/ask", json={"question": "If a nationwide hartal lasts 2 days, can any plan still "
+                                                          "reach our target?"})
+    assert a["source"] in ("cache", "template", "unavailable") and len(a["examples"]) == 3
+    assert all(c["name"] in ("run_simulation", "solve_plan", "compare_plans") for c in a["calls"])
+
+
+# --- contract and boundaries ----------------------------------------------------------------------------------------
+
+def test_openapi_contract_is_committed():
+    from api import export_openapi as ex
+    assert ex.OUT.exists(), "run `python -m api.export_openapi`"
+    assert ex.OUT.read_text(encoding="utf-8") == ex.text(), "API changed: run `python -m api.export_openapi`"
+
+
+def test_api_and_flow_import_no_streamlit_and_the_flow_no_fastapi():
+    root = C.ROOT
+    for p in [root / "bunon" / "flow.py", *(root / "api").glob("*.py")]:
+        assert "import streamlit" not in p.read_text(encoding="utf-8"), p
+    assert "fastapi" not in (root / "bunon" / "flow.py").read_text(encoding="utf-8")

@@ -407,7 +407,7 @@ class OrderBook:
     def decide(self, order_id: str, step: str, point: BufferPoint, label: str,
                decision: Literal["approved", "rejected"], role: str, summary: str) -> None:
         """A human approves or rejects a plan. Nothing is sent: approval only unlocks the draft text."""
-        _require_exporter(role, f"{decision[:-1]}e a plan")
+        _require_exporter(role, ("approve" if decision == "approved" else "reject") + " a plan")
         v = self.propose(order_id, point, label)
         self.store.set_allocation_status(order_id, v, decision, role)
         self._event(order_id, f"plan_{decision}", f"{label} {decision} ({summary})", role,
@@ -981,7 +981,7 @@ class OrderBook:
         offer are not attributed here)."""
         latest: dict[str, dict] = {}
         for u in sorted(self.store.rows("progress_updates", order_id), key=lambda u: u["story_day"]):
-            if u["parse_status"] != "from offer":
+            if u["parse_status"] != "from offer" and u["reporter"] != "floor_rep":  # a floor count states no delay
                 latest[u["factory_id"]] = u
         return [at.Delay(f"{order_id}:delay-{f}-day{u['story_day']}", f, districts.get(f, "unknown"), u["story_day"],
                          u["delay_days"], u["text"], u["cause_text"])

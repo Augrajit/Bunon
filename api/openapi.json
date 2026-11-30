@@ -1,0 +1,6518 @@
+{
+ "components": {
+  "schemas": {
+   "AdvanceIn": {
+    "additionalProperties": false,
+    "properties": {
+     "to": {
+      "enum": [
+       "replies",
+       "update",
+       "update2",
+       "qc"
+      ],
+      "title": "To",
+      "type": "string"
+     }
+    },
+    "required": [
+     "to"
+    ],
+    "title": "AdvanceIn",
+    "type": "object"
+   },
+   "AskIn": {
+    "additionalProperties": false,
+    "properties": {
+     "question": {
+      "maxLength": 500,
+      "minLength": 3,
+      "title": "Question",
+      "type": "string"
+     }
+    },
+    "required": [
+     "question"
+    ],
+    "title": "AskIn",
+    "type": "object"
+   },
+   "AskOut": {
+    "additionalProperties": false,
+    "properties": {
+     "answer_markdown": {
+      "title": "Answer Markdown",
+      "type": "string"
+     },
+     "calls": {
+      "items": {
+       "$ref": "#/components/schemas/ToolCall"
+      },
+      "title": "Calls",
+      "type": "array"
+     },
+     "examples": {
+      "description": "Fixed example questions (labelled examples, not AI output)",
+      "items": {
+       "type": "string"
+      },
+      "title": "Examples",
+      "type": "array"
+     },
+     "source": {
+      "enum": [
+       "cache",
+       "live",
+       "template",
+       "unavailable"
+      ],
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "answer_markdown",
+     "source",
+     "calls",
+     "examples"
+    ],
+    "title": "AskOut",
+    "type": "object"
+   },
+   "AttributionIn": {
+    "additionalProperties": false,
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "delay_id": {
+      "title": "Delay Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "delay_id",
+     "category"
+    ],
+    "title": "AttributionIn",
+    "type": "object"
+   },
+   "AttributionOut": {
+    "additionalProperties": false,
+    "properties": {
+     "categories": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Categories",
+      "type": "object"
+     },
+     "delays": {
+      "items": {
+       "$ref": "#/components/schemas/Delay"
+      },
+      "title": "Delays",
+      "type": "array"
+     }
+    },
+    "required": [
+     "delays",
+     "categories"
+    ],
+    "title": "AttributionOut",
+    "type": "object"
+   },
+   "Calibration": {
+    "additionalProperties": false,
+    "properties": {
+     "bunon_p": {
+      "title": "Bunon P",
+      "type": "number"
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "late_mult": {
+      "title": "Late Mult",
+      "type": "number"
+     },
+     "naive_p": {
+      "title": "Naive P",
+      "type": "number"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "target": {
+      "title": "Target",
+      "type": "number"
+     }
+    },
+    "required": [
+     "target",
+     "naive_p",
+     "bunon_p",
+     "late_mult",
+     "date",
+     "note"
+    ],
+    "title": "Calibration",
+    "type": "object"
+   },
+   "CandidateOut": {
+    "additionalProperties": false,
+    "properties": {
+     "capability": {
+      "title": "Capability",
+      "type": "integer"
+     },
+     "district": {
+      "title": "District",
+      "type": "string"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "p_fail": {
+      "title": "P Fail",
+      "type": "number"
+     },
+     "proven": {
+      "title": "Proven",
+      "type": "boolean"
+     },
+     "qc_defect": {
+      "title": "Qc Defect",
+      "type": "number"
+     },
+     "short_share": {
+      "title": "Short Share",
+      "type": "number"
+     },
+     "transit_days": {
+      "title": "Transit Days",
+      "type": "integer"
+     },
+     "unit_price_bdt": {
+      "title": "Unit Price Bdt",
+      "type": "number"
+     },
+     "window_capacity_declared": {
+      "title": "Window Capacity Declared",
+      "type": "integer"
+     },
+     "window_capacity_risk_adj": {
+      "title": "Window Capacity Risk Adj",
+      "type": "integer"
+     },
+     "window_days": {
+      "title": "Window Days",
+      "type": "integer"
+     },
+     "workers": {
+      "title": "Workers",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "factory_id",
+     "district",
+     "proven",
+     "window_capacity_declared",
+     "window_capacity_risk_adj",
+     "unit_price_bdt",
+     "transit_days",
+     "window_days",
+     "p_fail",
+     "short_share",
+     "workers",
+     "capability",
+     "qc_defect"
+    ],
+    "title": "CandidateOut",
+    "type": "object"
+   },
+   "ChoiceIn": {
+    "additionalProperties": false,
+    "properties": {
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "ChoiceIn",
+    "type": "object"
+   },
+   "ConfirmIn": {
+    "additionalProperties": false,
+    "properties": {
+     "deadline": {
+      "description": "ISO date",
+      "title": "Deadline",
+      "type": "string"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "fob_usd_per_piece": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fob Usd Per Piece"
+     },
+     "late_penalty_pct_per_week": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Late Penalty Pct Per Week"
+     },
+     "own_capacity_qty": {
+      "minimum": 0.0,
+      "title": "Own Capacity Qty",
+      "type": "integer"
+     },
+     "quality_aql": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quality Aql"
+     },
+     "total_qty": {
+      "exclusiveMinimum": 0.0,
+      "title": "Total Qty",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "email",
+     "total_qty",
+     "own_capacity_qty",
+     "deadline"
+    ],
+    "title": "ConfirmIn",
+    "type": "object"
+   },
+   "DecisionIn": {
+    "additionalProperties": false,
+    "properties": {
+     "decision": {
+      "enum": [
+       "approved",
+       "rejected"
+      ],
+      "title": "Decision",
+      "type": "string"
+     },
+     "step": {
+      "enum": [
+       "plan",
+       "split",
+       "rescue"
+      ],
+      "title": "Step",
+      "type": "string"
+     }
+    },
+    "required": [
+     "step",
+     "decision"
+    ],
+    "title": "DecisionIn",
+    "type": "object"
+   },
+   "Delay": {
+    "additionalProperties": false,
+    "properties": {
+     "cause_quote": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cause Quote"
+     },
+     "decided": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided"
+     },
+     "decided_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided By"
+     },
+     "decided_label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided Label"
+     },
+     "delay_days": {
+      "title": "Delay Days",
+      "type": "integer"
+     },
+     "delay_id": {
+      "title": "Delay Id",
+      "type": "string"
+     },
+     "disputed": {
+      "title": "Disputed",
+      "type": "boolean"
+     },
+     "evidence": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Evidence",
+      "type": "array"
+     },
+     "explanation": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Explanation"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     },
+     "suggested": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Suggested"
+     },
+     "suggested_label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Suggested Label"
+     }
+    },
+    "required": [
+     "delay_id",
+     "factory_id",
+     "delay_days",
+     "cause_quote",
+     "suggested",
+     "suggested_label",
+     "explanation",
+     "evidence",
+     "notes",
+     "source",
+     "decided",
+     "decided_label",
+     "decided_by",
+     "disputed"
+    ],
+    "title": "Delay",
+    "type": "object"
+   },
+   "DisputeIn": {
+    "additionalProperties": false,
+    "properties": {
+     "delay_id": {
+      "title": "Delay Id",
+      "type": "string"
+     },
+     "order_id": {
+      "title": "Order Id",
+      "type": "string"
+     },
+     "text": {
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "order_id",
+     "delay_id",
+     "text"
+    ],
+    "title": "DisputeIn",
+    "type": "object"
+   },
+   "Draft": {
+    "additionalProperties": false,
+    "properties": {
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "finish_by": {
+      "title": "Finish By",
+      "type": "string"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language"
+     },
+     "qty": {
+      "title": "Qty",
+      "type": "integer"
+     },
+     "record_shared": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Record Shared"
+     },
+     "sent": {
+      "title": "Sent",
+      "type": "boolean"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     },
+     "written_by": {
+      "enum": [
+       "llm",
+       "template"
+      ],
+      "title": "Written By",
+      "type": "string"
+     }
+    },
+    "required": [
+     "factory_id",
+     "qty",
+     "finish_by",
+     "language",
+     "text",
+     "written_by",
+     "sent",
+     "record_shared"
+    ],
+    "title": "Draft",
+    "type": "object"
+   },
+   "Due": {
+    "additionalProperties": false,
+    "properties": {
+     "amount_bdt": {
+      "title": "Amount Bdt",
+      "type": "number"
+     },
+     "due_day": {
+      "title": "Due Day",
+      "type": "integer"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "good": {
+      "title": "Good",
+      "type": "integer"
+     },
+     "paid_day": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paid Day"
+     },
+     "unit_price_bdt": {
+      "title": "Unit Price Bdt",
+      "type": "number"
+     }
+    },
+    "required": [
+     "factory_id",
+     "good",
+     "unit_price_bdt",
+     "amount_bdt",
+     "due_day",
+     "paid_day"
+    ],
+    "title": "Due",
+    "type": "object"
+   },
+   "Event": {
+    "additionalProperties": false,
+    "properties": {
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "day": {
+      "title": "Day",
+      "type": "integer"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     }
+    },
+    "required": [
+     "day",
+     "date",
+     "kind",
+     "summary",
+     "role",
+     "source"
+    ],
+    "title": "Event",
+    "type": "object"
+   },
+   "Explanation": {
+    "additionalProperties": false,
+    "properties": {
+     "bullets": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Bullets",
+      "type": "array"
+     },
+     "decision": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decision"
+     },
+     "headline": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Headline"
+     },
+     "kind": {
+      "enum": [
+       "brief",
+       "warning"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "level": {
+      "title": "Level",
+      "type": "string"
+     },
+     "source": {
+      "enum": [
+       "cache",
+       "live",
+       "template"
+      ],
+      "title": "Source",
+      "type": "string"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text"
+     }
+    },
+    "required": [
+     "kind",
+     "level",
+     "decision",
+     "bullets",
+     "headline",
+     "text",
+     "source"
+    ],
+    "title": "Explanation",
+    "type": "object"
+   },
+   "ExporterRecord": {
+    "additionalProperties": false,
+    "properties": {
+     "avg_days_late": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Days Late"
+     },
+     "on_time": {
+      "title": "On Time",
+      "type": "integer"
+     },
+     "on_time_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "On Time Rate"
+     },
+     "payments": {
+      "title": "Payments",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "payments",
+     "on_time",
+     "on_time_rate",
+     "avg_days_late"
+    ],
+    "title": "ExporterRecord",
+    "type": "object"
+   },
+   "FactoriesOut": {
+    "additionalProperties": false,
+    "properties": {
+     "factories": {
+      "items": {
+       "$ref": "#/components/schemas/FactoryCard"
+      },
+      "title": "Factories",
+      "type": "array"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "required": [
+     "factories",
+     "note"
+    ],
+    "title": "FactoriesOut",
+    "type": "object"
+   },
+   "FactoryCard": {
+    "additionalProperties": false,
+    "properties": {
+     "capability": {
+      "title": "Capability",
+      "type": "integer"
+     },
+     "capacity_risk_adj": {
+      "title": "Capacity Risk Adj",
+      "type": "integer"
+     },
+     "district": {
+      "title": "District",
+      "type": "string"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "new_entrant": {
+      "title": "New Entrant",
+      "type": "boolean"
+     },
+     "on_time_share": {
+      "description": "1 - p_fail: chance it ships by its date (synthetic history)",
+      "title": "On Time Share",
+      "type": "number"
+     },
+     "proven": {
+      "title": "Proven",
+      "type": "boolean"
+     },
+     "qc_defect": {
+      "title": "Qc Defect",
+      "type": "number"
+     },
+     "record_shared": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Record Shared"
+     },
+     "workers": {
+      "title": "Workers",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "factory_id",
+     "district",
+     "proven",
+     "capacity_risk_adj",
+     "workers",
+     "capability",
+     "qc_defect",
+     "on_time_share",
+     "record_shared",
+     "new_entrant"
+    ],
+    "title": "FactoryCard",
+    "type": "object"
+   },
+   "FactoryForecast": {
+    "additionalProperties": false,
+    "properties": {
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "output_ratio": {
+      "title": "Output Ratio",
+      "type": "number"
+     },
+     "pieces_done": {
+      "title": "Pieces Done",
+      "type": "integer"
+     },
+     "planned": {
+      "title": "Planned",
+      "type": "integer"
+     },
+     "projected": {
+      "title": "Projected",
+      "type": "integer"
+     },
+     "rate_plan": {
+      "title": "Rate Plan",
+      "type": "number"
+     },
+     "rate_seen": {
+      "title": "Rate Seen",
+      "type": "number"
+     },
+     "reporter": {
+      "enum": [
+       "factory",
+       "floor_rep"
+      ],
+      "title": "Reporter",
+      "type": "string"
+     },
+     "shortfall": {
+      "title": "Shortfall",
+      "type": "integer"
+     },
+     "styles": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Styles",
+      "type": "array"
+     },
+     "workers_planned": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workers Planned"
+     },
+     "workers_present": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workers Present"
+     }
+    },
+    "required": [
+     "factory_id",
+     "planned",
+     "pieces_done",
+     "projected",
+     "shortfall",
+     "output_ratio",
+     "rate_seen",
+     "rate_plan",
+     "workers_present",
+     "workers_planned",
+     "reporter",
+     "styles"
+    ],
+    "title": "FactoryForecast",
+    "type": "object"
+   },
+   "FactoryRecordOut": {
+    "additionalProperties": false,
+    "properties": {
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "platform": {
+      "additionalProperties": true,
+      "description": "Counted from platform rows (simulated factories in the demo)",
+      "title": "Platform",
+      "type": "object"
+     },
+     "record_shared": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Record Shared"
+     },
+     "synthetic_history": {
+      "$ref": "#/components/schemas/SyntheticRecord"
+     }
+    },
+    "required": [
+     "factory_id",
+     "platform",
+     "synthetic_history",
+     "record_shared"
+    ],
+    "title": "FactoryRecordOut",
+    "type": "object"
+   },
+   "FactoryReplyIn": {
+    "additionalProperties": false,
+    "properties": {
+     "decision": {
+      "enum": [
+       "accept",
+       "reject",
+       "counter"
+      ],
+      "title": "Decision",
+      "type": "string"
+     },
+     "delay_days": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delay Days"
+     },
+     "order_id": {
+      "title": "Order Id",
+      "type": "string"
+     },
+     "qty": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Qty"
+     },
+     "text": {
+      "default": "",
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "order_id",
+     "decision"
+    ],
+    "title": "FactoryReplyIn",
+    "type": "object"
+   },
+   "FactoryUpdateIn": {
+    "additionalProperties": false,
+    "properties": {
+     "cause_text": {
+      "default": "",
+      "title": "Cause Text",
+      "type": "string"
+     },
+     "delay_days": {
+      "default": 0,
+      "minimum": 0.0,
+      "title": "Delay Days",
+      "type": "integer"
+     },
+     "order_id": {
+      "title": "Order Id",
+      "type": "string"
+     },
+     "pieces_done": {
+      "minimum": 0.0,
+      "title": "Pieces Done",
+      "type": "integer"
+     },
+     "workers_planned": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workers Planned"
+     },
+     "workers_present": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workers Present"
+     }
+    },
+    "required": [
+     "order_id",
+     "pieces_done"
+    ],
+    "title": "FactoryUpdateIn",
+    "type": "object"
+   },
+   "Field_": {
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     },
+     "quote": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quote"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "missing",
+       "rejected"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     }
+    },
+    "required": [
+     "name",
+     "value",
+     "quote",
+     "status"
+    ],
+    "title": "Field_",
+    "type": "object"
+   },
+   "FloorReport": {
+    "additionalProperties": false,
+    "properties": {
+     "day": {
+      "title": "Day",
+      "type": "integer"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "pieces_done": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pieces Done"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     },
+     "workers_planned": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workers Planned"
+     },
+     "workers_present": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workers Present"
+     }
+    },
+    "required": [
+     "factory_id",
+     "day",
+     "text",
+     "pieces_done",
+     "workers_present",
+     "workers_planned"
+    ],
+    "title": "FloorReport",
+    "type": "object"
+   },
+   "FloorReportIn": {
+    "additionalProperties": false,
+    "properties": {
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     },
+     "pieces_done": {
+      "minimum": 0.0,
+      "title": "Pieces Done",
+      "type": "integer"
+     },
+     "workers_planned": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workers Planned"
+     },
+     "workers_present": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workers Present"
+     }
+    },
+    "required": [
+     "factory_id",
+     "pieces_done"
+    ],
+    "title": "FloorReportIn",
+    "type": "object"
+   },
+   "ForecastOut": {
+    "additionalProperties": false,
+    "properties": {
+     "chance_after": {
+      "title": "Chance After",
+      "type": "number"
+     },
+     "chance_before": {
+      "title": "Chance Before",
+      "type": "number"
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "day": {
+      "title": "Day",
+      "type": "integer"
+     },
+     "forecasts": {
+      "items": {
+       "$ref": "#/components/schemas/FactoryForecast"
+      },
+      "title": "Forecasts",
+      "type": "array"
+     },
+     "last_rescue_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Rescue By"
+     },
+     "last_rescue_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Rescue Date"
+     },
+     "last_rescue_day": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Rescue Day"
+     },
+     "level": {
+      "title": "Level",
+      "type": "string"
+     },
+     "order_shortfall": {
+      "title": "Order Shortfall",
+      "type": "integer"
+     },
+     "output_warn_ratio": {
+      "title": "Output Warn Ratio",
+      "type": "number"
+     },
+     "previous_chance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Previous Chance"
+     },
+     "short_by_style": {
+      "items": {
+       "$ref": "#/components/schemas/ShortStyle"
+      },
+      "title": "Short By Style",
+      "type": "array"
+     },
+     "whole_styles": {
+      "title": "Whole Styles",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "day",
+     "date",
+     "forecasts",
+     "chance_before",
+     "chance_after",
+     "previous_chance",
+     "level",
+     "output_warn_ratio",
+     "last_rescue_day",
+     "last_rescue_date",
+     "last_rescue_by",
+     "order_shortfall",
+     "short_by_style",
+     "whole_styles"
+    ],
+    "title": "ForecastOut",
+    "type": "object"
+   },
+   "FrontierPoint": {
+    "additionalProperties": false,
+    "properties": {
+     "baseline": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Baseline"
+     },
+     "buffer": {
+      "title": "Buffer",
+      "type": "number"
+     },
+     "ours": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ours"
+     }
+    },
+    "required": [
+     "buffer",
+     "ours",
+     "baseline"
+    ],
+    "title": "FrontierPoint",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "Health": {
+    "additionalProperties": false,
+    "properties": {
+     "ok": {
+      "title": "Ok",
+      "type": "boolean"
+     },
+     "ready": {
+      "description": "The demo plan is precomputed (the first click is fast)",
+      "title": "Ready",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "ok",
+     "ready"
+    ],
+    "title": "Health",
+    "type": "object"
+   },
+   "InboxMsg": {
+    "additionalProperties": false,
+    "properties": {
+     "day": {
+      "title": "Day",
+      "type": "integer"
+     },
+     "direction": {
+      "enum": [
+       "in",
+       "out"
+      ],
+      "title": "Direction",
+      "type": "string"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kind"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language"
+     },
+     "msg_id": {
+      "title": "Msg Id",
+      "type": "string"
+     },
+     "order_id": {
+      "title": "Order Id",
+      "type": "string"
+     },
+     "sent": {
+      "title": "Sent",
+      "type": "boolean"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "msg_id",
+     "order_id",
+     "kind",
+     "direction",
+     "text",
+     "language",
+     "day",
+     "sent"
+    ],
+    "title": "InboxMsg",
+    "type": "object"
+   },
+   "IntakeOut": {
+    "additionalProperties": false,
+    "properties": {
+     "fields": {
+      "items": {
+       "$ref": "#/components/schemas/Field_"
+      },
+      "title": "Fields",
+      "type": "array"
+     },
+     "issues": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Issues",
+      "type": "array"
+     },
+     "own_capacity_default": {
+      "title": "Own Capacity Default",
+      "type": "integer"
+     },
+     "prefill": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "description": "Values that passed the quote check, for the form",
+      "title": "Prefill",
+      "type": "object"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "enum": [
+         "cache",
+         "live",
+         "template"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Who read the email: the LLM (live / cached) or nobody (template)",
+      "title": "Source"
+     }
+    },
+    "required": [
+     "fields",
+     "issues",
+     "source",
+     "prefill",
+     "own_capacity_default"
+    ],
+    "title": "IntakeOut",
+    "type": "object"
+   },
+   "MathsOut": {
+    "additionalProperties": false,
+    "properties": {
+     "calibration": {
+      "$ref": "#/components/schemas/Calibration"
+     },
+     "candidates": {
+      "items": {
+       "$ref": "#/components/schemas/CandidateOut"
+      },
+      "title": "Candidates",
+      "type": "array"
+     },
+     "comparison": {
+      "items": {
+       "$ref": "#/components/schemas/PlanCompare"
+      },
+      "title": "Comparison",
+      "type": "array"
+     },
+     "frontier": {
+      "items": {
+       "$ref": "#/components/schemas/FrontierPoint"
+      },
+      "title": "Frontier",
+      "type": "array"
+     },
+     "funnel": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "title": "Funnel",
+      "type": "object"
+     }
+    },
+    "required": [
+     "funnel",
+     "comparison",
+     "frontier",
+     "candidates",
+     "calibration"
+    ],
+    "title": "MathsOut",
+    "type": "object"
+   },
+   "Memo": {
+    "additionalProperties": false,
+    "properties": {
+     "errors": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Errors",
+      "type": "array"
+     },
+     "markdown": {
+      "title": "Markdown",
+      "type": "string"
+     },
+     "source": {
+      "enum": [
+       "cache",
+       "live",
+       "template"
+      ],
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "markdown",
+     "source",
+     "errors"
+    ],
+    "title": "Memo",
+    "type": "object"
+   },
+   "Meta": {
+    "additionalProperties": false,
+    "properties": {
+     "calibration": {
+      "$ref": "#/components/schemas/Calibration"
+     },
+     "data_as_of": {
+      "title": "Data As Of",
+      "type": "string"
+     },
+     "llm_mode": {
+      "enum": [
+       "offline",
+       "live"
+      ],
+      "title": "Llm Mode",
+      "type": "string"
+     },
+     "notice": {
+      "title": "Notice",
+      "type": "string"
+     },
+     "story_start": {
+      "title": "Story Start",
+      "type": "string"
+     },
+     "streamlit_backup": {
+      "title": "Streamlit Backup",
+      "type": "string"
+     }
+    },
+    "required": [
+     "notice",
+     "data_as_of",
+     "story_start",
+     "llm_mode",
+     "calibration",
+     "streamlit_backup"
+    ],
+    "title": "Meta",
+    "type": "object"
+   },
+   "Mismatch": {
+    "additionalProperties": false,
+    "properties": {
+     "day": {
+      "title": "Day",
+      "type": "integer"
+     },
+     "diff_pct": {
+      "title": "Diff Pct",
+      "type": "number"
+     },
+     "factory_count": {
+      "title": "Factory Count",
+      "type": "integer"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "flagged": {
+      "title": "Flagged",
+      "type": "boolean"
+     },
+     "floor_count": {
+      "title": "Floor Count",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "factory_id",
+     "day",
+     "factory_count",
+     "floor_count",
+     "diff_pct",
+     "flagged"
+    ],
+    "title": "Mismatch",
+    "type": "object"
+   },
+   "NewEntrant": {
+    "additionalProperties": false,
+    "properties": {
+     "district": {
+      "title": "District",
+      "type": "string"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "owner_background": {
+      "title": "Owner Background",
+      "type": "string"
+     },
+     "simulated": {
+      "title": "Simulated",
+      "type": "boolean"
+     },
+     "site_visits": {
+      "items": {
+       "$ref": "#/components/schemas/Visit"
+      },
+      "title": "Site Visits",
+      "type": "array"
+     },
+     "trial_chance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trial Chance"
+     },
+     "trial_chance_delta": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trial Chance Delta"
+     },
+     "trial_cost_delta_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trial Cost Delta Bdt"
+     },
+     "trial_short_cost_delta_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trial Short Cost Delta Bdt"
+     },
+     "trial_style": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trial Style"
+     },
+     "unproven_cap": {
+      "title": "Unproven Cap",
+      "type": "number"
+     },
+     "vouches": {
+      "items": {
+       "$ref": "#/components/schemas/Vouch"
+      },
+      "title": "Vouches",
+      "type": "array"
+     }
+    },
+    "required": [
+     "factory_id",
+     "district",
+     "owner_background",
+     "vouches",
+     "site_visits",
+     "simulated",
+     "trial_style",
+     "trial_chance",
+     "trial_chance_delta",
+     "trial_cost_delta_bdt",
+     "trial_short_cost_delta_bdt",
+     "unproven_cap"
+    ],
+    "title": "NewEntrant",
+    "type": "object"
+   },
+   "Offer": {
+    "additionalProperties": false,
+    "properties": {
+     "conditions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Conditions",
+      "type": "array"
+     },
+     "decision": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decision"
+     },
+     "delay_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delay Days"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "planned_price_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Planned Price Bdt"
+     },
+     "price_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price Bdt"
+     },
+     "qty": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Qty"
+     },
+     "read_by": {
+      "title": "Read By",
+      "type": "string"
+     },
+     "ship_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ship Date"
+     },
+     "simulated": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Simulated"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "factory_id",
+     "text",
+     "decision",
+     "qty",
+     "delay_days",
+     "price_bdt",
+     "planned_price_bdt",
+     "ship_date",
+     "conditions",
+     "read_by",
+     "simulated",
+     "notes"
+    ],
+    "title": "Offer",
+    "type": "object"
+   },
+   "OffersOut": {
+    "additionalProperties": false,
+    "properties": {
+     "offers": {
+      "items": {
+       "$ref": "#/components/schemas/Offer"
+      },
+      "title": "Offers",
+      "type": "array"
+     },
+     "waiting_for": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Waiting For",
+      "type": "array"
+     }
+    },
+    "required": [
+     "offers",
+     "waiting_for"
+    ],
+    "title": "OffersOut",
+    "type": "object"
+   },
+   "Ok": {
+    "additionalProperties": false,
+    "properties": {
+     "detail": {
+      "default": "",
+      "title": "Detail",
+      "type": "string"
+     },
+     "ok": {
+      "default": true,
+      "title": "Ok",
+      "type": "boolean"
+     }
+    },
+    "title": "Ok",
+    "type": "object"
+   },
+   "OrderOut": {
+    "additionalProperties": false,
+    "properties": {
+     "buyer": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Buyer"
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "day": {
+      "title": "Day",
+      "type": "integer"
+     },
+     "deadline": {
+      "title": "Deadline",
+      "type": "string"
+     },
+     "order_id": {
+      "title": "Order Id",
+      "type": "string"
+     },
+     "own_capacity_qty": {
+      "title": "Own Capacity Qty",
+      "type": "integer"
+     },
+     "step": {
+      "enum": [
+       "intake",
+       "negotiation",
+       "fabric_handover",
+       "follow_up",
+       "gate_qc",
+       "track_record"
+      ],
+      "title": "Step",
+      "type": "string"
+     },
+     "styles": {
+      "title": "Styles",
+      "type": "integer"
+     },
+     "subcontract_qty": {
+      "title": "Subcontract Qty",
+      "type": "integer"
+     },
+     "total_qty": {
+      "title": "Total Qty",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "order_id",
+     "buyer",
+     "total_qty",
+     "own_capacity_qty",
+     "subcontract_qty",
+     "deadline",
+     "styles",
+     "day",
+     "date",
+     "step"
+    ],
+    "title": "OrderOut",
+    "type": "object"
+   },
+   "ParsedField": {
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "quote": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quote"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "missing",
+       "rejected"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     }
+    },
+    "required": [
+     "name",
+     "value",
+     "quote",
+     "status"
+    ],
+    "title": "ParsedField",
+    "type": "object"
+   },
+   "PlanCompare": {
+    "additionalProperties": false,
+    "properties": {
+     "buffer_pcs": {
+      "title": "Buffer Pcs",
+      "type": "integer"
+     },
+     "chance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chance"
+     },
+     "cost_total_bdt": {
+      "title": "Cost Total Bdt",
+      "type": "number"
+     },
+     "name": {
+      "enum": [
+       "baseline",
+       "baseline_buffered",
+       "ours"
+      ],
+      "title": "Name",
+      "type": "string"
+     },
+     "pieces": {
+      "title": "Pieces",
+      "type": "integer"
+     },
+     "short_cost_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Short Cost Bdt"
+     }
+    },
+    "required": [
+     "name",
+     "chance",
+     "pieces",
+     "buffer_pcs",
+     "cost_total_bdt",
+     "short_cost_bdt"
+    ],
+    "title": "PlanCompare",
+    "type": "object"
+   },
+   "PlanLine": {
+    "additionalProperties": false,
+    "properties": {
+     "cm_bdt_per_piece": {
+      "title": "Cm Bdt Per Piece",
+      "type": "number"
+     },
+     "district": {
+      "title": "District",
+      "type": "string"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "fail_share": {
+      "description": "Share of failed simulations in which this factory was late or short",
+      "title": "Fail Share",
+      "type": "number"
+     },
+     "pieces": {
+      "title": "Pieces",
+      "type": "integer"
+     },
+     "production_days": {
+      "title": "Production Days",
+      "type": "integer"
+     },
+     "share": {
+      "title": "Share",
+      "type": "number"
+     },
+     "styles": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Styles",
+      "type": "array"
+     },
+     "transit_days": {
+      "title": "Transit Days",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "factory_id",
+     "district",
+     "styles",
+     "pieces",
+     "share",
+     "cm_bdt_per_piece",
+     "transit_days",
+     "production_days",
+     "fail_share"
+    ],
+    "title": "PlanLine",
+    "type": "object"
+   },
+   "PlanOut": {
+    "additionalProperties": false,
+    "properties": {
+     "buffer_pcs": {
+      "title": "Buffer Pcs",
+      "type": "integer"
+     },
+     "chance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chance"
+     },
+     "chance_se": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chance Se"
+     },
+     "cost_fixed_bdt": {
+      "title": "Cost Fixed Bdt",
+      "type": "number"
+     },
+     "cost_material_bdt": {
+      "title": "Cost Material Bdt",
+      "type": "number"
+     },
+     "cost_production_bdt": {
+      "title": "Cost Production Bdt",
+      "type": "number"
+     },
+     "cost_total_bdt": {
+      "title": "Cost Total Bdt",
+      "type": "number"
+     },
+     "cost_transport_bdt": {
+      "title": "Cost Transport Bdt",
+      "type": "number"
+     },
+     "expected_reject_pcs": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Reject Pcs"
+     },
+     "expected_short_pcs": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Short Pcs"
+     },
+     "feasible": {
+      "title": "Feasible",
+      "type": "boolean"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/PlanLine"
+      },
+      "title": "Lines",
+      "type": "array"
+     },
+     "naive_chance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Naive Chance"
+     },
+     "pieces": {
+      "title": "Pieces",
+      "type": "integer"
+     },
+     "plan_id": {
+      "title": "Plan Id",
+      "type": "string"
+     },
+     "short_cost_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Expected cost of short pieces and rejects (lost FOB less salvage)",
+      "title": "Short Cost Bdt"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "proposed / approved / rejected / superseded",
+      "title": "Status"
+     },
+     "target": {
+      "title": "Target",
+      "type": "number"
+     },
+     "target_met": {
+      "title": "Target Met",
+      "type": "boolean"
+     },
+     "whole_styles": {
+      "title": "Whole Styles",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "plan_id",
+     "status",
+     "feasible",
+     "chance",
+     "chance_se",
+     "target",
+     "target_met",
+     "pieces",
+     "buffer_pcs",
+     "cost_total_bdt",
+     "cost_production_bdt",
+     "cost_material_bdt",
+     "cost_transport_bdt",
+     "cost_fixed_bdt",
+     "expected_short_pcs",
+     "expected_reject_pcs",
+     "short_cost_bdt",
+     "naive_chance",
+     "whole_styles",
+     "lines"
+    ],
+    "title": "PlanOut",
+    "type": "object"
+   },
+   "ProfileOut": {
+    "additionalProperties": false,
+    "properties": {
+     "eligible_new_entrant": {
+      "title": "Eligible New Entrant",
+      "type": "boolean"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "owner_background": {
+      "title": "Owner Background",
+      "type": "string"
+     },
+     "simulated": {
+      "title": "Simulated",
+      "type": "boolean"
+     },
+     "site_visits": {
+      "items": {
+       "$ref": "#/components/schemas/Visit"
+      },
+      "title": "Site Visits",
+      "type": "array"
+     },
+     "vouches": {
+      "items": {
+       "$ref": "#/components/schemas/Vouch"
+      },
+      "title": "Vouches",
+      "type": "array"
+     }
+    },
+    "required": [
+     "factory_id",
+     "owner_background",
+     "vouches",
+     "site_visits",
+     "eligible_new_entrant",
+     "simulated"
+    ],
+    "title": "ProfileOut",
+    "type": "object"
+   },
+   "ProgrammeOut": {
+    "additionalProperties": false,
+    "properties": {
+     "pieces": {
+      "title": "Pieces",
+      "type": "integer"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "styles": {
+      "items": {
+       "$ref": "#/components/schemas/StyleOut"
+      },
+      "title": "Styles",
+      "type": "array"
+     }
+    },
+    "required": [
+     "styles",
+     "pieces",
+     "source"
+    ],
+    "title": "ProgrammeOut",
+    "type": "object"
+   },
+   "QcIn": {
+    "additionalProperties": false,
+    "properties": {
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/QcRow"
+      },
+      "title": "Rows",
+      "type": "array"
+     }
+    },
+    "required": [
+     "rows"
+    ],
+    "title": "QcIn",
+    "type": "object"
+   },
+   "QcOut": {
+    "additionalProperties": false,
+    "properties": {
+     "prefill": {
+      "items": {
+       "$ref": "#/components/schemas/QcRow"
+      },
+      "title": "Prefill",
+      "type": "array"
+     },
+     "recorded": {
+      "items": {
+       "$ref": "#/components/schemas/QcRecorded"
+      },
+      "title": "Recorded",
+      "type": "array"
+     }
+    },
+    "required": [
+     "prefill",
+     "recorded"
+    ],
+    "title": "QcOut",
+    "type": "object"
+   },
+   "QcRecorded": {
+    "additionalProperties": false,
+    "properties": {
+     "day": {
+      "title": "Day",
+      "type": "integer"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "good": {
+      "title": "Good",
+      "type": "integer"
+     },
+     "lot_rejected": {
+      "title": "Lot Rejected",
+      "type": "boolean"
+     },
+     "received": {
+      "title": "Received",
+      "type": "integer"
+     },
+     "rejected": {
+      "title": "Rejected",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "factory_id",
+     "received",
+     "good",
+     "rejected",
+     "lot_rejected",
+     "day"
+    ],
+    "title": "QcRecorded",
+    "type": "object"
+   },
+   "QcRow": {
+    "additionalProperties": false,
+    "properties": {
+     "day": {
+      "title": "Day",
+      "type": "integer"
+     },
+     "expected": {
+      "title": "Expected",
+      "type": "integer"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "lot_rejected": {
+      "title": "Lot Rejected",
+      "type": "boolean"
+     },
+     "placeholder": {
+      "title": "Placeholder",
+      "type": "boolean"
+     },
+     "received": {
+      "title": "Received",
+      "type": "integer"
+     },
+     "rejected": {
+      "title": "Rejected",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "factory_id",
+     "expected",
+     "received",
+     "rejected",
+     "lot_rejected",
+     "day",
+     "placeholder"
+    ],
+    "title": "QcRow",
+    "type": "object"
+   },
+   "RecordOut": {
+    "additionalProperties": false,
+    "properties": {
+     "due": {
+      "items": {
+       "$ref": "#/components/schemas/Due"
+      },
+      "title": "Due",
+      "type": "array"
+     },
+     "exporter": {
+      "$ref": "#/components/schemas/ExporterRecord"
+     },
+     "factories": {
+      "items": {
+       "$ref": "#/components/schemas/TrackRow"
+      },
+      "title": "Factories",
+      "type": "array"
+     },
+     "payment_term_days": {
+      "title": "Payment Term Days",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "factories",
+     "due",
+     "exporter",
+     "payment_term_days"
+    ],
+    "title": "RecordOut",
+    "type": "object"
+   },
+   "RescueMsg": {
+    "additionalProperties": false,
+    "properties": {
+     "extra_pcs": {
+      "title": "Extra Pcs",
+      "type": "integer"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "sent": {
+      "title": "Sent",
+      "type": "boolean"
+     },
+     "source": {
+      "enum": [
+       "cache",
+       "live",
+       "template"
+      ],
+      "title": "Source",
+      "type": "string"
+     },
+     "styles": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Styles",
+      "type": "array"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "factory_id",
+     "kind",
+     "styles",
+     "extra_pcs",
+     "text",
+     "source",
+     "sent"
+    ],
+    "title": "RescueMsg",
+    "type": "object"
+   },
+   "RescueMsgsOut": {
+    "additionalProperties": false,
+    "properties": {
+     "messages": {
+      "items": {
+       "$ref": "#/components/schemas/RescueMsg"
+      },
+      "title": "Messages",
+      "type": "array"
+     },
+     "replies": {
+      "items": {
+       "$ref": "#/components/schemas/RescueReply"
+      },
+      "title": "Replies",
+      "type": "array"
+     }
+    },
+    "required": [
+     "messages",
+     "replies"
+    ],
+    "title": "RescueMsgsOut",
+    "type": "object"
+   },
+   "RescueOpt": {
+    "additionalProperties": false,
+    "properties": {
+     "allowed": {
+      "title": "Allowed",
+      "type": "boolean"
+     },
+     "cash_cost_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cash Cost Bdt"
+     },
+     "chance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chance"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "plan_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plan Id"
+     },
+     "plan_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plan Status"
+     },
+     "short_cost_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Short Cost Bdt"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "total_cost_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total Cost Bdt"
+     }
+    },
+    "required": [
+     "kind",
+     "title",
+     "allowed",
+     "chance",
+     "cash_cost_bdt",
+     "short_cost_bdt",
+     "total_cost_bdt",
+     "note",
+     "plan_id",
+     "plan_status"
+    ],
+    "title": "RescueOpt",
+    "type": "object"
+   },
+   "RescueOut": {
+    "additionalProperties": false,
+    "properties": {
+     "chosen": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chosen"
+     },
+     "needed": {
+      "title": "Needed",
+      "type": "boolean"
+     },
+     "options": {
+      "items": {
+       "$ref": "#/components/schemas/RescueOpt"
+      },
+      "title": "Options",
+      "type": "array"
+     }
+    },
+    "required": [
+     "options",
+     "chosen",
+     "needed"
+    ],
+    "title": "RescueOut",
+    "type": "object"
+   },
+   "RescueReply": {
+    "additionalProperties": false,
+    "properties": {
+     "decision": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decision"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "read_by": {
+      "title": "Read By",
+      "type": "string"
+     },
+     "simulated": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Simulated"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "factory_id",
+     "text",
+     "decision",
+     "read_by",
+     "simulated"
+    ],
+    "title": "RescueReply",
+    "type": "object"
+   },
+   "Roles": {
+    "additionalProperties": false,
+    "properties": {
+     "exporter": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Exporter",
+      "type": "array"
+     },
+     "factory": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Factory",
+      "type": "array"
+     },
+     "floor_representative": {
+      "title": "Floor Representative",
+      "type": "string"
+     }
+    },
+    "required": [
+     "exporter",
+     "floor_representative",
+     "factory"
+    ],
+    "title": "Roles",
+    "type": "object"
+   },
+   "RoundOut": {
+    "additionalProperties": false,
+    "properties": {
+     "drafts": {
+      "items": {
+       "$ref": "#/components/schemas/Draft"
+      },
+      "title": "Drafts",
+      "type": "array"
+     },
+     "sent": {
+      "title": "Sent",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "drafts",
+     "sent"
+    ],
+    "title": "RoundOut",
+    "type": "object"
+   },
+   "ScriptedCount": {
+    "additionalProperties": false,
+    "properties": {
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "pieces_done": {
+      "title": "Pieces Done",
+      "type": "integer"
+     },
+     "workers_planned": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workers Planned"
+     },
+     "workers_present": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workers Present"
+     }
+    },
+    "required": [
+     "factory_id",
+     "pieces_done",
+     "workers_present",
+     "workers_planned",
+     "note"
+    ],
+    "title": "ScriptedCount",
+    "type": "object"
+   },
+   "SessionOut": {
+    "additionalProperties": false,
+    "properties": {
+     "roles": {
+      "$ref": "#/components/schemas/Roles"
+     },
+     "session_id": {
+      "description": "Send it back as the X-Bunon-Session header",
+      "title": "Session Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "session_id",
+     "roles"
+    ],
+    "title": "SessionOut",
+    "type": "object"
+   },
+   "SharingIn": {
+    "additionalProperties": false,
+    "properties": {
+     "share_with_new_exporters": {
+      "title": "Share With New Exporters",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "share_with_new_exporters"
+    ],
+    "title": "SharingIn",
+    "type": "object"
+   },
+   "ShortStyle": {
+    "additionalProperties": false,
+    "properties": {
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "ordered": {
+      "title": "Ordered",
+      "type": "integer"
+     },
+     "projected": {
+      "title": "Projected",
+      "type": "integer"
+     },
+     "style": {
+      "title": "Style",
+      "type": "string"
+     }
+    },
+    "required": [
+     "factory_id",
+     "style",
+     "projected",
+     "ordered"
+    ],
+    "title": "ShortStyle",
+    "type": "object"
+   },
+   "SplitLine": {
+    "additionalProperties": false,
+    "properties": {
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "offered_or_asked": {
+      "title": "Offered Or Asked",
+      "type": "integer"
+     },
+     "pieces": {
+      "title": "Pieces",
+      "type": "integer"
+     },
+     "share": {
+      "title": "Share",
+      "type": "number"
+     },
+     "styles": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Styles",
+      "type": "array"
+     }
+    },
+    "required": [
+     "factory_id",
+     "styles",
+     "pieces",
+     "offered_or_asked",
+     "share"
+    ],
+    "title": "SplitLine",
+    "type": "object"
+   },
+   "SplitOut": {
+    "additionalProperties": false,
+    "properties": {
+     "buffer_pcs": {
+      "title": "Buffer Pcs",
+      "type": "integer"
+     },
+     "chance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chance"
+     },
+     "cost_total_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cost Total Bdt"
+     },
+     "feasible": {
+      "title": "Feasible",
+      "type": "boolean"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/SplitLine"
+      },
+      "title": "Lines",
+      "type": "array"
+     },
+     "pieces": {
+      "title": "Pieces",
+      "type": "integer"
+     },
+     "plan_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plan Id"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     },
+     "target_met": {
+      "title": "Target Met",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "plan_id",
+     "status",
+     "feasible",
+     "chance",
+     "target_met",
+     "pieces",
+     "buffer_pcs",
+     "cost_total_bdt",
+     "lines"
+    ],
+    "title": "SplitOut",
+    "type": "object"
+   },
+   "StyleOut": {
+    "additionalProperties": false,
+    "properties": {
+     "colours": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Colours",
+      "type": "array"
+     },
+     "fabric_kg_per_piece": {
+      "title": "Fabric Kg Per Piece",
+      "type": "number"
+     },
+     "item": {
+      "title": "Item",
+      "type": "string"
+     },
+     "material_bdt_per_piece": {
+      "title": "Material Bdt Per Piece",
+      "type": "number"
+     },
+     "qty": {
+      "title": "Qty",
+      "type": "integer"
+     },
+     "qty_by_range": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Qty By Range",
+      "type": "object"
+     },
+     "ranges": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Ranges",
+      "type": "array"
+     },
+     "style_id": {
+      "title": "Style Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "style_id",
+     "item",
+     "qty",
+     "ranges",
+     "colours",
+     "qty_by_range",
+     "fabric_kg_per_piece",
+     "material_bdt_per_piece"
+    ],
+    "title": "StyleOut",
+    "type": "object"
+   },
+   "SyntheticRecord": {
+    "additionalProperties": false,
+    "properties": {
+     "accept_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Accept Rate"
+     },
+     "full_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Full Rate"
+     },
+     "jobs": {
+      "title": "Jobs",
+      "type": "integer"
+     },
+     "offers": {
+      "title": "Offers",
+      "type": "integer"
+     },
+     "on_time_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "On Time Rate"
+     },
+     "qc_pass_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Qc Pass Rate"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "offers",
+     "jobs",
+     "accept_rate",
+     "on_time_rate",
+     "full_rate",
+     "qc_pass_rate",
+     "source"
+    ],
+    "title": "SyntheticRecord",
+    "type": "object"
+   },
+   "Text": {
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "Text",
+    "type": "object"
+   },
+   "ToolCall": {
+    "additionalProperties": false,
+    "properties": {
+     "args": {
+      "additionalProperties": true,
+      "title": "Args",
+      "type": "object"
+     },
+     "error": {
+      "title": "Error",
+      "type": "string"
+     },
+     "facts": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Facts",
+      "type": "object"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "ok": {
+      "title": "Ok",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name",
+     "args",
+     "ok",
+     "facts",
+     "error"
+    ],
+    "title": "ToolCall",
+    "type": "object"
+   },
+   "TrackRow": {
+    "additionalProperties": false,
+    "properties": {
+     "answered": {
+      "title": "Answered",
+      "type": "boolean"
+     },
+     "cause_repeats": {
+      "title": "Cause Repeats",
+      "type": "integer"
+     },
+     "causes_disputed": {
+      "title": "Causes Disputed",
+      "type": "integer"
+     },
+     "decision": {
+      "title": "Decision",
+      "type": "string"
+     },
+     "delay_causes": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Delay Causes",
+      "type": "object"
+     },
+     "delay_reported_days": {
+      "title": "Delay Reported Days",
+      "type": "integer"
+     },
+     "delays_reported": {
+      "title": "Delays Reported",
+      "type": "integer"
+     },
+     "delays_without_cause": {
+      "title": "Delays Without Cause",
+      "type": "integer"
+     },
+     "delivered_on_time": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivered On Time"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "lot_rejected": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Rejected"
+     },
+     "qc_pass_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Qc Pass Rate"
+     }
+    },
+    "required": [
+     "factory_id",
+     "answered",
+     "decision",
+     "delay_reported_days",
+     "delays_reported",
+     "delays_without_cause",
+     "cause_repeats",
+     "delay_causes",
+     "causes_disputed",
+     "delivered_on_time",
+     "qc_pass_rate",
+     "lot_rejected"
+    ],
+    "title": "TrackRow",
+    "type": "object"
+   },
+   "UpdateMsg": {
+    "additionalProperties": false,
+    "properties": {
+     "day": {
+      "title": "Day",
+      "type": "integer"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "fields": {
+      "items": {
+       "$ref": "#/components/schemas/ParsedField"
+      },
+      "title": "Fields",
+      "type": "array"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "read_by": {
+      "title": "Read By",
+      "type": "string"
+     },
+     "simulated": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Simulated"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     },
+     "usable": {
+      "title": "Usable",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "factory_id",
+     "day",
+     "text",
+     "read_by",
+     "simulated",
+     "fields",
+     "notes",
+     "usable"
+    ],
+    "title": "UpdateMsg",
+    "type": "object"
+   },
+   "UpdatesOut": {
+    "additionalProperties": false,
+    "properties": {
+     "floor_report_open": {
+      "description": "Factories the floor representative may still report today",
+      "items": {
+       "type": "string"
+      },
+      "title": "Floor Report Open",
+      "type": "array"
+     },
+     "floor_reports": {
+      "items": {
+       "$ref": "#/components/schemas/FloorReport"
+      },
+      "title": "Floor Reports",
+      "type": "array"
+     },
+     "floor_script": {
+      "description": "Demo form defaults (developer placeholders)",
+      "items": {
+       "$ref": "#/components/schemas/ScriptedCount"
+      },
+      "title": "Floor Script",
+      "type": "array"
+     },
+     "mismatch_threshold": {
+      "title": "Mismatch Threshold",
+      "type": "number"
+     },
+     "mismatches": {
+      "items": {
+       "$ref": "#/components/schemas/Mismatch"
+      },
+      "title": "Mismatches",
+      "type": "array"
+     },
+     "updates": {
+      "items": {
+       "$ref": "#/components/schemas/UpdateMsg"
+      },
+      "title": "Updates",
+      "type": "array"
+     }
+    },
+    "required": [
+     "updates",
+     "floor_reports",
+     "mismatches",
+     "mismatch_threshold",
+     "floor_report_open",
+     "floor_script"
+    ],
+    "title": "UpdatesOut",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "Visit": {
+    "additionalProperties": false,
+    "properties": {
+     "by": {
+      "title": "By",
+      "type": "string"
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "findings": {
+      "title": "Findings",
+      "type": "string"
+     }
+    },
+    "required": [
+     "by",
+     "date",
+     "findings"
+    ],
+    "title": "Visit",
+    "type": "object"
+   },
+   "Vouch": {
+    "additionalProperties": false,
+    "properties": {
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "who": {
+      "title": "Who",
+      "type": "string"
+     }
+    },
+    "required": [
+     "who",
+     "date",
+     "note"
+    ],
+    "title": "Vouch",
+    "type": "object"
+   },
+   "WarningOut": {
+    "additionalProperties": false,
+    "properties": {
+     "explanation": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Explanation"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None when the factories are on track"
+     }
+    },
+    "required": [
+     "explanation"
+    ],
+    "title": "WarningOut",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "description": "Order flow for the Bunon front end. Numbers from the engine; AI text labelled by source.",
+  "title": "Bunon API",
+  "version": "0.1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/demo/email": {
+   "get": {
+    "operationId": "demo_email_demo_email_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Text"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Demo Email"
+   }
+  },
+  "/factories": {
+   "get": {
+    "operationId": "factories_factories_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "order_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Order Id"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FactoriesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Factories"
+   }
+  },
+  "/factories/{factory_id}/profile": {
+   "get": {
+    "operationId": "profile_factories__factory_id__profile_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "factory_id",
+      "required": true,
+      "schema": {
+       "title": "Factory Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Profile"
+   }
+  },
+  "/factory/{factory_id}/dispute": {
+   "post": {
+    "operationId": "dispute_factory__factory_id__dispute_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "factory_id",
+      "required": true,
+      "schema": {
+       "title": "Factory Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DisputeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Dispute"
+   }
+  },
+  "/factory/{factory_id}/inbox": {
+   "get": {
+    "operationId": "inbox_factory__factory_id__inbox_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "factory_id",
+      "required": true,
+      "schema": {
+       "title": "Factory Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "order_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Order Id"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/InboxMsg"
+         },
+         "title": "Response Inbox Factory  Factory Id  Inbox Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Inbox"
+   }
+  },
+  "/factory/{factory_id}/record": {
+   "get": {
+    "operationId": "factory_record_factory__factory_id__record_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "factory_id",
+      "required": true,
+      "schema": {
+       "title": "Factory Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FactoryRecordOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Factory Record"
+   }
+  },
+  "/factory/{factory_id}/reply": {
+   "post": {
+    "operationId": "factory_reply_factory__factory_id__reply_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "factory_id",
+      "required": true,
+      "schema": {
+       "title": "Factory Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FactoryReplyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Factory Reply"
+   }
+  },
+  "/factory/{factory_id}/sharing": {
+   "post": {
+    "operationId": "sharing_factory__factory_id__sharing_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "factory_id",
+      "required": true,
+      "schema": {
+       "title": "Factory Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SharingIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sharing"
+   }
+  },
+  "/factory/{factory_id}/update": {
+   "post": {
+    "operationId": "factory_update_factory__factory_id__update_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "factory_id",
+      "required": true,
+      "schema": {
+       "title": "Factory Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FactoryUpdateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Factory Update"
+   }
+  },
+  "/health": {
+   "get": {
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/intake/parse": {
+   "post": {
+    "operationId": "intake_parse_intake_parse_post",
+    "parameters": [
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Text"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IntakeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Intake Parse"
+   }
+  },
+  "/meta": {
+   "get": {
+    "operationId": "meta_meta_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Meta"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Meta"
+   }
+  },
+  "/orders": {
+   "get": {
+    "operationId": "orders_orders_get",
+    "parameters": [
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/OrderOut"
+         },
+         "title": "Response Orders Orders Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Orders"
+   },
+   "post": {
+    "operationId": "confirm_order_orders_post",
+    "parameters": [
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConfirmIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Confirm Order"
+   }
+  },
+  "/orders/{order_id}": {
+   "get": {
+    "operationId": "order_orders__order_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Order"
+   }
+  },
+  "/orders/{order_id}/advance": {
+   "post": {
+    "operationId": "advance_orders__order_id__advance_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AdvanceIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Advance"
+   }
+  },
+  "/orders/{order_id}/ask": {
+   "post": {
+    "operationId": "ask_orders__order_id__ask_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AskOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ask"
+   }
+  },
+  "/orders/{order_id}/attribution": {
+   "get": {
+    "operationId": "attribution_orders__order_id__attribution_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AttributionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Attribution"
+   },
+   "post": {
+    "operationId": "decide_attribution_orders__order_id__attribution_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AttributionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Decide Attribution"
+   }
+  },
+  "/orders/{order_id}/decisions": {
+   "post": {
+    "operationId": "decide_orders__order_id__decisions_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecisionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Decide"
+   }
+  },
+  "/orders/{order_id}/floor-report": {
+   "post": {
+    "operationId": "floor_report_orders__order_id__floor_report_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FloorReportIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Floor Report"
+   }
+  },
+  "/orders/{order_id}/forecast": {
+   "get": {
+    "operationId": "forecast_orders__order_id__forecast_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ForecastOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Forecast"
+   }
+  },
+  "/orders/{order_id}/maths": {
+   "get": {
+    "operationId": "maths_orders__order_id__maths_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MathsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Maths"
+   }
+  },
+  "/orders/{order_id}/memo": {
+   "get": {
+    "operationId": "memo_orders__order_id__memo_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Memo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Memo"
+   }
+  },
+  "/orders/{order_id}/new-entrants": {
+   "get": {
+    "operationId": "new_entrants_orders__order_id__new_entrants_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/NewEntrant"
+         },
+         "title": "Response New Entrants Orders  Order Id  New Entrants Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "New Entrants"
+   }
+  },
+  "/orders/{order_id}/offers": {
+   "get": {
+    "operationId": "offers_orders__order_id__offers_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OffersOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Offers"
+   }
+  },
+  "/orders/{order_id}/payments": {
+   "post": {
+    "operationId": "payments_orders__order_id__payments_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Payments"
+   }
+  },
+  "/orders/{order_id}/plan": {
+   "get": {
+    "operationId": "plan_orders__order_id__plan_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Plan"
+   }
+  },
+  "/orders/{order_id}/qc": {
+   "get": {
+    "operationId": "qc_orders__order_id__qc_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QcOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Qc"
+   },
+   "post": {
+    "operationId": "record_qc_orders__order_id__qc_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/QcIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Record Qc"
+   }
+  },
+  "/orders/{order_id}/record": {
+   "get": {
+    "operationId": "record_orders__order_id__record_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecordOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Record"
+   }
+  },
+  "/orders/{order_id}/rescue": {
+   "get": {
+    "operationId": "rescue_orders__order_id__rescue_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RescueOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rescue"
+   }
+  },
+  "/orders/{order_id}/rescue/choice": {
+   "post": {
+    "operationId": "rescue_choice_orders__order_id__rescue_choice_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChoiceIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rescue Choice"
+   }
+  },
+  "/orders/{order_id}/rescue/messages": {
+   "get": {
+    "operationId": "rescue_messages_orders__order_id__rescue_messages_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RescueMsgsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rescue Messages"
+   }
+  },
+  "/orders/{order_id}/rescue/messages/send": {
+   "post": {
+    "operationId": "send_rescue_orders__order_id__rescue_messages_send_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Send Rescue"
+   }
+  },
+  "/orders/{order_id}/round": {
+   "get": {
+    "operationId": "sourcing_round_orders__order_id__round_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RoundOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sourcing Round"
+   }
+  },
+  "/orders/{order_id}/round/approve": {
+   "post": {
+    "operationId": "approve_round_orders__order_id__round_approve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Approve Round"
+   }
+  },
+  "/orders/{order_id}/split": {
+   "get": {
+    "operationId": "split_orders__order_id__split_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SplitOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Split"
+   }
+  },
+  "/orders/{order_id}/timeline": {
+   "get": {
+    "operationId": "timeline_orders__order_id__timeline_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Event"
+         },
+         "title": "Response Timeline Orders  Order Id  Timeline Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Timeline"
+   }
+  },
+  "/orders/{order_id}/updates": {
+   "get": {
+    "operationId": "updates_orders__order_id__updates_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdatesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Updates"
+   }
+  },
+  "/orders/{order_id}/warning": {
+   "get": {
+    "operationId": "warning_orders__order_id__warning_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WarningOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Warning"
+   }
+  },
+  "/programme": {
+   "get": {
+    "operationId": "programme_programme_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProgrammeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Programme"
+   }
+  },
+  "/session": {
+   "post": {
+    "operationId": "new_session_session_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "New Session"
+   }
+  }
+ }
+}

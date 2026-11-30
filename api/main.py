@@ -1,0 +1,663 @@
+"""Bunon API: FastAPI over bunon/service.py (FRONTEND_PLAN.md, SPEC.md D36).
+
+    .venv/Scripts/python.exe -m uvicorn api.main:app --port 8000      # local; docs at /docs
+
+Rules kept from the Streamlit app:
+- every number comes from the engine or is counted from the visitor's store; the front end only formats it;
+- AI text carries its source (cache / live / template) and passed the quote or placeholder checks in agent.py;
+- roles are checked in service.py (only exporter roles approve, only factory roles answer, only the floor
+  representative posts a floor count, only the quality inspector records QC); nothing is sent without a person;
+- one SQLite store per visitor (X-Bunon-Session: a random 32-hex id), the same LLM caps per visitor and per day.
+
+Environment: BUNON_LLM_MODE (offline default), BUNON_STORE_DIR, BUNON_API_ORIGINS (comma-separated CORS origins),
+BUNON_API_WARM=0 to skip the boot precompute (tests).
+"""
+from __future__ import annotations
+
+import os
+import secrets
+import threading
+from contextlib import asynccontextmanager
+from datetime import date
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from api import models as M
+from bunon import attribution as at
+from bunon import calibrate as cal
+from bunon import config as C
+from bunon import flow as fl
+from bunon import llm
+from bunon import loop as lp
+from bunon import optimizer as op
+from bunon import profiles as fprof
+from bunon import programme as pg
+from bunon import service as sv
+from bunon.llm import LLMClient
+from bunon.store import EXPORTER_ROLES, FACTORY_ROLES, FLOOR_REP_ROLE, ROLES, Store, session_db_path
+
+ENGINE = fl.Engine()
+NOTICE = ("Prototype. Factories are real but pseudonymous (Open Supply Hub, IDs only); capacity, price and delivery "
+          "history are synthetic (seed 42); factory messages are simulated, written by the developer.")
+STREAMLIT_BACKUP = "https://buunon.streamlit.app/"
+WHATIF_EXAMPLES = (
+    "If the Ashulia stoppage turns severe, what happens to our plan, and what should we do?",
+    "Should we stop using F2184 and keep any district under 50%? Compare that with the current plan.",
+    "If a nationwide hartal lasts 2 days, can any plan still reach our target?",
+)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    if os.environ.get("BUNON_API_WARM", "1") != "0":  # boot precompute in the background; /health says when ready
+        threading.Thread(target=ENGINE.warm, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="Bunon API", version="0.1.0", lifespan=lifespan,
+              description="Order flow for the Bunon front end. Numbers from the engine; AI text labelled by source.")
+_origins = [o.strip() for o in os.environ.get("BUNON_API_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["GET", "POST"],
+                   allow_headers=["X-Bunon-Session", "X-Bunon-Role", "Content-Type"])
+
+
+@app.exception_handler(PermissionError)
+async def _forbidden(_: Request, e: PermissionError):
+    return JSONResponse(status_code=403, content={"detail": str(e)})
+
+
+@app.exception_handler(ValueError)
+async def _conflict(_: Request, e: ValueError):
+    return JSONResponse(status_code=409, content={"detail": str(e)})
+
+
+# --- session and role ----------------------------------------------------------------------------------------------
+
+class Ctx:
+    def __init__(self, session: str, role: str | None):
+        self.session, self.role = session, role
+        self.book = sv.OrderBook(Store(session_db_path(session)))
+
+    def client(self) -> LLMClient:
+        llm.set_visitor(self.session)  # per-visitor live-call cap (same thread as the call)
+        return LLMClient()
+
+    def need_role(self) -> str:
+        if self.role is None:
+            raise HTTPException(400, "send the X-Bunon-Role header")
+        return self.role
+
+
+def ctx(x_bunon_session: str = Header(..., description="32-hex visitor id from POST /session"),
+        x_bunon_role: str | None = Header(None, description="Demo role (GET /meta lists them)")) -> Ctx:
+    try:
+        session_db_path(x_bunon_session)
+    except ValueError:
+        raise HTTPException(401, "unknown session: POST /session first")
+    if x_bunon_role is not None and x_bunon_role not in ROLES:
+        raise HTTPException(400, f"unknown role {x_bunon_role!r}")
+    return Ctx(x_bunon_session, x_bunon_role)
+
+
+def _order(c: Ctx, order_id: str) -> str:
+    if c.book.store.order(order_id) is None:
+        raise HTTPException(404, f"no order {order_id} in this session")
+    return order_id
+
+
+def _iso(d) -> str | None:
+    return None if d is None else d.isoformat()
+
+
+# --- health, session, meta -----------------------------------------------------------------------------------------
+
+@app.get("/health", response_model=M.Health)
+def health():
+    return M.Health(ok=True, ready=ENGINE.ready())
+
+
+@app.post("/session", response_model=M.SessionOut)
+def new_session():
+    sid = secrets.token_hex(16)
+    Store(session_db_path(sid))  # creates the visitor's store
+    return M.SessionOut(session_id=sid, roles=M.Roles(exporter=list(EXPORTER_ROLES),
+                                                      floor_representative=FLOOR_REP_ROLE,
+                                                      factory=list(FACTORY_ROLES)))
+
+
+def _calibration() -> M.Calibration:
+    import json
+    k = json.loads(cal.PATH.read_text(encoding="utf-8"))  # the committed calibration and its anchor (SPEC D31)
+    return M.Calibration(target=k["target"], naive_p=k["naive_p"], bunon_p=k["bunon_p"], late_mult=k["late_mult"],
+                         date=k["date"], note=k["note"])
+
+
+@app.get("/meta", response_model=M.Meta)
+def meta():
+    return M.Meta(notice=NOTICE, data_as_of=C.DATA_AS_OF.isoformat(), story_start=C.AS_OF.isoformat(),
+                  llm_mode=llm.current_mode(), calibration=_calibration(), streamlit_backup=STREAMLIT_BACKUP)
+
+
+# --- intake ---------------------------------------------------------------------------------------------------------
+
+@app.get("/demo/email", response_model=M.Text)
+def demo_email():
+    return M.Text(text=C.DEMO_EMAIL_PATH.read_text(encoding="utf-8"))
+
+
+def _intake_out(intake) -> M.IntakeOut:
+    fields = [M.Field_(name=k, value=None if f.value is None else str(f.value), quote=f.source_span,
+                       status=f.status, note=f.note) for k, f in intake.fields.items()]
+    pre = {}
+    for k in ("total_qty", "deadline", "fob_usd_per_piece", "late_penalty_pct_per_week", "quality_aql"):
+        f = intake.fields.get(k)
+        if f is not None and f.status == "ok":
+            pre[k] = f.value.isoformat() if isinstance(f.value, date) else f.value
+    return M.IntakeOut(fields=fields, issues=list(intake.issues), source=intake.meta.source if intake.meta else None,
+                       prefill=pre, own_capacity_default=C.DEMO_OWN_CAPACITY)
+
+
+@app.post("/intake/parse", response_model=M.IntakeOut)
+def intake_parse(body: M.Text, c: Ctx = Depends(ctx)):
+    return _intake_out(sv.read_email(body.text, c.client()))
+
+
+def _styles():
+    return pg.load_styles() if C.DEMO_PROGRAMME else []
+
+
+@app.get("/programme", response_model=M.ProgrammeOut)
+def programme():
+    sts = _styles()
+    return M.ProgrammeOut(styles=[M.StyleOut(style_id=s.style_id, item=s.item, qty=s.qty, ranges=list(s.ranges),
+                                             colours=list(s.colours), qty_by_range=dict(s.qty_by_range),
+                                             fabric_kg_per_piece=pg.fabric_kg_per_piece(s),
+                                             material_bdt_per_piece=pg.material_bdt_per_piece(s)) for s in sts],
+                          pieces=sum(s.qty for s in sts),
+                          source="anonymised delivery orders (data/demo/docs/), read in code; no AI")
+
+
+# --- orders ---------------------------------------------------------------------------------------------------------
+
+def _order_out(c: Ctx, oid: str) -> M.OrderOut:
+    row, o, d = c.book.store.order(oid), c.book.order(oid), c.book.day(oid)
+    return M.OrderOut(order_id=oid, buyer=row["buyer"], total_qty=o.total_qty, own_capacity_qty=o.own_capacity_qty,
+                      subcontract_qty=o.subcontract_qty, deadline=o.deadline.isoformat(), styles=len(o.styles),
+                      day=d, date=c.book.date_of(d).isoformat(), step=fl.step(c.book, oid))
+
+
+@app.post("/orders", response_model=M.OrderOut)
+def confirm_order(body: M.ConfirmIn, c: Ctx = Depends(ctx)):
+    role = c.need_role()
+    if body.own_capacity_qty >= body.total_qty:
+        raise HTTPException(409, "your own capacity covers the order: nothing to subcontract")
+    intake = sv.read_email(body.email, c.client())
+    order = sv.order_from_intake(intake, body.total_qty, body.own_capacity_qty, date.fromisoformat(body.deadline),
+                                 body.fob_usd_per_piece, body.late_penalty_pct_per_week, body.quality_aql,
+                                 styles=_styles() or None)
+    oid = c.book.confirm_order(order, role, sv.PlanSettings(), intake.meta.source if intake.meta else None,
+                               buyer="fictional demo buyer")
+    return _order_out(c, oid)
+
+
+@app.get("/orders", response_model=list[M.OrderOut])
+def orders(c: Ctx = Depends(ctx)):
+    return [_order_out(c, oid) for oid in c.book.store.order_ids()]
+
+
+@app.get("/orders/{order_id}", response_model=M.OrderOut)
+def order(order_id: str, c: Ctx = Depends(ctx)):
+    return _order_out(c, _order(c, order_id))
+
+
+@app.get("/orders/{order_id}/timeline", response_model=list[M.Event])
+def timeline(order_id: str, c: Ctx = Depends(ctx)):
+    return [M.Event(day=e["story_day"], date=e["story_date"], kind=e["kind"], summary=e["summary"],
+                    role=e["actor_role"], source=e["source"]) for e in c.book.timeline(_order(c, order_id))]
+
+
+@app.post("/orders/{order_id}/advance", response_model=M.OrderOut)
+def advance(order_id: str, body: M.AdvanceIn, c: Ctx = Depends(ctx)):
+    oid = _order(c, order_id)
+    fl.advance(c.book, oid, body.to, c.need_role())
+    return _order_out(c, oid)
+
+
+def _styles_of(ln) -> list[str]:
+    return [s for s, _ in ln.styles]
+
+
+@app.get("/orders/{order_id}/plan", response_model=M.PlanOut)
+def plan(order_id: str, c: Ctx = Depends(ctx)):
+    oid = _order(c, order_id)
+    b = fl.bundle(ENGINE, c.book, oid)
+    rec, by_id = b.rec, {x.factory_id: x for x in b.cands}
+    if b.feasible:
+        c.book.propose(oid, rec, "Initial plan")
+    r, p = rec.risk, rec.plan
+    bl = b.comp["baseline"]
+    return M.PlanOut(
+        plan_id=p.plan_id, status=fl.status_of(c.book, oid, p.plan_id), feasible=b.feasible,
+        chance=r.p_meet_qty if r else None, chance_se=r.p_meet_se if r else None, target=b.settings.target,
+        target_met=b.comp["ours"].target_met, pieces=p.total_allocated, buffer_pcs=p.buffer_qty,
+        cost_total_bdt=p.cost_total, cost_production_bdt=p.cost_production, cost_material_bdt=p.cost_material,
+        cost_transport_bdt=p.cost_transport, cost_fixed_bdt=p.cost_fixed,
+        expected_short_pcs=r.expected_short_pcs if r and b.params.styles else None,
+        expected_reject_pcs=r.expected_reject_pcs if r and b.params.styles else None,
+        short_cost_bdt=op.quality_cost_bdt(r, b.params) if r and b.params.styles else None,
+        naive_chance=bl.risk.p_meet_qty if bl.risk else None, whole_styles=bool(b.params.styles),
+        lines=[M.PlanLine(factory_id=ln.factory_id, district=by_id[ln.factory_id].district, styles=_styles_of(ln),
+                          pieces=ln.qty, share=ln.share, cm_bdt_per_piece=ln.unit_price_bdt,
+                          transit_days=by_id[ln.factory_id].transit_days,
+                          production_days=by_id[ln.factory_id].window_days,
+                          fail_share=(r.fail_contribution.get(ln.factory_id, 0.0) if r else 0.0))
+               for ln in p.lines])
+
+
+@app.get("/orders/{order_id}/memo", response_model=M.Memo)
+def memo(order_id: str, c: Ctx = Depends(ctx)):
+    m = sv.plan_memo(fl.bundle(ENGINE, c.book, _order(c, order_id)), c.client())
+    if m is None:
+        raise HTTPException(409, "no feasible plan to explain")
+    return M.Memo(markdown=m.rendered_md, source=m.source, errors=list(m.errors))
+
+
+@app.get("/orders/{order_id}/new-entrants", response_model=list[M.NewEntrant])
+def new_entrants(order_id: str, c: Ctx = Depends(ctx)):
+    b = fl.bundle(ENGINE, c.book, _order(c, order_id))
+    profs, out = fprof.load(), []
+    for x in sv.new_entrants(b):
+        p, t = profs[x.factory_id], ENGINE.trial(b, x.factory_id)
+        base = b.rec
+        out.append(M.NewEntrant(
+            factory_id=x.factory_id, district=x.district, owner_background=p.owner_background,
+            vouches=[M.Vouch(who=v["who"], date=v["date"], note=v["note"]) for v in p.vouches],
+            site_visits=[M.Visit(by=v["by"], date=v["date"], findings=v["findings"]) for v in p.site_visits],
+            simulated=p.placeholder, trial_style=t[0] if t else None,
+            trial_chance=t[1].risk.p_meet_qty if t else None,
+            trial_chance_delta=(t[1].risk.p_meet_qty - base.risk.p_meet_qty) if t else None,
+            trial_cost_delta_bdt=(t[1].plan.cost_total - base.plan.cost_total) if t else None,
+            trial_short_cost_delta_bdt=(op.quality_cost_bdt(t[1].risk, b.params)
+                                        - op.quality_cost_bdt(base.risk, b.params)) if t else None,
+            unproven_cap=b.params.unproven_cap_pct))
+    return out
+
+
+@app.post("/orders/{order_id}/decisions", response_model=M.Ok)
+def decide(order_id: str, body: M.DecisionIn, c: Ctx = Depends(ctx)):
+    oid, role = _order(c, order_id), c.need_role()
+    b = fl.bundle(ENGINE, c.book, oid)
+    if body.step == "plan":
+        pt, label = b.rec, "Initial plan"
+    elif body.step == "split":
+        res, _, _, _ = fl.split(ENGINE, c.book, oid, c.client())
+        if res is None or res.recommended.risk is None:
+            raise HTTPException(409, "no split to decide")
+        pt, label = res.recommended, "Split from offers"
+    else:
+        fu = fl.follow_up(ENGINE, c.book, oid, c.client())
+        opt = fl.chosen_option(c.book, oid, fu) if fu else None
+        if opt is None or opt.kind != "move" or opt.replan is None:
+            raise HTTPException(409, "choose the move option first")
+        pt, label = opt.replan.new, "Rescue: move the shortfall"
+    if pt.risk is None:
+        raise HTTPException(409, "no feasible plan to decide")
+    summary = (f"{len(pt.plan.lines)} factories, {pt.plan.total_allocated:,} pcs, P {pt.risk.p_meet_qty:.3f}, "
+               f"{pt.plan.cost_total:,.0f} BDT")
+    c.book.decide(oid, body.step, pt, label, body.decision, role, summary)
+    return M.Ok(detail=f"{label} {body.decision}")
+
+
+# --- step 2: sourcing round, offers, split ---------------------------------------------------------------------------
+
+@app.get("/orders/{order_id}/round", response_model=M.RoundOut)
+def sourcing_round(order_id: str, c: Ctx = Depends(ctx)):
+    oid = _order(c, order_id)
+    b = fl.bundle(ENGINE, c.book, oid)
+    if not fl.was_approved(c.book, oid, b.rec.plan.plan_id) and not c.book.store.rows("sourcing_rounds", oid):
+        raise HTTPException(409, "approve the plan first")
+    drafts = c.book.draft_round(oid, b, fl.personas(),
+                                c.client() if not c.book.store.rows("sourcing_rounds", oid) else None)
+    reqs = c.book.requests(oid)
+    return M.RoundOut(drafts=[M.Draft(factory_id=m["factory_id"], qty=reqs[m["factory_id"]]["qty"],
+                                      finish_by=reqs[m["factory_id"]]["finish_by"], language=m["language"],
+                                      text=m["text"], written_by="llm" if m["draft_of"] == "llm" else "template",
+                                      sent=m["sent_day"] is not None,
+                                      record_shared=c.book.record_shared(m["factory_id"])) for m in drafts],
+                      sent=c.book.round_sent(oid))
+
+
+@app.post("/orders/{order_id}/round/approve", response_model=M.Ok)
+def approve_round(order_id: str, c: Ctx = Depends(ctx)):
+    oid = _order(c, order_id)
+    if not c.book.store.rows("sourcing_rounds", oid):
+        raise HTTPException(409, "draft the round first (GET .../round)")
+    c.book.approve_round(oid, c.need_role())
+    return M.Ok(detail="requests sent in the app")
+
+
+@app.get("/orders/{order_id}/offers", response_model=M.OffersOut)
+def offers(order_id: str, c: Ctx = Depends(ctx)):
+    oid = _order(c, order_id)
+    rows, _ = fl.offers(ENGINE, c.book, oid, c.client())
+    got = {r["factory_id"] for r in rows}
+    return M.OffersOut(offers=[M.Offer(**r) for r in rows],
+                       waiting_for=[f for f in c.book.requests(oid) if f not in got])
+
+
+@app.get("/orders/{order_id}/split", response_model=M.SplitOut)
+def split(order_id: str, c: Ctx = Depends(ctx)):
+    oid = _order(c, order_id)
+    res, _, _, terms = fl.split(ENGINE, c.book, oid, c.client())
+    if res is None:
+        raise HTTPException(409, "no offers yet")
+    pt, off = res.recommended, {o.factory_id: o for o in terms}
+    ok = pt.risk is not None
+    return M.SplitOut(plan_id=pt.plan.plan_id if ok else None,
+                      status=fl.status_of(c.book, oid, pt.plan.plan_id) if ok else None, feasible=ok,
+                      chance=pt.risk.p_meet_qty if ok else None, target_met=res.target_met,
+                      pieces=pt.plan.total_allocated, buffer_pcs=pt.plan.buffer_qty,
+                      cost_total_bdt=pt.plan.cost_total if ok else None,
+                      lines=[M.SplitLine(factory_id=ln.factory_id, styles=_styles_of(ln), pieces=ln.qty,
+                                         offered_or_asked=off[ln.factory_id].qty or off[ln.factory_id].requested,
+                                         share=ln.share) for ln in pt.plan.lines])
+
+
+# --- step 4: updates, forecast, warning, rescue, attribution ---------------------------------------------------------
+
+@app.get("/orders/{order_id}/updates", response_model=M.UpdatesOut)
+def updates(order_id: str, c: Ctx = Depends(ctx)):
+    st = fl.updates(ENGINE, c.book, _order(c, order_id), c.client())
+    if st is None:
+        raise HTTPException(409, "no updates yet (approve the split and move to day 12)")
+    return M.UpdatesOut(updates=[M.UpdateMsg(**u) for u in st["updates"]],
+                        floor_reports=[M.FloorReport(**f) for f in st["floor_reports"]],
+                        mismatches=[M.Mismatch(**x) for x in st["mismatches"]],
+                        mismatch_threshold=C.REPORT_MISMATCH_PCT, floor_report_open=st["floor_report_open"],
+                        floor_script=[M.ScriptedCount(factory_id=r["factory_id"], pieces_done=r["pieces_done"],
+                                                      workers_present=r.get("workers_present"),
+                                                      workers_planned=r.get("workers_planned"),
+                                                      note=r.get("note", "")) for r in st["floor_script"]])
+
+
+@app.post("/orders/{order_id}/floor-report", response_model=M.Ok)
+def floor_report(order_id: str, body: M.FloorReportIn, c: Ctx = Depends(ctx)):
+    c.book.floor_report(_order(c, order_id), body.factory_id, body.pieces_done, body.workers_present,
+                        body.workers_planned if body.workers_planned else None, body.note, c.need_role())
+    return M.Ok(detail="floor report posted")
+
+
+def _follow_up(c: Ctx, order_id: str) -> fl.FollowUp:
+    fu = fl.follow_up(ENGINE, c.book, _order(c, order_id), c.client())
+    if fu is None:
+        raise HTTPException(409, "no verified update yet")
+    return fu
+
+
+@app.get("/orders/{order_id}/forecast", response_model=M.ForecastOut)
+def forecast(order_id: str, c: Ctx = Depends(ctx)):
+    fu = _follow_up(c, order_id)
+    v, fc = fu.view, fu.view.forecasts[0]
+    rows = [(f, s, got, v.point.plan.style_qty.get(s, 0)) for f, s, got, _ in
+            lp.projected_by_style(v.point, fc.projections)] if fc.whole_styles else []
+    return M.ForecastOut(
+        day=fc.day, date=c.book.date_of(fc.day).isoformat(),
+        forecasts=[M.FactoryForecast(factory_id=f.factory_id, planned=f.planned, pieces_done=f.pieces_done,
+                                     projected=f.projected, shortfall=f.shortfall, output_ratio=f.output_ratio,
+                                     rate_seen=f.rate_seen, rate_plan=f.rate_plan, workers_present=f.workers_present,
+                                     workers_planned=f.workers_planned, reporter=f.reporter,
+                                     styles=[s for s, _ in lp.styles_at(v.point, f.factory_id)])
+                   for f in v.forecasts],
+        chance_before=fc.p_before, chance_after=fc.p_after, previous_chance=fu.prev_p, level=fu.level,
+        output_warn_ratio=C.OUTPUT_WARN_RATIO, last_rescue_day=v.last_day,
+        last_rescue_date=_iso(c.book.date_of(v.last_day)) if v.last_day is not None else None,
+        last_rescue_by=v.last_by, order_shortfall=fc.order_shortfall,
+        short_by_style=[M.ShortStyle(factory_id=f, style=s, projected=got, ordered=q) for f, s, got, q in rows
+                        if got < q], whole_styles=fc.whole_styles)
+
+
+@app.get("/orders/{order_id}/warning", response_model=M.WarningOut)
+def warning(order_id: str, c: Ctx = Depends(ctx)):
+    e = fl.explanation(_follow_up(c, order_id), c.client())
+    return M.WarningOut(explanation=M.Explanation(**e) if e else None)
+
+
+@app.get("/orders/{order_id}/rescue", response_model=M.RescueOut)
+def rescue(order_id: str, c: Ctx = Depends(ctx)):
+    fu = _follow_up(c, order_id)
+    opt = fl.chosen_option(c.book, order_id, fu)
+    out = []
+    for o in fu.view.options:
+        pid = o.replan.new.plan.plan_id if o.replan is not None else None
+        out.append(M.RescueOpt(kind=o.kind, title=o.title, allowed=o.allowed, chance=o.p_after,
+                               cash_cost_bdt=o.cost_delta_bdt, short_cost_bdt=o.quality_cost_bdt,
+                               total_cost_bdt=None if o.quality_cost_bdt is None
+                               else (o.cost_delta_bdt or 0.0) + o.quality_cost_bdt, note=o.note, plan_id=pid,
+                               plan_status=fl.status_of(c.book, order_id, pid) if pid else None))
+    return M.RescueOut(options=out, chosen=opt.kind if opt else None,
+                       needed=fu.view.forecasts[0].order_shortfall > 0)
+
+
+@app.post("/orders/{order_id}/rescue/choice", response_model=M.Ok)
+def rescue_choice(order_id: str, body: M.ChoiceIn, c: Ctx = Depends(ctx)):
+    fu = _follow_up(c, order_id)
+    role = c.need_role()
+    if fl.chosen_option(c.book, order_id, fu) is not None:
+        raise HTTPException(409, "a rescue was already chosen")
+    opt = fl.choose(c.book, order_id, fu, body.kind, role)
+    return M.Ok(detail=f"chosen: {opt.title}")
+
+
+@app.get("/orders/{order_id}/rescue/messages", response_model=M.RescueMsgsOut)
+def rescue_messages(order_id: str, c: Ctx = Depends(ctx)):
+    fu = _follow_up(c, order_id)
+    client = c.client()
+    msgs = fl.rescue_drafts(ENGINE, c.book, order_id, fu, client)
+    return M.RescueMsgsOut(messages=[M.RescueMsg(**{k: v for k, v in m.items() if k != "msg_id"}) for m in msgs],
+                           replies=[M.RescueReply(**r) for r in fl.rescue_replies(c.book, order_id, fu, client)])
+
+
+@app.post("/orders/{order_id}/rescue/messages/send", response_model=M.Ok)
+def send_rescue(order_id: str, c: Ctx = Depends(ctx)):
+    fu = _follow_up(c, order_id)
+    n = fl.send_rescue(ENGINE, c.book, order_id, fu, c.need_role(), c.client())
+    return M.Ok(detail=f"{n} message(s) approved and sent in the app")
+
+
+def _delays(c: Ctx, oid: str) -> list:
+    f = ENGINE.world.factories
+    return c.book.delays(oid, dict(zip(f["factory_id"], f["district"])))
+
+
+@app.get("/orders/{order_id}/attribution", response_model=M.AttributionOut)
+def attribution(order_id: str, c: Ctx = Depends(ctx)):
+    oid, out = _order(c, order_id), []
+    for d in _delays(c, oid):
+        match = c.book.matching_events(oid, d)
+        res = sv.suggest_cause(d, list(match), c.client())
+        c.book.record_suggestion(oid, d, res)
+        row = c.book.attribution(oid, d.delay_id) or {}
+        decided = row.get("category") if row.get("human_decision") else None
+        out.append(M.Delay(delay_id=d.delay_id, factory_id=d.factory_id, delay_days=d.delay_days,
+                           cause_quote=d.cause_quote, suggested=res.category,
+                           suggested_label=at.LABELS.get(res.category) if res.category else None,
+                           explanation=res.explanation, evidence=list(res.evidence_event_ids), notes=list(res.notes),
+                           source=res.meta.source if res.meta else None, decided=decided,
+                           decided_label=at.LABELS.get(decided) if decided else None,
+                           decided_by=row.get("human_decision"), disputed=bool(row.get("disputed_by_factory"))))
+    return M.AttributionOut(delays=out, categories=dict(at.LABELS))
+
+
+@app.post("/orders/{order_id}/attribution", response_model=M.Ok)
+def decide_attribution(order_id: str, body: M.AttributionIn, c: Ctx = Depends(ctx)):
+    oid = _order(c, order_id)
+    d = next((x for x in _delays(c, oid) if x.delay_id == body.delay_id), None)
+    if d is None:
+        raise HTTPException(404, "no such delay")
+    c.book.decide_attribution(oid, d, body.category, c.need_role(),
+                              [e.event_id for e in c.book.matching_events(oid, d)])
+    return M.Ok(detail=f"cause recorded: {at.LABELS[body.category]}")
+
+
+# --- step 5-6: QC, record, payments ---------------------------------------------------------------------------------
+
+@app.get("/orders/{order_id}/qc", response_model=M.QcOut)
+def qc(order_id: str, c: Ctx = Depends(ctx)):
+    oid = _order(c, order_id)
+    if c.book.day(oid) < lp.QC_DAY:
+        raise HTTPException(409, f"goods arrive on day {lp.QC_DAY}")
+    fu = fl.follow_up(ENGINE, c.book, oid, c.client())
+    return M.QcOut(prefill=[M.QcRow(**r) for r in fl.qc_prefill(c.book, oid, fu)],
+                   recorded=[M.QcRecorded(factory_id=q["factory_id"], received=q["received"], good=q["good"],
+                                          rejected=q["rejected"], lot_rejected=bool(q["lot_rejected"]),
+                                          day=q["story_day"]) for q in c.book.store.rows("qc_records", oid)])
+
+
+@app.post("/orders/{order_id}/qc", response_model=M.Ok)
+def record_qc(order_id: str, body: M.QcIn, c: Ctx = Depends(ctx)):
+    oid, role = _order(c, order_id), c.need_role()
+    if c.book.day(oid) < lp.QC_DAY:
+        raise HTTPException(409, f"goods arrive on day {lp.QC_DAY}")
+    alloc = c.book.approved_allocation(oid)
+    allowed = {ln["factory_id"] for ln in alloc["lines"]} if alloc else set()
+    bad = [r.factory_id for r in body.rows if r.factory_id not in allowed or not 0 <= r.rejected <= r.received]
+    if bad:
+        raise HTTPException(422, "check the rows for " + ", ".join(bad) + ": rejected must be between 0 and received")
+    for r in body.rows:
+        c.book.record_qc(oid, r.factory_id, r.received, r.rejected, r.lot_rejected, role, r.day)
+    return M.Ok(detail=f"QC recorded for {len(body.rows)} factories")
+
+
+@app.get("/orders/{order_id}/record", response_model=M.RecordOut)
+def record(order_id: str, c: Ctx = Depends(ctx)):
+    oid = _order(c, order_id)
+    return M.RecordOut(factories=[M.TrackRow(**r) for r in c.book.track_record(oid)],
+                       due=[M.Due(**d) for d in c.book.amounts_due(oid)],
+                       exporter=M.ExporterRecord(**c.book.exporter_record(oid)),
+                       payment_term_days=C.PAYMENT_TERM_DAYS)
+
+
+@app.post("/orders/{order_id}/payments", response_model=M.Ok)
+def payments(order_id: str, c: Ctx = Depends(ctx)):
+    oid, role = _order(c, order_id), c.need_role()
+    unpaid = [d for d in c.book.amounts_due(oid) if d["paid_day"] is None]
+    if not unpaid:
+        raise HTTPException(409, "nothing is due")
+    for d in unpaid:
+        c.book.record_payment(oid, d["factory_id"], role)
+    return M.Ok(detail=f"payment recorded for {len(unpaid)} factories")
+
+
+# --- analyst, maths -------------------------------------------------------------------------------------------------
+
+@app.post("/orders/{order_id}/ask", response_model=M.AskOut)
+def ask(order_id: str, body: M.AskIn, c: Ctx = Depends(ctx)):
+    b = fl.bundle(ENGINE, c.book, _order(c, order_id))
+    run = sv.ask(ENGINE.world, b, body.question, c.client())
+    return M.AskOut(answer_markdown=run.answer_md, source=run.source,
+                    calls=[M.ToolCall(name=x.name, args=x.args, ok=x.ok, facts=x.facts, error=x.error)
+                           for x in run.calls], examples=list(WHATIF_EXAMPLES))
+
+
+@app.get("/orders/{order_id}/maths", response_model=M.MathsOut)
+def maths(order_id: str, c: Ctx = Depends(ctx)):
+    b = fl.bundle(ENGINE, c.book, _order(c, order_id))
+    comp = []
+    for k in ("baseline", "baseline_buffered", "ours"):
+        x = b.comp[k]
+        pt = x.recommended if k == "ours" else x
+        comp.append(M.PlanCompare(name=k, chance=pt.risk.p_meet_qty if pt.risk else None,
+                                  pieces=pt.plan.total_allocated, buffer_pcs=pt.plan.buffer_qty,
+                                  cost_total_bdt=pt.plan.cost_total,
+                                  short_cost_bdt=op.quality_cost_bdt(pt.risk, b.params)
+                                  if pt.risk and b.params.styles else None))
+    rep = {k: v for k, v in ENGINE.report().items() if isinstance(v, (int, float, str))}
+    return M.MathsOut(funnel=rep, comparison=comp, frontier=[M.FrontierPoint(**f) for f in b.frontier],
+                      candidates=[_cand(x) for x in fl.ranked(b)], calibration=_calibration())
+
+
+def _cand(x) -> M.CandidateOut:
+    return M.CandidateOut(factory_id=x.factory_id, district=x.district, proven=x.proven,
+                          window_capacity_declared=x.window_capacity_declared,
+                          window_capacity_risk_adj=x.window_capacity_risk_adj, unit_price_bdt=x.unit_price_bdt,
+                          transit_days=x.transit_days, window_days=x.window_days, p_fail=x.p_fail,
+                          short_share=x.short_share, workers=x.workers, capability=x.capability,
+                          qc_defect=x.qc_defect)
+
+
+# --- marketplace ----------------------------------------------------------------------------------------------------
+
+@app.get("/factories", response_model=M.FactoriesOut)
+def factories(order_id: str | None = None, c: Ctx = Depends(ctx)):
+    b = (fl.bundle(ENGINE, c.book, _order(c, order_id)) if order_id else fl._remember(ENGINE.plans(op.demo_order())))
+    new = {x.factory_id for x in sv.new_entrants(b)}
+    return M.FactoriesOut(factories=[M.FactoryCard(factory_id=x.factory_id, district=x.district, proven=x.proven,
+                                                   capacity_risk_adj=x.window_capacity_risk_adj, workers=x.workers,
+                                                   capability=x.capability, qc_defect=x.qc_defect,
+                                                   on_time_share=1.0 - x.p_fail,
+                                                   record_shared=c.book.record_shared(x.factory_id),
+                                                   new_entrant=x.factory_id in new) for x in fl.ranked(b)],
+                          note="Ranked by capacity, then workers, then capability, then quality (interview). "
+                               "Capacity, workers and history are synthetic.")
+
+
+@app.get("/factories/{factory_id}/profile", response_model=M.ProfileOut)
+def profile(factory_id: str):
+    p = fprof.load().get(factory_id)
+    if p is None:
+        raise HTTPException(404, "no profile")
+    return M.ProfileOut(factory_id=p.factory_id, owner_background=p.owner_background,
+                        vouches=[M.Vouch(who=v["who"], date=v["date"], note=v["note"]) for v in p.vouches],
+                        site_visits=[M.Visit(by=v["by"], date=v["date"], findings=v["findings"])
+                                     for v in p.site_visits],
+                        eligible_new_entrant=fprof.eligible_new_entrant(p), simulated=p.placeholder)
+
+
+# --- factory side (phone view) -------------------------------------------------------------------------------------
+
+@app.get("/factory/{factory_id}/inbox", response_model=list[M.InboxMsg])
+def inbox(factory_id: str, order_id: str | None = None, c: Ctx = Depends(ctx)):
+    c.book.record_persona_choices(fl.personas())
+    msgs = c.book.store.messages(order_id, factory_id=factory_id)
+    # a factory sees what was sent to it and what it (or its simulated persona) said; never unsent drafts
+    return [M.InboxMsg(msg_id=m["msg_id"], order_id=m["order_id"], kind=m["kind"], direction=m["direction"],
+                       text=m["text"], language=m["language"], day=m["story_day"],
+                       sent=m["direction"] == "in" or m["sent_day"] is not None)
+            for m in msgs if m["direction"] == "in" or m["sent_day"] is not None]
+
+
+@app.post("/factory/{factory_id}/reply", response_model=M.Ok)
+def factory_reply(factory_id: str, body: M.FactoryReplyIn, c: Ctx = Depends(ctx)):
+    d = c.book.factory_reply(_order(c, body.order_id), factory_id, body.decision, body.qty, body.delay_days,
+                             body.text, c.need_role())
+    return M.Ok(detail=f"recorded as {d}")
+
+
+@app.post("/factory/{factory_id}/update", response_model=M.Ok)
+def factory_update(factory_id: str, body: M.FactoryUpdateIn, c: Ctx = Depends(ctx)):
+    c.book.factory_update(_order(c, body.order_id), factory_id, body.pieces_done, body.delay_days, body.cause_text,
+                          c.need_role(), body.workers_present, body.workers_planned)
+    return M.Ok(detail="update posted")
+
+
+@app.get("/factory/{factory_id}/record", response_model=M.FactoryRecordOut)
+def factory_record(factory_id: str, c: Ctx = Depends(ctx)):
+    c.book.record_persona_choices(fl.personas())
+    return M.FactoryRecordOut(factory_id=factory_id, platform=c.book.factory_platform_record(factory_id),
+                              synthetic_history=M.SyntheticRecord(**sv.factory_record(ENGINE.public["history"],
+                                                                                      factory_id)),
+                              record_shared=c.book.record_shared(factory_id))
+
+
+@app.post("/factory/{factory_id}/sharing", response_model=M.Ok)
+def sharing(factory_id: str, body: M.SharingIn, c: Ctx = Depends(ctx)):
+    c.book.set_record_sharing(factory_id, body.share_with_new_exporters, c.need_role())
+    return M.Ok(detail="sharing choice saved")
+
+
+@app.post("/factory/{factory_id}/dispute", response_model=M.Ok)
+def dispute(factory_id: str, body: M.DisputeIn, c: Ctx = Depends(ctx)):
+    c.book.dispute_attribution(_order(c, body.order_id), body.delay_id, factory_id, body.text, c.need_role())
+    return M.Ok(detail="dispute recorded")

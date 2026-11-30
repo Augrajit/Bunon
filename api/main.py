@@ -54,8 +54,11 @@ def boot() -> None:
     """At start: load the engine snapshot built into the image (BUNON_ENGINE_SNAPSHOT, SPEC D40) if it matches this
     code; otherwise precompute the demo plans in the background. /health says when the demo is ready."""
     snap = os.environ.get("BUNON_ENGINE_SNAPSHOT")
-    if snap and ENGINE.load(snap):
-        return
+    if snap:
+        ok = ENGINE.load(snap)
+        print(f"bunon: engine snapshot {ENGINE.snapshot_status}", flush=True)  # in the host's log
+        if ok:
+            return
     if os.environ.get("BUNON_API_WARM", "1") != "0":
         threading.Thread(target=ENGINE.warm, daemon=True).start()
 
@@ -132,7 +135,7 @@ def _iso(d) -> str | None:
 
 @app.get("/health", response_model=M.Health)
 def health():
-    return M.Health(ok=True, ready=ENGINE.ready())
+    return M.Health(ok=True, ready=ENGINE.ready(), snapshot=ENGINE.snapshot_status, computing=ENGINE.progress())
 
 
 @app.post("/session", response_model=M.SessionOut)

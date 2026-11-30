@@ -81,6 +81,7 @@ class Engine:
         self._jobs: dict[tuple, Job] = {}
         self._asks: dict[str, object] = {}
         self.snapshot_loaded = False
+        self.snapshot_status = "none"   # none / loaded / missing / version mismatch / unreadable (shown by /health)
         self.wait_s = float(os.environ.get("BUNON_API_WAIT", "3"))
 
     @property
@@ -234,14 +235,22 @@ class Engine:
         import pickle
         from pathlib import Path
         if not Path(path).exists():
+            self.snapshot_status = "missing"
             return False
-        with open(path, "rb") as fh:
-            d = pickle.load(fh)  # noqa: S301 - our own build artefact, checked against the code version below
+        try:
+            with open(path, "rb") as fh:
+                d = pickle.load(fh)  # noqa: S301 - our own build artefact, checked against the code version below
+        except Exception as e:  # a broken file: compute instead
+            self.snapshot_status = f"unreadable ({type(e).__name__})"
+            return False
         if d.get("version") != self.code_version():
+            self.snapshot_status = (f"version mismatch (built {str(d.get('version'))[:8]}, running "
+                                    f"{self.code_version()[:8]})")
             return False
         self._bundles.update(d["bundles"])
         self._memo.update(d["memo"])
         self.snapshot_loaded = True
+        self.snapshot_status = f"loaded ({len(d['bundles'])} plans, {len(d['memo'])} results)"
         return True
 
 

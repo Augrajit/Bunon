@@ -1278,6 +1278,13 @@ export interface components {
         };
         /** Health */
         Health: {
+            /**
+             * Computing
+             * @description Engine jobs running now, with their progress
+             */
+            computing?: {
+                [key: string]: unknown;
+            }[];
             /** Ok */
             ok: boolean;
             /**
@@ -1285,6 +1292,12 @@ export interface components {
              * @description The demo plan is precomputed (the first click is fast)
              */
             ready: boolean;
+            /**
+             * Snapshot
+             * @description The build-time engine snapshot: loaded / missing / version mismatch
+             * @default none
+             */
+            snapshot: string;
         };
         /** InboxMsg */
         InboxMsg: {

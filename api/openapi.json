@@ -1596,6 +1596,15 @@
    "Health": {
     "additionalProperties": false,
     "properties": {
+     "computing": {
+      "description": "Engine jobs running now, with their progress",
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Computing",
+      "type": "array"
+     },
      "ok": {
       "title": "Ok",
       "type": "boolean"
@@ -1604,6 +1613,12 @@
       "description": "The demo plan is precomputed (the first click is fast)",
       "title": "Ready",
       "type": "boolean"
+     },
+     "snapshot": {
+      "default": "none",
+      "description": "The build-time engine snapshot: loaded / missing / version mismatch",
+      "title": "Snapshot",
+      "type": "string"
      }
     },
     "required": [

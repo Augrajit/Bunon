@@ -19,6 +19,8 @@ class _M(BaseModel):
 class Health(_M):
     ok: bool
     ready: bool = Field(description="The demo plan is precomputed (the first click is fast)")
+    snapshot: str = Field("none", description="The build-time engine snapshot: loaded / missing / version mismatch")
+    computing: list[dict] = Field(default_factory=list, description="Engine jobs running now, with their progress")
 
 
 class Roles(_M):

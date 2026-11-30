@@ -24,7 +24,7 @@ export function Record({order}: {order: S['OrderOut']}) {
               <table>
                 <thead><tr><th>Factory</th><th>Answered</th><th className="hide-xs">Delays</th><th className="hide-sm">No cause given</th><th>On time</th><th className="r">QC pass</th></tr></thead>
                 <tbody>{r.factories.map((f) => (
-                  <tr key={f.factory_id}><td>{f.factory_id}</td><td>{f.answered ? f.decision : 'no reply'}</td>
+                  <tr key={f.factory_id}><td>{f.factory_id}</td><td>{f.decision}</td>
                     <td className="hide-xs">{f.delays_reported}</td><td className="hide-sm">{f.delays_without_cause}</td>
                     <td>{f.delivered_on_time === null ? '—' : f.delivered_on_time ? <span className="okt">yes</span> : <span className="flag">no</span>}</td>
                     <td className="r">{pct(f.qc_pass_rate, 1)}</td></tr>

@@ -134,6 +134,10 @@ footer { padding: 0 32px 28px; font-size: 14px; color: var(--muted); max-width: 
   @keyframes spin { to { transform: rotate(360deg); } }
 }
 
+/* On a navy card the logo red is 2.7:1, so in dark mode a logo on a card sits on a cream chip (STYLE_GUIDE.md) */
+:root[data-mode="dark"] .card .logo { background: #F4EDE0; border-radius: 10px; padding: 6px 12px; width: fit-content; }
+@media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) .card .logo { background: #F4EDE0; border-radius: 10px; padding: 6px 12px; width: fit-content; } }
+
 /* login */
 .login { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
 .login .card { max-width: 560px; width: 100%; }

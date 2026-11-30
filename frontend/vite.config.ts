@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+/// <reference types="vitest/config" />
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
@@ -34,6 +35,7 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    test: {environment: 'jsdom', setupFiles: ['./src/test/setup.ts'], include: ['src/test/**/*.test.tsx']},
     optimizeDeps: {
       include: ['react', 'react-dom', 'react-dom/client'],
     },

@@ -807,10 +807,18 @@ class OrderBook:
                 c[a["category"]] = c.get(a["category"], 0) + 1
                 disputed[a["factory_id"]] = disputed.get(a["factory_id"], 0) + a["disputed_by_factory"]
         out = []
-        for f in self.requests(order_id):
+        # the factories asked in the round, plus any that delivered without being in it (a rescue's new factory)
+        asked = self.requests(order_id)
+        rescue_replied = {m["factory_id"] for m in self.store.messages(order_id)
+                          if m["direction"] == "in" and m["kind"] == "rescue_reply"}
+        for f in dict.fromkeys([*asked, *sorted(qc)]):
             off, q = offers.get(f), qc.get(f)
-            out.append({"factory_id": f, "answered": off is not None,
-                        "decision": ("no reply" if off is None else
+            if f not in asked:  # joined in a rescue: its answer was to the rescue request
+                off_dec, answered = "took rescue work", f in rescue_replied
+            else:
+                off_dec, answered = None, off is not None
+            out.append({"factory_id": f, "answered": answered,
+                        "decision": off_dec or ("no reply" if off is None else
                                      "unreadable (read by hand)" if off["decision"] == "none" else off["decision"]),
                         "delay_reported_days": delays.get(f, 0),
                         # counted by code, never judged by the LLM: how many delays, how many without a stated

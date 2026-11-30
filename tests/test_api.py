@@ -222,6 +222,7 @@ def test_qc_record_and_payments(walk):
     assert set(pre) == {"F0288", "F1558", "F2829"} and pre["F2829"]["expected"] == 2_880
     rec = {r["factory_id"]: r for r in walk["record"]["factories"]}
     assert rec["F0288"]["delivered_on_time"] is True and rec["F2314"]["decision"] == "accept"
+    assert rec["F2829"]["decision"] == "took rescue work" and rec["F2829"]["answered"]  # the rescue's new factory
     due = walk["record"]["due"]
     assert all(d["amount_bdt"] == pytest.approx(d["good"] * d["unit_price_bdt"], abs=0.01) for d in due)
     assert walk["record_paid"]["exporter"]["payments"] == len(due)
@@ -317,3 +318,14 @@ def test_api_and_flow_import_no_streamlit_and_the_flow_no_fastapi():
     for p in [root / "bunon" / "flow.py", *(root / "api").glob("*.py")]:
         assert "import streamlit" not in p.read_text(encoding="utf-8"), p
     assert "fastapi" not in (root / "bunon" / "flow.py").read_text(encoding="utf-8")
+
+
+def test_front_end_types_are_generated_from_the_committed_contract():
+    """frontend/src/api/schema.d.ts comes from api/openapi.json (`npm --prefix frontend run gen:api`): every path and
+    every response model must be in it, or the front end is typed against an old API."""
+    import json
+    spec = json.loads((C.ROOT / "api" / "openapi.json").read_text(encoding="utf-8"))
+    ts = (C.ROOT / "frontend" / "src" / "api" / "schema.d.ts").read_text(encoding="utf-8")
+    missing = [p for p in spec["paths"] if f'"{p}"' not in ts]
+    missing += [m for m in spec["components"]["schemas"] if f"{m}: {{" not in ts]
+    assert not missing, f"run `npm --prefix frontend run gen:api`: {missing[:5]}"

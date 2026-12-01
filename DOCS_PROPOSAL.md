@@ -155,7 +155,7 @@ subcontractor. That makes §f the plan.
 
 ## Approved order (27 Nov 2026)
 
-The product owner set the order: **§a, then §f, then §b, §c, §d, §g.**
+The product owner set the order: **§a, then §f, then §b, §c, §d, §g.** §b and §c are built (SPEC.md D44, 2 Dec 2026), scoped down: no Excel layout, no style-sheet or trims check yet.
 - **§a** covers the delivery orders only: **done** (D29).
 - **Style-sheet OCR is skipped.** A teammate hand-enters the style-sheet values as the answer key; they also feed the
   style-sheet vs delivery-order check in §c.

@@ -81,6 +81,7 @@ class Engine:
         self._jobs: dict[tuple, Job] = {}
         self._asks: dict[str, object] = {}
         self._photos: dict[str, object] = {}
+        self._docs: dict[str, object] = {}
         self.snapshot_loaded = False
         self.snapshot_status = "none"   # none / loaded / missing / version mismatch / unreadable (shown by /health)
         self.wait_s = float(os.environ.get("BUNON_API_WAIT", "3"))
@@ -837,3 +838,52 @@ def demo_photo_bytes(name: str) -> tuple[bytes, str]:
         raise ValueError("not a demo photo")
     mime = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}[p.suffix.lower()]
     return p.read_bytes(), mime
+
+
+# --- D44: reading a delivery order at intake (no order yet) ------------------------------------------------------------
+
+class DocJob:
+    def __init__(self, session: str, name: str, sha256: str):
+        import secrets
+        self.id, self.session, self.name, self.sha256 = secrets.token_hex(8), session, name, sha256
+        self.started, self.finished = time.time(), None
+        self.reading = None
+        self.error: str | None = None
+        self.done = threading.Event()
+
+    def status(self) -> str:
+        if self.done.is_set():
+            if self.error:
+                return "error"
+            return {"disabled": "disabled", "unavailable": "unavailable"}.get(self.reading.source, "done")
+        return "timeout" if time.time() - self.started >= C.DOC_TIME_LIMIT_S else "running"
+
+
+def read_document(engine: Engine, session: str, name: str, text: str, demo: bool, client_factory) -> DocJob:
+    """Read a delivery order's text in the background (the AI under the quote rule, then the code's checks). Returns at
+    once or after a few seconds; poll `doc_job`. Nothing is saved: the person confirms the styles at intake."""
+    from bunon import docread as dr
+    job = DocJob(session, name, dr.text_digest(text.strip()))
+    with engine._lock:
+        docs = engine._docs
+        docs[job.id] = job
+        if len(docs) > 200:
+            docs.pop(next(iter(docs)))
+
+    def work():
+        try:
+            job.reading = dr.read_text(name, text, demo=demo, client=client_factory())
+        except Exception as e:  # shown with a retry
+            job.error = str(e) or type(e).__name__
+        finally:
+            job.finished = time.time()
+            job.done.set()
+
+    threading.Thread(target=work, daemon=True, name="bunon-doc").start()
+    job.done.wait(min(engine.wait_s, C.DOC_TIME_LIMIT_S))
+    return job
+
+
+def doc_job(engine: Engine, job_id: str, session: str) -> DocJob | None:
+    job = engine._docs.get(job_id)
+    return job if job is not None and job.session == session else None

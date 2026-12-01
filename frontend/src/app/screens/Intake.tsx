@@ -3,6 +3,7 @@
 import {useEffect, useState} from 'react';
 import {api, type S} from '../api';
 import {Banner, Card, ErrorLine, Loaded, Source, useAction, useApp, useLoad} from '../ui';
+import {DeliveryOrders} from './DeliveryOrders';
 
 const LABELS: Record<string, string> = {
   total_qty: 'Order quantity', deadline: 'Deadline', delivery_terms: 'Delivery terms', fabric: 'Fabric', gsm: 'GSM',
@@ -14,6 +15,8 @@ export function Intake({onConfirmed}: {onConfirmed: (o: S['OrderOut']) => void})
   const {role, exporterRoles} = useApp();
   const email = useLoad(() => api.demoEmail());
   const programme = useLoad(() => api.programme());
+  const meta = useLoad(() => api.meta());
+  const [docStyles, setDocStyles] = useState<S['StyleIn'][] | null>(null);
   const [text, setText] = useState('');
   const [intake, setIntake] = useState<S['IntakeOut'] | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
@@ -68,7 +71,23 @@ export function Intake({onConfirmed}: {onConfirmed: (o: S['OrderOut']) => void})
         </Card>
       )}
 
-      {intake && (
+      <DeliveryOrders readingEnabled={!!meta.data?.doc_upload_reading} canConfirm={canConfirm} onStyles={setDocStyles} />
+
+      {intake && docStyles && (
+        <Card title={`Styles from the delivery orders you read: ${docStyles.length} styles, ${docStyles.reduce((a, s) => a + s.qty, 0).toLocaleString('en-US')} pieces`}>
+          <table>
+            <thead><tr><th>Style</th><th>Item</th><th className="r">Pieces</th><th className="hide-sm">Size ranges</th></tr></thead>
+            <tbody>{docStyles.map((s) => (
+              <tr key={s.style_id}><td>{s.style_id}</td><td>{s.item}</td><td className="r">{s.qty.toLocaleString('en-US')}</td>
+                <td className="hide-sm">{[...new Set((s.rows ?? []).map((r) => r.range))].join(', ')}</td></tr>
+            ))}</tbody>
+          </table>
+          <div className="body note">Read by the AI under the quote rule and confirmed by you. Each style goes whole to one factory.
+            The engine keeps its own fabric rate per size range; the rates read here are checked, not used for planning.</div>
+        </Card>
+      )}
+
+      {intake && !docStyles && (
         <Loaded q={programme} what="Loading the attached delivery orders…">
           {(p) => (
             <Card title={`Attached delivery orders: ${p.styles.length} styles, ${p.pieces.toLocaleString('en-US')} pieces`}>
@@ -104,7 +123,7 @@ export function Intake({onConfirmed}: {onConfirmed: (o: S['OrderOut']) => void})
                     onClick={() => confirm.run(async () => {
                       const o = await api.confirm({email: text, total_qty: num('total_qty')!, own_capacity_qty: num('own') ?? 0,
                         deadline: form.deadline, fob_usd_per_piece: num('fob'), late_penalty_pct_per_week: num('penalty'),
-                        quality_aql: num('aql')});
+                        quality_aql: num('aql'), styles: docStyles});
                       onConfirmed(o);
                     })}>Confirm order</button>
             {!canConfirm && <span className="note">Switch to an exporter role to confirm.</span>}

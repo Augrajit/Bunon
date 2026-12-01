@@ -13,7 +13,7 @@ _MULT = {"k": 1e3, "thousand": 1e3, "lakh": 1e5, "lakhs": 1e5, "lac": 1e5, "lacs
          # Banglish and Bangla: "9 hajar", "৯ হাজার", "1 lakh", "১ লাখ"
          "hajar": 1e3, "hazar": 1e3, "হাজার": 1e3, "লাখ": 1e5, "লক্ষ": 1e5, "কোটি": 1e7}
 _NUM = re.compile(
-    r"(?<![\w.])(\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
+    r"(?<![\w.])(\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)"  # ".1 KG" (D44)
     r"(?:\s*(k|thousand|lakhs?|lacs?|crores?|million|mn|hajar|hazar)\b|\s*(হাজার|লাখ|লক্ষ|কোটি))?", re.IGNORECASE)
 
 _MONTHS = {m: i + 1 for i, m in enumerate(

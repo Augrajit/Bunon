@@ -158,7 +158,7 @@ def _calibration() -> M.Calibration:
 def meta():
     return M.Meta(notice=NOTICE, data_as_of=C.DATA_AS_OF.isoformat(), story_start=C.AS_OF.isoformat(),
                   llm_mode=llm.current_mode(), calibration=_calibration(), streamlit_backup=STREAMLIT_BACKUP,
-                  photo_reading=llm.photo_reading_enabled())
+                  photo_reading=llm.photo_reading_enabled(), doc_upload_reading=llm.photo_reading_enabled())
 
 
 # --- intake ---------------------------------------------------------------------------------------------------------
@@ -200,6 +200,100 @@ def programme():
                           source="anonymised delivery orders (data/demo/docs/), read in code; no AI")
 
 
+# --- delivery orders at intake (D44) ---------------------------------------------------------------------------------
+
+DOC_MESSAGES = {
+    "disabled": "Reading uploaded documents is not enabled on this server (it needs a paid Gemini key). The demo's "
+                "anonymised delivery orders still read; otherwise type the styles.",
+    "unavailable": "This document has no stored reading and the AI is not available here. Type the styles instead.",
+    "timeout": f"The document is taking longer than {C.DOC_TIME_LIMIT_S} s: too slow on this server. It keeps reading "
+               "in the background; check again in a moment, or type the styles.",
+}
+
+
+@app.get("/demo/docs", response_model=list[M.DemoDoc])
+def demo_docs():
+    from bunon import docread as dr
+    return [M.DemoDoc(name=n, style=n.removesuffix(".txt"), label=f"Delivery order {n.removesuffix('.txt')} (anonymised)")
+            for n in dr.demo_docs()]
+
+
+def _doc_out(job) -> M.DocJobOut:
+    from bunon import docread as dr
+    status = job.status()
+    r = job.reading or dr.blank(job.name, job.sha256, "", [])
+    msg = DOC_MESSAGES.get(status)
+    if status == "error":
+        msg = f"Something went wrong: {job.error}. Try again, or type the styles."
+    return M.DocJobOut(
+        job_id=job.id, status=status, name=job.name, sha256=job.sha256,
+        elapsed_s=round((job.finished or time.time()) - job.started, 1), limit_s=C.DOC_TIME_LIMIT_S,
+        source=r.source or None, message=msg,
+        fields=[M.DocField(name=f.name, label=f.label, kind=f.kind, value=f.value, quote=f.quote, status=f.status,
+                           note=f.note) for f in r.fields],
+        tables={t: [M.DocLine(values=x.values, quote=x.quote, status=x.status, rejected=x.rejected, quotes=x.quotes)
+                    for x in ls] for t, ls in r.tables.items()},
+        issues=list(r.issues) if status == "done" else [])
+
+
+@app.post("/intake/documents", response_model=M.DocJobOut)
+def read_document(body: M.DocIn, c: Ctx = Depends(ctx)):
+    """Read a delivery order (D44): a demo one (anonymised text) or an uploaded PDF with a text layer. Every value comes
+    with its quote for the person to check; nothing is saved here. Poll GET /intake/documents/{job_id} while running."""
+    import base64
+    from bunon import docread as dr
+    c.need_role()
+    if body.demo:
+        try:
+            text, name, demo = dr.demo_text(body.demo), body.demo, True
+        except FileNotFoundError:
+            raise HTTPException(404, "no such demo delivery order")
+    elif body.pdf_base64:
+        try:
+            data = base64.b64decode(body.pdf_base64, validate=True)
+        except ValueError:
+            raise HTTPException(422, "pdf_base64 is not valid base64")
+        try:
+            text, name, demo = dr.pdf_text(data), "uploaded PDF", False
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+    else:
+        raise HTTPException(422, "send a demo delivery order's name, or pdf_base64")
+    session = c.session
+    job = fl.read_document(ENGINE, session, name, text, demo, lambda: (llm.set_visitor(session), LLMClient())[1])
+    return _doc_out(job)
+
+
+@app.get("/intake/documents/{job_id}", response_model=M.DocJobOut)
+def document_status(job_id: str, c: Ctx = Depends(ctx)):
+    job = fl.doc_job(ENGINE, job_id, c.session)
+    if job is None:
+        raise HTTPException(404, "no such document in this session")
+    return _doc_out(job)
+
+
+@app.post("/intake/documents/check", response_model=list[M.DocFinding])
+def check_documents(body: M.DocCheckIn):
+    """The code's cross-checks (D44) on the values the person confirmed: totals, fabric net and booking, missing ship
+    date or factory details, and each style's fabric rate against the other styles in the same size range. No AI."""
+    from bunon import doccheck as dc
+    docs = [dc.Doc(d.name, {f.name: (f.value, f.quote) for f in d.fields},
+                   {t: [{"values": x.values, "quote": x.quote, "quotes": x.quotes, "typed": x.typed} for x in ls] for t, ls in d.tables.items()})
+            for d in body.docs]
+    return [M.DocFinding(kind=f.kind, style=f.style, title=f.title,
+                         left=M.Side(label=f.left.label, value=str(f.left.value), quote=f.left.quote),
+                         right=M.Side(label=f.right.label, value=str(f.right.value), quote=f.right.quote) if f.right else None,
+                         note=f.note) for f in dc.check_all(docs)]
+
+
+def _confirmed_styles(styles: list[M.StyleIn]):
+    from bunon import docread as dr
+    ids = [s.style_id for s in styles]
+    if len(set(ids)) != len(ids):
+        raise HTTPException(422, "each style may appear once")
+    return [dr.style_order(s.style_id, s.item, s.qty, [r.model_dump() for r in s.rows]) for s in styles]
+
+
 # --- orders ---------------------------------------------------------------------------------------------------------
 
 def _order_out(c: Ctx, oid: str) -> M.OrderOut:
@@ -217,7 +311,7 @@ def confirm_order(body: M.ConfirmIn, c: Ctx = Depends(ctx)):
     intake = sv.read_email(body.email, c.client())
     order = sv.order_from_intake(intake, body.total_qty, body.own_capacity_qty, date.fromisoformat(body.deadline),
                                  body.fob_usd_per_piece, body.late_penalty_pct_per_week, body.quality_aql,
-                                 styles=_styles() or None)
+                                 styles=_confirmed_styles(body.styles) if body.styles else (_styles() or None))
     oid = c.book.confirm_order(order, role, sv.PlanSettings(), intake.meta.source if intake.meta else None,
                                buyer="fictional demo buyer")
     return _order_out(c, oid)

@@ -121,6 +121,11 @@ def main() -> None:
                 r = ag.parse_reply(m.text, extra, client)
                 print(f"loop rescue reply {m.msg_id}: {r.meta.source if r.meta else 'failed'} -> {r.decision} "
                       f"(expected {m.expected.decision}); asked {extra}")
+    # D44: the ten anonymised demo delivery orders read at intake (allowed on the free tier: anonymised text only)
+    from bunon import docread as dr
+    for n in dr.demo_docs():
+        r = dr.read_text(n, dr.demo_text(n), demo=True, client=client)
+        print(f"delivery order {n}: {r.source}; issues: {len(r.issues)}")
     print(f"\nlive calls made: {client.calls}")
 
 

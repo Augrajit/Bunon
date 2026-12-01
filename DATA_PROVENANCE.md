@@ -238,3 +238,8 @@ The material cost is the same at every factory (the exporter supplies it), so it
 - **Real photos** of registers or challans: never committed, never in `data/demo/photos/`, never sent to the AI on the free tier. They may be read only for local evaluation, on a billing-enabled key, with `tools/eval_photos.py --real`, whose answers are cached in the gitignored `data/private/photo_eval_cache/`.
 - **What is kept:** a reading's cache entry holds the prompt, the photo's SHA-256 and the AI's answer; never the image. Confirmed records keep the photo's SHA-256 so a reading can be traced to its photo.
 
+## 12. Delivery orders read at intake (D44)
+
+- **Demo:** only the anonymised delivery orders in `data/demo/docs/` (S01-S10, §a / D29) are read, on the free tier. Their readings are cached in `data/llm_cache/` (the prompt holds the anonymised text only).
+- **Uploads:** a PDF's text layer is extracted on the server (`pypdf`, BSD-3-Clause) and goes to the AI only on a declared paid key (`BUNON_GEMINI_PAID=1`). Nothing is stored apart from the cached reading; the real documents in `data/Documents/` are never uploaded, committed or sent.
+

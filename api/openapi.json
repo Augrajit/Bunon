@@ -529,6 +529,21 @@
       ],
       "title": "Quality Aql"
      },
+     "styles": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/StyleIn"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Styles confirmed from delivery orders (D44); default: the demo programme's styles, read in code",
+      "title": "Styles"
+     },
      "total_qty": {
       "exclusiveMinimum": 0.0,
       "title": "Total Qty",
@@ -713,6 +728,30 @@
     "title": "Delay",
     "type": "object"
    },
+   "DemoDoc": {
+    "additionalProperties": false,
+    "properties": {
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "style": {
+      "title": "Style",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "style",
+     "label"
+    ],
+    "title": "DemoDoc",
+    "type": "object"
+   },
    "DemoPhoto": {
     "additionalProperties": false,
     "properties": {
@@ -781,6 +820,389 @@
      "text"
     ],
     "title": "DisputeIn",
+    "type": "object"
+   },
+   "DocCheckIn": {
+    "additionalProperties": false,
+    "properties": {
+     "docs": {
+      "items": {
+       "$ref": "#/components/schemas/DocValuesIn"
+      },
+      "maxItems": 50,
+      "title": "Docs",
+      "type": "array"
+     }
+    },
+    "required": [
+     "docs"
+    ],
+    "title": "DocCheckIn",
+    "type": "object"
+   },
+   "DocField": {
+    "additionalProperties": false,
+    "properties": {
+     "kind": {
+      "enum": [
+       "text",
+       "number",
+       "date"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     },
+     "quote": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quote"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "missing",
+       "rejected"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     }
+    },
+    "required": [
+     "name",
+     "label",
+     "kind",
+     "value",
+     "quote",
+     "status"
+    ],
+    "title": "DocField",
+    "type": "object"
+   },
+   "DocFinding": {
+    "additionalProperties": false,
+    "properties": {
+     "kind": {
+      "enum": [
+       "size_total",
+       "pack_total",
+       "fabric_net",
+       "fabric_booking",
+       "fabric_rate",
+       "missing"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "left": {
+      "$ref": "#/components/schemas/Side"
+     },
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     },
+     "right": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Side"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "style": {
+      "title": "Style",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "style",
+     "title",
+     "left"
+    ],
+    "title": "DocFinding",
+    "type": "object"
+   },
+   "DocIn": {
+    "additionalProperties": false,
+    "properties": {
+     "demo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "A demo delivery order's name (data/demo/docs/, anonymised)",
+      "title": "Demo"
+     },
+     "pdf_base64": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "A PDF with a text layer, base64 (at most 10 MB; no OCR)",
+      "title": "Pdf Base64"
+     }
+    },
+    "title": "DocIn",
+    "type": "object"
+   },
+   "DocJobOut": {
+    "additionalProperties": false,
+    "properties": {
+     "elapsed_s": {
+      "title": "Elapsed S",
+      "type": "number"
+     },
+     "fields": {
+      "items": {
+       "$ref": "#/components/schemas/DocField"
+      },
+      "title": "Fields",
+      "type": "array"
+     },
+     "issues": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Issues",
+      "type": "array"
+     },
+     "job_id": {
+      "title": "Job Id",
+      "type": "string"
+     },
+     "limit_s": {
+      "title": "Limit S",
+      "type": "number"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "sha256": {
+      "title": "Sha256",
+      "type": "string"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     },
+     "status": {
+      "enum": [
+       "running",
+       "done",
+       "timeout",
+       "error",
+       "disabled",
+       "unavailable"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "tables": {
+      "additionalProperties": {
+       "items": {
+        "$ref": "#/components/schemas/DocLine"
+       },
+       "type": "array"
+      },
+      "title": "Tables",
+      "type": "object"
+     }
+    },
+    "required": [
+     "job_id",
+     "status",
+     "name",
+     "sha256",
+     "elapsed_s",
+     "limit_s",
+     "source",
+     "message",
+     "fields",
+     "tables",
+     "issues"
+    ],
+    "title": "DocJobOut",
+    "type": "object"
+   },
+   "DocLine": {
+    "additionalProperties": false,
+    "properties": {
+     "quote": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quote"
+     },
+     "quotes": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "default": {},
+      "title": "Quotes",
+      "type": "object"
+     },
+     "rejected": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Rejected",
+      "type": "array"
+     },
+     "status": {
+      "default": "ok",
+      "enum": [
+       "ok",
+       "missing",
+       "rejected"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "typed": {
+      "default": [],
+      "description": "Values the person typed or corrected (their quote no longer applies)",
+      "items": {
+       "type": "string"
+      },
+      "title": "Typed",
+      "type": "array"
+     },
+     "values": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Values",
+      "type": "object"
+     }
+    },
+    "required": [
+     "values",
+     "quote"
+    ],
+    "title": "DocLine",
+    "type": "object"
+   },
+   "DocValuesIn": {
+    "additionalProperties": false,
+    "description": "A document's values as the person confirmed or corrected them, with the quotes they came from.",
+    "properties": {
+     "fields": {
+      "items": {
+       "$ref": "#/components/schemas/DocField"
+      },
+      "title": "Fields",
+      "type": "array"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "tables": {
+      "additionalProperties": {
+       "items": {
+        "$ref": "#/components/schemas/DocLine"
+       },
+       "type": "array"
+      },
+      "default": {},
+      "title": "Tables",
+      "type": "object"
+     }
+    },
+    "required": [
+     "name",
+     "fields"
+    ],
+    "title": "DocValuesIn",
     "type": "object"
    },
    "Draft": {
@@ -2065,6 +2487,12 @@
      "data_as_of": {
       "title": "Data As Of",
       "type": "string"
+     },
+     "doc_upload_reading": {
+      "default": false,
+      "description": "Uploaded documents other than the demo's may be sent to the AI (paid key)",
+      "title": "Doc Upload Reading",
+      "type": "boolean"
      },
      "llm_mode": {
       "enum": [
@@ -4004,6 +4432,36 @@
     "title": "ShortStyle",
     "type": "object"
    },
+   "Side": {
+    "additionalProperties": false,
+    "properties": {
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "quote": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quote"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "label",
+     "value"
+    ],
+    "title": "Side",
+    "type": "object"
+   },
    "SplitLine": {
     "additionalProperties": false,
     "properties": {
@@ -4126,6 +4584,42 @@
     "title": "SplitOut",
     "type": "object"
    },
+   "StyleIn": {
+    "additionalProperties": false,
+    "description": "A style the person confirmed from a delivery order (D44): its header quantity and its size lines.",
+    "properties": {
+     "item": {
+      "default": "",
+      "title": "Item",
+      "type": "string"
+     },
+     "qty": {
+      "exclusiveMinimum": 0.0,
+      "title": "Qty",
+      "type": "integer"
+     },
+     "rows": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/StyleRowIn"
+      },
+      "title": "Rows",
+      "type": "array"
+     },
+     "style_id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Style Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "style_id",
+     "qty"
+    ],
+    "title": "StyleIn",
+    "type": "object"
+   },
    "StyleOut": {
     "additionalProperties": false,
     "properties": {
@@ -4182,6 +4676,31 @@
      "material_bdt_per_piece"
     ],
     "title": "StyleOut",
+    "type": "object"
+   },
+   "StyleRowIn": {
+    "additionalProperties": false,
+    "properties": {
+     "colour": {
+      "title": "Colour",
+      "type": "string"
+     },
+     "qty": {
+      "minimum": 0.0,
+      "title": "Qty",
+      "type": "integer"
+     },
+     "range": {
+      "title": "Range",
+      "type": "string"
+     }
+    },
+    "required": [
+     "range",
+     "colour",
+     "qty"
+    ],
+    "title": "StyleRowIn",
     "type": "object"
    },
    "SyntheticRecord": {
@@ -4637,6 +5156,38 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/demo/docs": {
+   "get": {
+    "operationId": "demo_docs_demo_docs_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DemoDoc"
+         },
+         "title": "Response Demo Docs Demo Docs Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     }
+    },
+    "summary": "Demo Docs"
+   }
+  },
   "/demo/email": {
    "get": {
     "operationId": "demo_email_demo_email_get",
@@ -5432,6 +5983,217 @@
      }
     },
     "summary": "Health"
+   }
+  },
+  "/intake/documents": {
+   "post": {
+    "description": "Read a delivery order (D44): a demo one (anonymised text) or an uploaded PDF with a text layer. Every value comes\nwith its quote for the person to check; nothing is saved here. Poll GET /intake/documents/{job_id} while running.",
+    "operationId": "read_document_intake_documents_post",
+    "parameters": [
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocJobOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Read Document"
+   }
+  },
+  "/intake/documents/check": {
+   "post": {
+    "description": "The code's cross-checks (D44) on the values the person confirmed: totals, fabric net and booking, missing ship\ndate or factory details, and each style's fabric rate against the other styles in the same size range. No AI.",
+    "operationId": "check_documents_intake_documents_check_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocCheckIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DocFinding"
+         },
+         "title": "Response Check Documents Intake Documents Check Post",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Check Documents"
+   }
+  },
+  "/intake/documents/{job_id}": {
+   "get": {
+    "operationId": "document_status_intake_documents__job_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocJobOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Document Status"
    }
   },
   "/intake/parse": {

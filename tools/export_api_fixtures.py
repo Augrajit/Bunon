@@ -43,6 +43,11 @@ def main() -> None:
     snaps["POST /session"] = {**c.post("/session").json(), "session_id": "0" * 32}
     email = go("get", "/demo/email")["text"]
     go("get", "/programme")
+    go("get", "/demo/docs")   # D44: four delivery orders read (cached), then the code's cross-checks
+    docs = [go("post", "/intake/documents", "Merchandiser", key=f"POST /intake/documents@{n}", json={"demo": f"{n}.txt"})
+            for n in ("S01", "S02", "S06", "S07")]
+    go("post", "/intake/documents/check", key="POST /intake/documents/check",
+       json={"docs": [{"name": d["name"], "fields": d["fields"], "tables": d["tables"]} for d in docs]})
     it = go("post", "/intake/parse", key="POST /intake/parse", json={"text": email})
     pre = it["prefill"]
     o = go("post", "/orders", "Merchandiser", key="POST /orders", json={

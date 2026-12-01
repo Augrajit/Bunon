@@ -91,6 +91,11 @@ export const api = {
   programme: () => call<S['ProgrammeOut']>('GET', '/programme', undefined, false),
   parseIntake: (text: string) => call<S['IntakeOut']>('POST', '/intake/parse', {text}),
   confirm: (b: S['ConfirmIn']) => call<S['OrderOut']>('POST', '/orders', b),
+  // D44: delivery orders read at intake (quote rule), then the code's cross-checks
+  demoDocs: () => call<S['DemoDoc'][]>('GET', '/demo/docs', undefined, false),
+  readDoc: (b: S['DocIn']) => call<S['DocJobOut']>('POST', '/intake/documents', b),
+  docStatus: (job: string) => call<S['DocJobOut']>('GET', `/intake/documents/${enc(job)}`),
+  checkDocs: (b: S['DocCheckIn']) => call<S['DocFinding'][]>('POST', '/intake/documents/check', b),
   orders: () => call<S['OrderOut'][]>('GET', '/orders'),
   order: (id: string) => call<S['OrderOut']>('GET', o(id)),
   timeline: (id: string) => call<S['Event'][]>('GET', `${o(id)}/timeline`),

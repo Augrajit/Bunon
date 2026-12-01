@@ -51,6 +51,7 @@ class Meta(_M):
     calibration: Calibration
     streamlit_backup: str
     photo_reading: bool = Field(False, description="Photos may be sent to the AI (a paid key is declared on this server)")
+    doc_upload_reading: bool = Field(False, description="Uploaded documents other than the demo's may be sent to the AI (paid key)")
 
 
 # --- intake ---------------------------------------------------------------------------------------------------------
@@ -92,6 +93,20 @@ class ProgrammeOut(_M):
     source: str
 
 
+class StyleRowIn(_M):
+    range: str
+    colour: str
+    qty: int = Field(ge=0)
+
+
+class StyleIn(_M):
+    """A style the person confirmed from a delivery order (D44): its header quantity and its size lines."""
+    style_id: str = Field(min_length=1, max_length=40)
+    item: str = ""
+    qty: int = Field(gt=0)
+    rows: list[StyleRowIn] = []
+
+
 class ConfirmIn(_M):
     email: str
     total_qty: int = Field(gt=0)
@@ -100,6 +115,83 @@ class ConfirmIn(_M):
     fob_usd_per_piece: float | None = None
     late_penalty_pct_per_week: float | None = None
     quality_aql: float | None = None
+    styles: list[StyleIn] | None = Field(None, description="Styles confirmed from delivery orders (D44); "
+                                         "default: the demo programme's styles, read in code")
+
+
+# --- delivery orders at intake (D44) ------------------------------------------------------------------------------
+
+Cell = int | float | str | None
+
+
+class DemoDoc(_M):
+    name: str
+    style: str
+    label: str
+
+
+class DocIn(_M):
+    demo: str | None = Field(None, description="A demo delivery order's name (data/demo/docs/, anonymised)")
+    pdf_base64: str | None = Field(None, description="A PDF with a text layer, base64 (at most 10 MB; no OCR)")
+
+
+class DocField(_M):
+    name: str
+    label: str
+    kind: Literal["text", "number", "date"]
+    value: Cell
+    quote: str | None
+    status: Literal["ok", "missing", "rejected"]
+    note: str = ""
+
+
+class DocLine(_M):
+    values: dict[str, Cell]
+    quote: str | None
+    status: Literal["ok", "missing", "rejected"] = "ok"
+    rejected: list[str] = []
+    quotes: dict[str, str] = {}
+    typed: list[str] = Field([], description="Values the person typed or corrected (their quote no longer applies)")
+
+
+class DocJobOut(_M):
+    job_id: str
+    status: Literal["running", "done", "timeout", "error", "disabled", "unavailable"]
+    name: str
+    sha256: str
+    elapsed_s: float
+    limit_s: float
+    source: str | None
+    message: str | None
+    fields: list[DocField]
+    tables: dict[str, list[DocLine]]
+    issues: list[str]
+
+
+class DocValuesIn(_M):
+    """A document's values as the person confirmed or corrected them, with the quotes they came from."""
+    name: str
+    fields: list[DocField]
+    tables: dict[str, list[DocLine]] = {}
+
+
+class DocCheckIn(_M):
+    docs: list[DocValuesIn] = Field(max_length=50)
+
+
+class Side(_M):
+    label: str
+    value: str
+    quote: str | None = None
+
+
+class DocFinding(_M):
+    kind: Literal["size_total", "pack_total", "fabric_net", "fabric_booking", "fabric_rate", "missing"]
+    style: str
+    title: str
+    left: Side
+    right: Side | None = None
+    note: str = ""
 
 
 # --- orders ---------------------------------------------------------------------------------------------------------

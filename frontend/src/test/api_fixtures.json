@@ -1,4 +1,56 @@
 {
+ "GET /demo/docs": [
+  {
+   "label": "Delivery order S01 (anonymised)",
+   "name": "S01.txt",
+   "style": "S01"
+  },
+  {
+   "label": "Delivery order S02 (anonymised)",
+   "name": "S02.txt",
+   "style": "S02"
+  },
+  {
+   "label": "Delivery order S03 (anonymised)",
+   "name": "S03.txt",
+   "style": "S03"
+  },
+  {
+   "label": "Delivery order S04 (anonymised)",
+   "name": "S04.txt",
+   "style": "S04"
+  },
+  {
+   "label": "Delivery order S05 (anonymised)",
+   "name": "S05.txt",
+   "style": "S05"
+  },
+  {
+   "label": "Delivery order S06 (anonymised)",
+   "name": "S06.txt",
+   "style": "S06"
+  },
+  {
+   "label": "Delivery order S07 (anonymised)",
+   "name": "S07.txt",
+   "style": "S07"
+  },
+  {
+   "label": "Delivery order S08 (anonymised)",
+   "name": "S08.txt",
+   "style": "S08"
+  },
+  {
+   "label": "Delivery order S09 (anonymised)",
+   "name": "S09.txt",
+   "style": "S09"
+  },
+  {
+   "label": "Delivery order S10 (anonymised)",
+   "name": "S10.txt",
+   "style": "S10"
+  }
+ ],
  "GET /demo/email": {
   "text": "From: Merchandising, Halvardine Kids (fictional buyer for this demo)\nSubject: Programme NK-2701 kids' tees - confirmation of terms\n\nDear Team,\n\nFurther to our call, please find below the terms for programme NK-2701. The delivery orders for each style are attached.\n\nProduct: kids' boyfriend and screen-print T-shirts, sizes 4/6X and 7/16, prepacks of 6\nQuantity: 16,800 pcs in total, across 10 styles (see the attached delivery orders)\nFabric: cotton spandex\nQuality: final inspection at AQL 2.5 (major)\nPrice: USD 2.40 per piece, FOB Chattogram\nDelivery: goods must be ready for ex-factory inspection no later than 31 January 2027. This date is fixed for the vessel booking.\nCompliance: all production units, including any subcontractors, must be RSC-covered or hold a valid amfori BSCI audit. Please share the unit list before cutting.\nLate delivery: a penalty of 5% of FOB value per week of delay applies. If delivery is more than 2 weeks late we reserve the right to cancel the order.\n\nKindly confirm by return.\n\nBest regards,\nMerchandising team\nHalvardine Kids\n"
  },
@@ -2485,6 +2537,7 @@
    "target": 0.9
   },
   "data_as_of": "2026-11-20",
+  "doc_upload_reading": false,
   "llm_mode": "offline",
   "notice": "Prototype. Factories are real but pseudonymous (Open Supply Hub, IDs only); capacity, price and delivery history are synthetic (seed 42); factory messages are simulated, written by the developer.",
   "photo_reading": false,
@@ -6817,6 +6870,2286 @@
     "style_id": "S10"
    }
   ]
+ },
+ "POST /intake/documents/check": [
+  {
+   "kind": "fabric_rate",
+   "left": {
+    "label": "S01, 4/6X",
+    "quote": ".1 KG",
+    "value": "0.1 kg/dzn"
+   },
+   "note": "3 other styles (S02, S06, S07) book 4/6X at a median of 1 kg/dzn. At 0.1 kg/dzn the booking would be 10× too small if the others are right.",
+   "right": {
+    "label": "S02, 4/6X",
+    "quote": "1 KG",
+    "value": "1 kg/dzn"
+   },
+   "style": "S01",
+   "title": "Fabric rate for the 4/6X range is far from the other styles"
+  },
+  {
+   "kind": "missing",
+   "left": {
+    "label": "Ship date · Factory address / contact",
+    "quote": null,
+    "value": "not stated"
+   },
+   "note": "Ask the buyer or the merchandiser before booking.",
+   "right": null,
+   "style": "S01",
+   "title": "Not stated on the delivery order: ship date, factory address / contact"
+  },
+  {
+   "kind": "missing",
+   "left": {
+    "label": "Ship date · Factory address / contact",
+    "quote": null,
+    "value": "not stated"
+   },
+   "note": "Ask the buyer or the merchandiser before booking.",
+   "right": null,
+   "style": "S02",
+   "title": "Not stated on the delivery order: ship date, factory address / contact"
+  },
+  {
+   "kind": "missing",
+   "left": {
+    "label": "Ship date · Factory address / contact",
+    "quote": null,
+    "value": "not stated"
+   },
+   "note": "Ask the buyer or the merchandiser before booking.",
+   "right": null,
+   "style": "S06",
+   "title": "Not stated on the delivery order: ship date, factory address / contact"
+  },
+  {
+   "kind": "missing",
+   "left": {
+    "label": "Ship date · Factory address / contact",
+    "quote": null,
+    "value": "not stated"
+   },
+   "note": "Ask the buyer or the merchandiser before booking.",
+   "right": null,
+   "style": "S07",
+   "title": "Not stated on the delivery order: ship date, factory address / contact"
+  }
+ ],
+ "POST /intake/documents@S01": {
+  "elapsed_s": 0.1,
+  "fields": [
+   {
+    "kind": "text",
+    "label": "Style",
+    "name": "style",
+    "note": "",
+    "quote": "S01",
+    "status": "ok",
+    "value": "S01"
+   },
+   {
+    "kind": "text",
+    "label": "Item",
+    "name": "item",
+    "note": "",
+    "quote": "SS OVRSZ BOYFD GFX01 PINK",
+    "status": "ok",
+    "value": "SS OVRSZ BOYFD GFX01 PINK"
+   },
+   {
+    "kind": "number",
+    "label": "Quantity (selling units)",
+    "name": "qty",
+    "note": "",
+    "quote": "1,920",
+    "status": "ok",
+    "value": 1920
+   },
+   {
+    "kind": "text",
+    "label": "PO numbers",
+    "name": "po_numbers",
+    "note": "",
+    "quote": "7000000001, 7000000002",
+    "status": "ok",
+    "value": "7000000001, 7000000002"
+   },
+   {
+    "kind": "text",
+    "label": "Factory",
+    "name": "factory",
+    "note": "",
+    "quote": "FACTORY A",
+    "status": "ok",
+    "value": "FACTORY A"
+   },
+   {
+    "kind": "text",
+    "label": "Factory address / contact",
+    "name": "factory_address",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   },
+   {
+    "kind": "date",
+    "label": "Order date",
+    "name": "order_date",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   },
+   {
+    "kind": "date",
+    "label": "Ship date",
+    "name": "ship_date",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   },
+   {
+    "kind": "date",
+    "label": "Cancel date",
+    "name": "cancel_date",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   }
+  ],
+  "issues": [],
+  "job_id": "2e76c692889be0a8",
+  "limit_s": 60.0,
+  "message": null,
+  "name": "S01.txt",
+  "sha256": "9e75b61be9535d8185842ca9054a09e2fe430f480d1254e9ca3e86b630b5c212",
+  "source": "cache",
+  "status": "done",
+  "tables": {
+   "fabric": [
+    {
+     "quote": "TOP FABRIC         PINK                                       4/6X          .1 KG                  2%                      3 KG   3.06 KG",
+     "quotes": {
+      "rate_kg_per_dozen": ".1 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 3.06,
+      "colour": "PINK",
+      "component": "TOP FABRIC",
+      "net_kg": 3,
+      "range": "4/6X",
+      "rate_kg_per_dozen": 0.1,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "TOP FABRIC         WHITE                                      4/6X          .1 KG                  2%                      3 KG   3.06 KG",
+     "quotes": {
+      "rate_kg_per_dozen": ".1 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 3.06,
+      "colour": "WHITE",
+      "component": "TOP FABRIC",
+      "net_kg": 3,
+      "range": "4/6X",
+      "rate_kg_per_dozen": 0.1,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "TOP FABRIC         PINK                                       7/16          1.40 KG                2%                      70 KG  71.4 KG",
+     "quotes": {
+      "rate_kg_per_dozen": "1.40 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 71.4,
+      "colour": "PINK",
+      "component": "TOP FABRIC",
+      "net_kg": 70,
+      "range": "7/16",
+      "rate_kg_per_dozen": 1.4,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "TOP FABRIC         WHITE                                      7/16          1.40 KG                2%                      70 KG  71.4 KG",
+     "quotes": {
+      "rate_kg_per_dozen": "1.40 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 71.4,
+      "colour": "WHITE",
+      "component": "TOP FABRIC",
+      "net_kg": 70,
+      "range": "7/16",
+      "rate_kg_per_dozen": 1.4,
+      "waste_pct": 2
+     }
+    }
+   ],
+   "packs": [
+    {
+     "quote": "PACK 4 · PINK · 360 units · P06 · 4-02 5/6-02 6X-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "PINK",
+      "pack": "PACK 4",
+      "ratio": "4-02 5/6-02 6X-02",
+      "units": 360
+     }
+    },
+    {
+     "quote": "PACK 5 · WHITE · 360 units · P06 · 4-02 5/6-02 6X-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "WHITE",
+      "pack": "PACK 5",
+      "ratio": "4-02 5/6-02 6X-02",
+      "units": 360
+     }
+    },
+    {
+     "quote": "PACK 4 · PINK · 600 units · P06 · 7/8-02 10/12-02 14/16-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "PINK",
+      "pack": "PACK 4",
+      "ratio": "7/8-02 10/12-02 14/16-02",
+      "units": 600
+     }
+    },
+    {
+     "quote": "PACK 5 · WHITE · 600 units · P06 · 7/8-02 10/12-02 14/16-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "WHITE",
+      "pack": "PACK 5",
+      "ratio": "7/8-02 10/12-02 14/16-02",
+      "units": 600
+     }
+    }
+   ],
+   "rows": [
+    {
+     "quote": "7000000001                 PACK 4                            4/6X   PINK                 4                                                 8000000001  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 4",
+      "po": "7000000001",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "4",
+      "sku": "8000000001"
+     }
+    },
+    {
+     "quote": "7000000001                 PACK 4                            4/6X   PINK                 5/6                                               8000000001  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 4",
+      "po": "7000000001",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "5/6",
+      "sku": "8000000001"
+     }
+    },
+    {
+     "quote": "7000000001                 PACK 4                            4/6X   PINK                 6X                                                8000000001  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 4",
+      "po": "7000000001",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "6X",
+      "sku": "8000000001"
+     }
+    },
+    {
+     "quote": "7000000001                 PACK 5                            4/6X   WHITE                4                                                 8000000002  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 5",
+      "po": "7000000001",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "4",
+      "sku": "8000000002"
+     }
+    },
+    {
+     "quote": "7000000001                 PACK 5                            4/6X   WHITE                5/6                                               8000000002  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 5",
+      "po": "7000000001",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "5/6",
+      "sku": "8000000002"
+     }
+    },
+    {
+     "quote": "7000000001                 PACK 5                            4/6X   WHITE                6X                                                8000000002  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 5",
+      "po": "7000000001",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "6X",
+      "sku": "8000000002"
+     }
+    },
+    {
+     "quote": "7000000002                 PACK 4                            7/16   PINK                 7/8                                               8000000003  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 4",
+      "po": "7000000002",
+      "qty": 200,
+      "range": "7/16",
+      "size": "7/8",
+      "sku": "8000000003"
+     }
+    },
+    {
+     "quote": "7000000002                 PACK 4                            7/16   PINK                 10/12                                             8000000003  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 4",
+      "po": "7000000002",
+      "qty": 200,
+      "range": "7/16",
+      "size": "10/12",
+      "sku": "8000000003"
+     }
+    },
+    {
+     "quote": "7000000002                 PACK 4                            7/16   PINK                 14/16                                             8000000003  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 4",
+      "po": "7000000002",
+      "qty": 200,
+      "range": "7/16",
+      "size": "14/16",
+      "sku": "8000000003"
+     }
+    },
+    {
+     "quote": "7000000002                 PACK 5                            7/16   WHITE                7/8                                               8000000004  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 5",
+      "po": "7000000002",
+      "qty": 200,
+      "range": "7/16",
+      "size": "7/8",
+      "sku": "8000000004"
+     }
+    },
+    {
+     "quote": "7000000002                 PACK 5                            7/16   WHITE                10/12                                             8000000004  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 5",
+      "po": "7000000002",
+      "qty": 200,
+      "range": "7/16",
+      "size": "10/12",
+      "sku": "8000000004"
+     }
+    },
+    {
+     "quote": "7000000002                 PACK 5                            7/16   WHITE                14/16                                             8000000004  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 5",
+      "po": "7000000002",
+      "qty": 200,
+      "range": "7/16",
+      "size": "14/16",
+      "sku": "8000000004"
+     }
+    }
+   ],
+   "trims": [
+    {
+     "quote": "ITEM                                              1 PCS/unit         2%                 1,920 PCS         1,959 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "ITEM",
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "SEWING THREAD                                     1 PCS/unit         2%                 1,920 PCS         1,959 PCS               326 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "SEWING THREAD",
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "CARE LABEL                                        1 PCS/unit         2%                 1,920 PCS         1,959 PCS               163 CTN",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "CARE LABEL",
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "HEAT TRANSFER LABEL                               1 PCS/unit         2%                 1,920 PCS         1,959 PCS               CHECK WITH STORE",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "HEAT TRANSFER LABEL",
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "HANDTAG                                           — / PC             0%                 —                 — PCS                   65 MM",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "HANDTAG",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "POLYBAG                                           — / PC             0%                 —                 — PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "POLYBAG",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "BLISTER POLY                                      — / PC             0%                 —                 — PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "BLISTER POLY",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "CARTON                                            1 PCS/unit         2%                 1,920 PCS         1,959 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "CARTON",
+      "net": 1920,
+      "waste_pct": 2
+     }
+    }
+   ]
+  }
+ },
+ "POST /intake/documents@S02": {
+  "elapsed_s": 0.1,
+  "fields": [
+   {
+    "kind": "text",
+    "label": "Style",
+    "name": "style",
+    "note": "",
+    "quote": "S02",
+    "status": "ok",
+    "value": "S02"
+   },
+   {
+    "kind": "text",
+    "label": "Item",
+    "name": "item",
+    "note": "",
+    "quote": "SS BOYF GFX02 SCRN TE WHITE",
+    "status": "ok",
+    "value": "SS BOYF GFX02 SCRN TE WHITE"
+   },
+   {
+    "kind": "number",
+    "label": "Quantity (selling units)",
+    "name": "qty",
+    "note": "",
+    "quote": "1,800",
+    "status": "ok",
+    "value": 1800
+   },
+   {
+    "kind": "text",
+    "label": "PO numbers",
+    "name": "po_numbers",
+    "note": "",
+    "quote": "7000000003, 7000000004",
+    "status": "ok",
+    "value": "7000000003, 7000000004"
+   },
+   {
+    "kind": "text",
+    "label": "Factory",
+    "name": "factory",
+    "note": "",
+    "quote": "FACTORY A",
+    "status": "ok",
+    "value": "FACTORY A"
+   },
+   {
+    "kind": "text",
+    "label": "Factory address / contact",
+    "name": "factory_address",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   },
+   {
+    "kind": "date",
+    "label": "Order date",
+    "name": "order_date",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   },
+   {
+    "kind": "date",
+    "label": "Ship date",
+    "name": "ship_date",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   },
+   {
+    "kind": "date",
+    "label": "Cancel date",
+    "name": "cancel_date",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   }
+  ],
+  "issues": [
+   "3 trims line(s) have values that failed the quote check; they are left empty for you."
+  ],
+  "job_id": "0c5f9801da36dbe1",
+  "limit_s": 60.0,
+  "message": null,
+  "name": "S02.txt",
+  "sha256": "6c70dd8d0108687c4dc2b63a9ea5ce8d8e9d1bd035f1862bb9bb52ad88f3f753",
+  "source": "cache",
+  "status": "done",
+  "tables": {
+   "fabric": [
+    {
+     "quote": "TOP FABRIC         WHITE                                      7/16          1.40 KG                2%                      70 KG  71.4 KG",
+     "quotes": {
+      "rate_kg_per_dozen": "1.40 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 71.4,
+      "colour": "WHITE",
+      "component": "TOP FABRIC",
+      "net_kg": 70,
+      "range": "7/16",
+      "rate_kg_per_dozen": 1.4,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "TOP FABRIC         PINK                                       7/16          1.40 KG                2%                      42 KG  42.84 KG",
+     "quotes": {
+      "rate_kg_per_dozen": "1.40 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 42.84,
+      "colour": "PINK",
+      "component": "TOP FABRIC",
+      "net_kg": 42,
+      "range": "7/16",
+      "rate_kg_per_dozen": 1.4,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "TOP FABRIC         WHITE                                      4/6X          1 KG                   2%                      40 KG  40.8 KG",
+     "quotes": {
+      "rate_kg_per_dozen": "1 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 40.8,
+      "colour": "WHITE",
+      "component": "TOP FABRIC",
+      "net_kg": 40,
+      "range": "4/6X",
+      "rate_kg_per_dozen": 1,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "TOP FABRIC         PINK                                       4/6X          1 KG                   2%                      30 KG  30.6 KG",
+     "quotes": {
+      "rate_kg_per_dozen": "1 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 30.6,
+      "colour": "PINK",
+      "component": "TOP FABRIC",
+      "net_kg": 30,
+      "range": "4/6X",
+      "rate_kg_per_dozen": 1,
+      "waste_pct": 2
+     }
+    }
+   ],
+   "packs": [
+    {
+     "quote": "PACK 1 · WHITE · 600 units · P06 · 7/8-02 10/12-02 14/16-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "ratio": "7/8-02 10/12-02 14/16-02",
+      "units": 600
+     }
+    },
+    {
+     "quote": "PACK 2 · PINK · 360 units · P06 · 7/8-02 10/12-02 14/16-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "ratio": "7/8-02 10/12-02 14/16-02",
+      "units": 360
+     }
+    },
+    {
+     "quote": "PACK 1 · WHITE · 480 units · P06 · 4-02 5/6-02 6X-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "ratio": "4-02 5/6-02 6X-02",
+      "units": 480
+     }
+    },
+    {
+     "quote": "PACK 2 · PINK · 360 units · P06 · 4-02 5/6-02 6X-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "ratio": "4-02 5/6-02 6X-02",
+      "units": 360
+     }
+    }
+   ],
+   "rows": [
+    {
+     "quote": "7000000003                   PACK 1                          7/16   WHITE                7/8                                               8000000005  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000003",
+      "qty": 200,
+      "range": "7/16",
+      "size": "7/8",
+      "sku": "8000000005"
+     }
+    },
+    {
+     "quote": "7000000003                   PACK 1                          7/16   WHITE                10/12                                             8000000005  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000003",
+      "qty": 200,
+      "range": "7/16",
+      "size": "10/12",
+      "sku": "8000000005"
+     }
+    },
+    {
+     "quote": "7000000003                   PACK 1                          7/16   WHITE                14/16                                             8000000005  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000003",
+      "qty": 200,
+      "range": "7/16",
+      "size": "14/16",
+      "sku": "8000000005"
+     }
+    },
+    {
+     "quote": "7000000003                   PACK 2                          7/16   PINK                 7/8                                               8000000006  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "po": "7000000003",
+      "qty": 120,
+      "range": "7/16",
+      "size": "7/8",
+      "sku": "8000000006"
+     }
+    },
+    {
+     "quote": "7000000003                   PACK 2                          7/16   PINK                 10/12                                             8000000006  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "po": "7000000003",
+      "qty": 120,
+      "range": "7/16",
+      "size": "10/12",
+      "sku": "8000000006"
+     }
+    },
+    {
+     "quote": "7000000003                   PACK 2                          7/16   PINK                 14/16                                             8000000006  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "po": "7000000003",
+      "qty": 120,
+      "range": "7/16",
+      "size": "14/16",
+      "sku": "8000000006"
+     }
+    },
+    {
+     "quote": "7000000004                   PACK 1                          4/6X   WHITE                4                                                 8000000007  160",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000004",
+      "qty": 160,
+      "range": "4/6X",
+      "size": "4",
+      "sku": "8000000007"
+     }
+    },
+    {
+     "quote": "7000000004                   PACK 1                          4/6X   WHITE                5/6                                               8000000007  160",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000004",
+      "qty": 160,
+      "range": "4/6X",
+      "size": "5/6",
+      "sku": "8000000007"
+     }
+    },
+    {
+     "quote": "7000000004                   PACK 1                          4/6X   WHITE                6X                                                8000000007  160",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000004",
+      "qty": 160,
+      "range": "4/6X",
+      "size": "6X",
+      "sku": "8000000007"
+     }
+    },
+    {
+     "quote": "7000000004                   PACK 2                          4/6X   PINK                 4                                                 8000000008  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "po": "7000000004",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "4",
+      "sku": "8000000008"
+     }
+    },
+    {
+     "quote": "7000000004                   PACK 2                          4/6X   PINK                 5/6                                               8000000008  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "po": "7000000004",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "5/6",
+      "sku": "8000000008"
+     }
+    },
+    {
+     "quote": "7000000004                   PACK 2                          4/6X   PINK                 6X                                                8000000008  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "po": "7000000004",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "6X",
+      "sku": "8000000008"
+     }
+    }
+   ],
+   "trims": [
+    {
+     "quote": "SEWING THREAD                                     1 PCS/unit         2%                 1,800 PCS         1,836 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1836,
+      "name": "SEWING THREAD",
+      "net": 1800,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "CARE LABEL                                        1 PCS/unit         2%                 1,800 PCS         1,836 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1836,
+      "name": "CARE LABEL",
+      "net": 1800,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "HEAT TRANSFER LABEL                               1 PCS/unit         2%                 1,800 PCS         1,836 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1836,
+      "name": "HEAT TRANSFER LABEL",
+      "net": 1800,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "HANDTAG                                           1 PCS/unit         2%                 1,800 PCS         1,836 PCS",
+     "quotes": {},
+     "rejected": [
+      "name",
+      "basis",
+      "waste_pct",
+      "net",
+      "booking"
+     ],
+     "status": "rejected",
+     "typed": [],
+     "values": {
+      "basis": null,
+      "booking": null,
+      "name": null,
+      "net": null,
+      "waste_pct": null
+     }
+    },
+    {
+     "quote": "POLYBAG                                           1 PCS/unit         2%                 1,800 PCS         1,836 PCS",
+     "quotes": {},
+     "rejected": [
+      "name",
+      "basis",
+      "waste_pct",
+      "net",
+      "booking"
+     ],
+     "status": "rejected",
+     "typed": [],
+     "values": {
+      "basis": null,
+      "booking": null,
+      "name": null,
+      "net": null,
+      "waste_pct": null
+     }
+    },
+    {
+     "quote": "BLISTER POLY                                      1 PCS/unit         2%                 1,800 PCS         1,836 PCS",
+     "quotes": {},
+     "rejected": [
+      "name",
+      "basis",
+      "waste_pct",
+      "net",
+      "booking"
+     ],
+     "status": "rejected",
+     "typed": [],
+     "values": {
+      "basis": null,
+      "booking": null,
+      "name": null,
+      "net": null,
+      "waste_pct": null
+     }
+    },
+    {
+     "quote": "CARTON                                            1 PCS/unit         2%                 1,800 PCS         1,836 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1836,
+      "name": "CARTON",
+      "net": 1800,
+      "waste_pct": 2
+     }
+    }
+   ]
+  }
+ },
+ "POST /intake/documents@S06": {
+  "elapsed_s": 0.1,
+  "fields": [
+   {
+    "kind": "text",
+    "label": "Style",
+    "name": "style",
+    "note": "",
+    "quote": "S06",
+    "status": "ok",
+    "value": "S06"
+   },
+   {
+    "kind": "text",
+    "label": "Item",
+    "name": "item",
+    "note": "",
+    "quote": "SS BRIB GFX05 SCRN TEE WHITE",
+    "status": "ok",
+    "value": "SS BRIB GFX05 SCRN TEE WHITE"
+   },
+   {
+    "kind": "number",
+    "label": "Quantity (selling units)",
+    "name": "qty",
+    "note": "",
+    "quote": "1,920",
+    "status": "ok",
+    "value": 1920
+   },
+   {
+    "kind": "text",
+    "label": "PO numbers",
+    "name": "po_numbers",
+    "note": "",
+    "quote": "7000000009, 7000000010",
+    "status": "ok",
+    "value": "7000000009, 7000000010"
+   },
+   {
+    "kind": "text",
+    "label": "Factory",
+    "name": "factory",
+    "note": "",
+    "quote": "FACTORY A",
+    "status": "ok",
+    "value": "FACTORY A"
+   },
+   {
+    "kind": "text",
+    "label": "Factory address / contact",
+    "name": "factory_address",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   },
+   {
+    "kind": "date",
+    "label": "Order date",
+    "name": "order_date",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   },
+   {
+    "kind": "date",
+    "label": "Ship date",
+    "name": "ship_date",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   },
+   {
+    "kind": "date",
+    "label": "Cancel date",
+    "name": "cancel_date",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   }
+  ],
+  "issues": [
+   "10 trims line(s) have values that failed the quote check; they are left empty for you."
+  ],
+  "job_id": "69bcae1257655170",
+  "limit_s": 60.0,
+  "message": null,
+  "name": "S06.txt",
+  "sha256": "c432da4a0a9cc49b9f644810625a4800396a0c6a61ef453b10928d8b1a86e0fe",
+  "source": "cache",
+  "status": "done",
+  "tables": {
+   "fabric": [
+    {
+     "quote": "TOP FABRIC         WHITE                                      4/6X          1 KG                   2%                      30 KG  30.6 KG",
+     "quotes": {
+      "rate_kg_per_dozen": "1 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 30.6,
+      "colour": "WHITE",
+      "component": "TOP FABRIC",
+      "net_kg": 30,
+      "range": "4/6X",
+      "rate_kg_per_dozen": 1,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "TOP FABRIC         SAND                                       4/6X          1 KG                   2%                      30 KG  30.6 KG",
+     "quotes": {
+      "rate_kg_per_dozen": "1 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 30.6,
+      "colour": "SAND",
+      "component": "TOP FABRIC",
+      "net_kg": 30,
+      "range": "4/6X",
+      "rate_kg_per_dozen": 1,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "TOP FABRIC         WHITE                                      7/16          1.40 KG                2%                      70 KG  71.4 KG",
+     "quotes": {
+      "rate_kg_per_dozen": "1.40 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 71.4,
+      "colour": "WHITE",
+      "component": "TOP FABRIC",
+      "net_kg": 70,
+      "range": "7/16",
+      "rate_kg_per_dozen": 1.4,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "TOP FABRIC         SAND                                       7/16          1.40 KG                2%                      70 KG  71.4 KG",
+     "quotes": {
+      "rate_kg_per_dozen": "1.40 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 71.4,
+      "colour": "SAND",
+      "component": "TOP FABRIC",
+      "net_kg": 70,
+      "range": "7/16",
+      "rate_kg_per_dozen": 1.4,
+      "waste_pct": 2
+     }
+    }
+   ],
+   "packs": [
+    {
+     "quote": "PACK 1 · WHITE · 360 units · P06 · 4-02 5/6-02 6X-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "ratio": "4-02 5/6-02 6X-02",
+      "units": 360
+     }
+    },
+    {
+     "quote": "PACK 2 · SAND · 360 units · P06 · 4-02 5/6-02 6X-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "SAND",
+      "pack": "PACK 2",
+      "ratio": "4-02 5/6-02 6X-02",
+      "units": 360
+     }
+    },
+    {
+     "quote": "PACK 1 · WHITE · 600 units · P06 · 7/8-02 10/12-02 14/16-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "ratio": "7/8-02 10/12-02 14/16-02",
+      "units": 600
+     }
+    },
+    {
+     "quote": "PACK 2 · SAND · 600 units · P06 · 7/8-02 10/12-02 14/16-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "SAND",
+      "pack": "PACK 2",
+      "ratio": "7/8-02 10/12-02 14/16-02",
+      "units": 600
+     }
+    }
+   ],
+   "rows": [
+    {
+     "quote": "7000000009                   PACK 1                          4/6X   WHITE                4                                                 8000000014  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000009",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "4",
+      "sku": "8000000014"
+     }
+    },
+    {
+     "quote": "7000000009                   PACK 1                          4/6X   WHITE                5/6                                               8000000014  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000009",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "5/6",
+      "sku": "8000000014"
+     }
+    },
+    {
+     "quote": "7000000009                   PACK 1                          4/6X   WHITE                6X                                                8000000014  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000009",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "6X",
+      "sku": "8000000014"
+     }
+    },
+    {
+     "quote": "7000000009                   PACK 2                          4/6X   SAND                 4                                                 8000000015  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "SAND",
+      "pack": "PACK 2",
+      "po": "7000000009",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "4",
+      "sku": "8000000015"
+     }
+    },
+    {
+     "quote": "7000000009                   PACK 2                          4/6X   SAND                 5/6                                               8000000015  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "SAND",
+      "pack": "PACK 2",
+      "po": "7000000009",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "5/6",
+      "sku": "8000000015"
+     }
+    },
+    {
+     "quote": "7000000009                   PACK 2                          4/6X   SAND                 6X                                                8000000015  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "SAND",
+      "pack": "PACK 2",
+      "po": "7000000009",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "6X",
+      "sku": "8000000015"
+     }
+    },
+    {
+     "quote": "7000000010                   PACK 1                          7/16   WHITE                7/8                                               8000000016  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000010",
+      "qty": 200,
+      "range": "7/16",
+      "size": "7/8",
+      "sku": "8000000016"
+     }
+    },
+    {
+     "quote": "7000000010                   PACK 1                          7/16   WHITE                10/12                                             8000000016  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000010",
+      "qty": 200,
+      "range": "7/16",
+      "size": "10/12",
+      "sku": "8000000016"
+     }
+    },
+    {
+     "quote": "7000000010                   PACK 1                          7/16   WHITE                14/16                                             8000000016  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000010",
+      "qty": 200,
+      "range": "7/16",
+      "size": "14/16",
+      "sku": "8000000016"
+     }
+    },
+    {
+     "quote": "7000000010                   PACK 2                          7/16   SAND                 7/8                                               8000000017  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "SAND",
+      "pack": "PACK 2",
+      "po": "7000000010",
+      "qty": 200,
+      "range": "7/16",
+      "size": "7/8",
+      "sku": "8000000017"
+     }
+    },
+    {
+     "quote": "7000000010                   PACK 2                          7/16   SAND                 10/12                                             8000000017  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "SAND",
+      "pack": "PACK 2",
+      "po": "7000000010",
+      "qty": 200,
+      "range": "7/16",
+      "size": "10/12",
+      "sku": "8000000017"
+     }
+    },
+    {
+     "quote": "7000000010                   PACK 2                          7/16   SAND                 14/16                                             8000000017  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "SAND",
+      "pack": "PACK 2",
+      "po": "7000000010",
+      "qty": 200,
+      "range": "7/16",
+      "size": "14/16",
+      "sku": "8000000017"
+     }
+    }
+   ],
+   "trims": [
+    {
+     "quote": "                                                  — M / PC           0%                 —M                — CONE                  CHECK WITH STORE",
+     "quotes": {},
+     "rejected": [
+      "name"
+     ],
+     "status": "rejected",
+     "typed": [],
+     "values": {
+      "basis": "— M / PC",
+      "booking": null,
+      "name": null,
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "ITEM                                              1 PCS/unit         2%                 1,920 PCS         1,959 PCS",
+     "quotes": {},
+     "rejected": [
+      "name"
+     ],
+     "status": "rejected",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": null,
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "SEWING THREAD                                     1 PCS/unit         2%                 1,920 PCS         1,959 PCS               320 PCS",
+     "quotes": {},
+     "rejected": [
+      "name"
+     ],
+     "status": "rejected",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": null,
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "CARE LABEL                                        1 PCS/unit         2%                 1,920 PCS         1,959 PCS               163 CTN",
+     "quotes": {},
+     "rejected": [
+      "name"
+     ],
+     "status": "rejected",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": null,
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "HEAT TRANSFER LABEL                               1 PCS/unit         2%                 1,920 PCS         1,959 PCS               CHECK WITH STORE",
+     "quotes": {},
+     "rejected": [
+      "name"
+     ],
+     "status": "rejected",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": null,
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "HANDTAG                                           — / PC             0%                 —                 — PCS                   65 MM",
+     "quotes": {},
+     "rejected": [
+      "name"
+     ],
+     "status": "rejected",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": null,
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "POLYBAG                                           — / PC             0%                 —                 — PCS",
+     "quotes": {},
+     "rejected": [
+      "name"
+     ],
+     "status": "rejected",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": null,
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "BLISTER POLY                                      — / PC             0%                 —                 — PCS",
+     "quotes": {},
+     "rejected": [
+      "name"
+     ],
+     "status": "rejected",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": null,
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "CARTON                                            1 PCS/unit         2%                 1,920 PCS         1,959 PCS",
+     "quotes": {},
+     "rejected": [
+      "name"
+     ],
+     "status": "rejected",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": null,
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "GUM TAPE",
+     "quotes": {},
+     "rejected": [
+      "name"
+     ],
+     "status": "rejected",
+     "typed": [],
+     "values": {
+      "basis": null,
+      "booking": null,
+      "name": null,
+      "net": null,
+      "waste_pct": null
+     }
+    },
+    {
+     "quote": "TAG PIN",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": null,
+      "booking": null,
+      "name": null,
+      "net": null,
+      "waste_pct": null
+     }
+    }
+   ]
+  }
+ },
+ "POST /intake/documents@S07": {
+  "elapsed_s": 0.1,
+  "fields": [
+   {
+    "kind": "text",
+    "label": "Style",
+    "name": "style",
+    "note": "",
+    "quote": "S07",
+    "status": "ok",
+    "value": "S07"
+   },
+   {
+    "kind": "text",
+    "label": "Item",
+    "name": "item",
+    "note": "",
+    "quote": "SS BOYF GFX06 GFX07 CNH WHITE",
+    "status": "ok",
+    "value": "SS BOYF GFX06 GFX07 CNH WHITE"
+   },
+   {
+    "kind": "number",
+    "label": "Quantity (selling units)",
+    "name": "qty",
+    "note": "",
+    "quote": "1,920",
+    "status": "ok",
+    "value": 1920
+   },
+   {
+    "kind": "text",
+    "label": "PO numbers",
+    "name": "po_numbers",
+    "note": "",
+    "quote": "7000000011, 7000000012",
+    "status": "ok",
+    "value": "7000000011, 7000000012"
+   },
+   {
+    "kind": "text",
+    "label": "Factory",
+    "name": "factory",
+    "note": "",
+    "quote": "FACTORY A",
+    "status": "ok",
+    "value": "FACTORY A"
+   },
+   {
+    "kind": "text",
+    "label": "Factory address / contact",
+    "name": "factory_address",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   },
+   {
+    "kind": "date",
+    "label": "Order date",
+    "name": "order_date",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   },
+   {
+    "kind": "date",
+    "label": "Ship date",
+    "name": "ship_date",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   },
+   {
+    "kind": "date",
+    "label": "Cancel date",
+    "name": "cancel_date",
+    "note": "",
+    "quote": "—",
+    "status": "missing",
+    "value": null
+   }
+  ],
+  "issues": [],
+  "job_id": "ff056405b5fa3ca4",
+  "limit_s": 60.0,
+  "message": null,
+  "name": "S07.txt",
+  "sha256": "1eaf961a54eafcad670fc410102b442138f3cc16f16688bbf4d35af33495b5e3",
+  "source": "cache",
+  "status": "done",
+  "tables": {
+   "fabric": [
+    {
+     "quote": "TOP FABRIC         WHITE                                      4/6X          1 KG                   2%                      30 KG  30.6 KG",
+     "quotes": {
+      "rate_kg_per_dozen": "1 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 30.6,
+      "colour": "WHITE",
+      "component": "TOP FABRIC",
+      "net_kg": 30,
+      "range": "4/6X",
+      "rate_kg_per_dozen": 1,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "TOP FABRIC         PINK                                       4/6X          1 KG                   2%                      30 KG  30.6 KG",
+     "quotes": {
+      "rate_kg_per_dozen": "1 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 30.6,
+      "colour": "PINK",
+      "component": "TOP FABRIC",
+      "net_kg": 30,
+      "range": "4/6X",
+      "rate_kg_per_dozen": 1,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "TOP FABRIC         WHITE                                      7/16          1.40 KG                2%                      70 KG  71.4 KG",
+     "quotes": {
+      "rate_kg_per_dozen": "1.40 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 71.4,
+      "colour": "WHITE",
+      "component": "TOP FABRIC",
+      "net_kg": 70,
+      "range": "7/16",
+      "rate_kg_per_dozen": 1.4,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "TOP FABRIC         PINK                                       7/16          1.40 KG                2%                      70 KG  71.4 KG",
+     "quotes": {
+      "rate_kg_per_dozen": "1.40 KG"
+     },
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "booking_kg": 71.4,
+      "colour": "PINK",
+      "component": "TOP FABRIC",
+      "net_kg": 70,
+      "range": "7/16",
+      "rate_kg_per_dozen": 1.4,
+      "waste_pct": 2
+     }
+    }
+   ],
+   "packs": [
+    {
+     "quote": "PACK 1 · WHITE · 360 units · P06 · 4-02 5/6-02 6X-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "ratio": "4-02 5/6-02 6X-02",
+      "units": 360
+     }
+    },
+    {
+     "quote": "PACK 2 · PINK · 360 units · P06 · 4-02 5/6-02 6X-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "ratio": "4-02 5/6-02 6X-02",
+      "units": 360
+     }
+    },
+    {
+     "quote": "PACK 1 · WHITE · 600 units · P06 · 7/8-02 10/12-02 14/16-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "ratio": "7/8-02 10/12-02 14/16-02",
+      "units": 600
+     }
+    },
+    {
+     "quote": "PACK 2 · PINK · 600 units · P06 · 7/8-02 10/12-02 14/16-02",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "code": "P06",
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "ratio": "7/8-02 10/12-02 14/16-02",
+      "units": 600
+     }
+    }
+   ],
+   "rows": [
+    {
+     "quote": "7000000011                   PACK 1                          4/6X   WHITE                4                                                 8000000018  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000011",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "4",
+      "sku": "8000000018"
+     }
+    },
+    {
+     "quote": "7000000011                   PACK 1                          4/6X   WHITE                5/6                                               8000000018  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000011",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "5/6",
+      "sku": "8000000018"
+     }
+    },
+    {
+     "quote": "7000000011                   PACK 1                          4/6X   WHITE                6X                                                8000000018  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000011",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "6X",
+      "sku": "8000000018"
+     }
+    },
+    {
+     "quote": "7000000011                   PACK 2                          4/6X   PINK                 4                                                 8000000019  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "po": "7000000011",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "4",
+      "sku": "8000000019"
+     }
+    },
+    {
+     "quote": "7000000011                   PACK 2                          4/6X   PINK                 5/6                                               8000000019  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "po": "7000000011",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "5/6",
+      "sku": "8000000019"
+     }
+    },
+    {
+     "quote": "7000000011                   PACK 2                          4/6X   PINK                 6X                                                8000000019  120",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "po": "7000000011",
+      "qty": 120,
+      "range": "4/6X",
+      "size": "6X",
+      "sku": "8000000019"
+     }
+    },
+    {
+     "quote": "7000000012                   PACK 1                          7/16   WHITE                7/8                                               8000000020  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000012",
+      "qty": 200,
+      "range": "7/16",
+      "size": "7/8",
+      "sku": "8000000020"
+     }
+    },
+    {
+     "quote": "7000000012                   PACK 1                          7/16   WHITE                10/12                                             8000000020  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000012",
+      "qty": 200,
+      "range": "7/16",
+      "size": "10/12",
+      "sku": "8000000020"
+     }
+    },
+    {
+     "quote": "7000000012                   PACK 1                          7/16   WHITE                14/16                                             8000000020  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "WHITE",
+      "pack": "PACK 1",
+      "po": "7000000012",
+      "qty": 200,
+      "range": "7/16",
+      "size": "14/16",
+      "sku": "8000000020"
+     }
+    },
+    {
+     "quote": "7000000012                   PACK 2                          7/16   PINK                 7/8                                               8000000021  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "po": "7000000012",
+      "qty": 200,
+      "range": "7/16",
+      "size": "7/8",
+      "sku": "8000000021"
+     }
+    },
+    {
+     "quote": "7000000012                   PACK 2                          7/16   PINK                 10/12                                             8000000021  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "po": "7000000012",
+      "qty": 200,
+      "range": "7/16",
+      "size": "10/12",
+      "sku": "8000000021"
+     }
+    },
+    {
+     "quote": "7000000012                   PACK 2                          7/16   PINK                 14/16                                             8000000021  200",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "colour": "PINK",
+      "pack": "PACK 2",
+      "po": "7000000012",
+      "qty": 200,
+      "range": "7/16",
+      "size": "14/16",
+      "sku": "8000000021"
+     }
+    }
+   ],
+   "trims": [
+    {
+     "quote": "ITEM                                              1 PCS/unit         2%                 1,920 PCS         1,959 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "ITEM",
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "SEWING THREAD                                     1 PCS/unit         2%                 1,920 PCS         1,959 PCS               324 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "SEWING THREAD",
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "CARE LABEL                                        1 PCS/unit         2%                 1,920 PCS         1,959 PCS               122 CTN",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "CARE LABEL",
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "HEAT TRANSFER LABEL                               1 PCS/unit         2%                 1,920 PCS         1,959 PCS               CHECK WITH STORE",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "HEAT TRANSFER LABEL",
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "HANDTAG                                           — / PC             0%                 —                 — PCS                   65 MM",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "HANDTAG",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "POLYBAG                                           — / PC             0%                 —                 — PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "POLYBAG",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "BLISTER POLY                                      — / PC             0%                 —                 — PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "BLISTER POLY",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "CARTON                                            1 PCS/unit         2%                 1,920 PCS         1,959 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "CARTON",
+      "net": 1920,
+      "waste_pct": 2
+     }
+    }
+   ]
+  }
  },
  "POST /intake/parse": {
   "fields": [

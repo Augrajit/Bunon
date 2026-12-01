@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/demo/docs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Demo Docs */
+        get: operations["demo_docs_demo_docs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/demo/email": {
         parameters: {
             query?: never;
@@ -200,6 +217,65 @@ export interface paths {
         };
         /** Health */
         get: operations["health_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/intake/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Document
+         * @description Read a delivery order (D44): a demo one (anonymised text) or an uploaded PDF with a text layer. Every value comes
+         *     with its quote for the person to check; nothing is saved here. Poll GET /intake/documents/{job_id} while running.
+         */
+        post: operations["read_document_intake_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/intake/documents/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Documents
+         * @description The code's cross-checks (D44) on the values the person confirmed: totals, fabric net and booking, missing ship
+         *     date or factory details, and each style's fabric rate against the other styles in the same size range. No AI.
+         */
+        post: operations["check_documents_intake_documents_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/intake/documents/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document Status */
+        get: operations["document_status_intake_documents__job_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1080,6 +1156,11 @@ export interface components {
             own_capacity_qty: number;
             /** Quality Aql */
             quality_aql?: number | null;
+            /**
+             * Styles
+             * @description Styles confirmed from delivery orders (D44); default: the demo programme's styles, read in code
+             */
+            styles?: components["schemas"]["StyleIn"][] | null;
             /** Total Qty */
             total_qty: number;
         };
@@ -1127,6 +1208,15 @@ export interface components {
             /** Suggested Label */
             suggested_label: string | null;
         };
+        /** DemoDoc */
+        DemoDoc: {
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+            /** Style */
+            style: string;
+        };
         /** DemoPhoto */
         DemoPhoto: {
             /** Factory Id */
@@ -1151,6 +1241,149 @@ export interface components {
             order_id: string;
             /** Text */
             text: string;
+        };
+        /** DocCheckIn */
+        DocCheckIn: {
+            /** Docs */
+            docs: components["schemas"]["DocValuesIn"][];
+        };
+        /** DocField */
+        DocField: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "text" | "number" | "date";
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Quote */
+            quote: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "missing" | "rejected";
+            /** Value */
+            value: number | string | null;
+        };
+        /** DocFinding */
+        DocFinding: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "size_total" | "pack_total" | "fabric_net" | "fabric_booking" | "fabric_rate" | "missing";
+            left: components["schemas"]["Side"];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            right?: components["schemas"]["Side"] | null;
+            /** Style */
+            style: string;
+            /** Title */
+            title: string;
+        };
+        /** DocIn */
+        DocIn: {
+            /**
+             * Demo
+             * @description A demo delivery order's name (data/demo/docs/, anonymised)
+             */
+            demo?: string | null;
+            /**
+             * Pdf Base64
+             * @description A PDF with a text layer, base64 (at most 10 MB; no OCR)
+             */
+            pdf_base64?: string | null;
+        };
+        /** DocJobOut */
+        DocJobOut: {
+            /** Elapsed S */
+            elapsed_s: number;
+            /** Fields */
+            fields: components["schemas"]["DocField"][];
+            /** Issues */
+            issues: string[];
+            /** Job Id */
+            job_id: string;
+            /** Limit S */
+            limit_s: number;
+            /** Message */
+            message: string | null;
+            /** Name */
+            name: string;
+            /** Sha256 */
+            sha256: string;
+            /** Source */
+            source: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done" | "timeout" | "error" | "disabled" | "unavailable";
+            /** Tables */
+            tables: {
+                [key: string]: components["schemas"]["DocLine"][];
+            };
+        };
+        /** DocLine */
+        DocLine: {
+            /** Quote */
+            quote: string | null;
+            /**
+             * Quotes
+             * @default {}
+             */
+            quotes: {
+                [key: string]: string;
+            };
+            /**
+             * Rejected
+             * @default []
+             */
+            rejected: string[];
+            /**
+             * Status
+             * @default ok
+             * @enum {string}
+             */
+            status: "ok" | "missing" | "rejected";
+            /**
+             * Typed
+             * @description Values the person typed or corrected (their quote no longer applies)
+             * @default []
+             */
+            typed: string[];
+            /** Values */
+            values: {
+                [key: string]: number | string | null;
+            };
+        };
+        /**
+         * DocValuesIn
+         * @description A document's values as the person confirmed or corrected them, with the quotes they came from.
+         */
+        DocValuesIn: {
+            /** Fields */
+            fields: components["schemas"]["DocField"][];
+            /** Name */
+            name: string;
+            /**
+             * Tables
+             * @default {}
+             */
+            tables: {
+                [key: string]: components["schemas"]["DocLine"][];
+            };
         };
         /** Draft */
         Draft: {
@@ -1574,6 +1807,12 @@ export interface components {
             calibration: components["schemas"]["Calibration"];
             /** Data As Of */
             data_as_of: string;
+            /**
+             * Doc Upload Reading
+             * @description Uploaded documents other than the demo's may be sent to the AI (paid key)
+             * @default false
+             */
+            doc_upload_reading: boolean;
             /**
              * Llm Mode
              * @enum {string}
@@ -2201,6 +2440,15 @@ export interface components {
             /** Style */
             style: string;
         };
+        /** Side */
+        Side: {
+            /** Label */
+            label: string;
+            /** Quote */
+            quote?: string | null;
+            /** Value */
+            value: string;
+        };
         /** SplitLine */
         SplitLine: {
             /** Factory Id */
@@ -2235,6 +2483,26 @@ export interface components {
             /** Target Met */
             target_met: boolean;
         };
+        /**
+         * StyleIn
+         * @description A style the person confirmed from a delivery order (D44): its header quantity and its size lines.
+         */
+        StyleIn: {
+            /**
+             * Item
+             * @default
+             */
+            item: string;
+            /** Qty */
+            qty: number;
+            /**
+             * Rows
+             * @default []
+             */
+            rows: components["schemas"]["StyleRowIn"][];
+            /** Style Id */
+            style_id: string;
+        };
         /** StyleOut */
         StyleOut: {
             /** Colours */
@@ -2255,6 +2523,15 @@ export interface components {
             ranges: string[];
             /** Style Id */
             style_id: string;
+        };
+        /** StyleRowIn */
+        StyleRowIn: {
+            /** Colour */
+            colour: string;
+            /** Qty */
+            qty: number;
+            /** Range */
+            range: string;
         };
         /** SyntheticRecord */
         SyntheticRecord: {
@@ -2409,6 +2686,35 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    demo_docs_demo_docs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoDoc"][];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+        };
+    };
     demo_email_demo_email_get: {
         parameters: {
             query?: never;
@@ -2905,6 +3211,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Computing"];
+                };
+            };
+        };
+    };
+    read_document_intake_documents_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 32-hex visitor id from POST /session */
+                "x-bunon-session": string;
+                /** @description Demo role (GET /meta lists them) */
+                "x-bunon-role"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocJobOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_documents_intake_documents_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocFinding"][];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_status_intake_documents__job_id__get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 32-hex visitor id from POST /session */
+                "x-bunon-session": string;
+                /** @description Demo role (GET /meta lists them) */
+                "x-bunon-role"?: string | null;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocJobOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

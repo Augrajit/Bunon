@@ -191,3 +191,10 @@ footer { padding: 0 32px 28px; font-size: 14px; color: var(--muted); max-width: 
 /* photo reading (D43): fields the AI was unsure of, or that a check flagged */
 .attention { border-left: 4px solid var(--warn); background: var(--warn-soft); }
 label.attention { padding-left: 8px; }
+
+/* D44: delivery orders read at intake */
+.scroll-x { overflow-x: auto; }
+tr.attention td:first-child { border-left: 4px solid var(--warn); }
+details > summary { cursor: pointer; padding: 6px 0; }
+.finding-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 640px) { .finding-sides { grid-template-columns: 1fr; } }

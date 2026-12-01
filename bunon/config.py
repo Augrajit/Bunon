@@ -191,6 +191,14 @@ PHOTO_DIR = ROOT / "data" / "demo" / "photos"   # the team's hand-written demo p
 KG_PER_ROLL_RANGE = (8.0, 45.0)          # PLACEHOLDER: a plausible fabric roll weight (research ask 31)
 MAX_WORKERS_PER_FACTORY = 5000           # PLACEHOLDER: above this a worker count is flagged, not dropped
 FABRIC_OVER_RECEIPT_PCT = 0.10           # PLACEHOLDER: received above booking by more than this is flagged
+# D44: delivery-order intake (text-layer PDFs; DOCS_PROPOSAL §b, §c)
+DOC_DIR = ROOT / "data" / "demo" / "docs"  # the anonymised delivery orders (S01-S10); the only documents in the demo
+DOC_MAX_BYTES = 10 * 1024 * 1024         # one uploaded PDF
+DOC_MAX_PAGES = 20
+DOC_MIN_TEXT_CHARS = 200                 # less text than this: a scan without a text layer (no OCR here)
+DOC_TIME_LIMIT_S = 60                    # the visitor is told it is too slow after this
+DOC_RATE_OUTLIER_PCT = 0.50              # ASSUMPTION: a fabric rate this far from other styles' median (same range) is flagged
+DOC_KG_TOLERANCE = 0.05                  # kg rounding allowed when net and booking are checked (document rounds to 2 decimals)
 LLM_TEMPERATURE = 0.0
 LLM_SEED = 42
 LLM_MODE_ENV = "BUNON_LLM_MODE"  # "offline" (default: cache only) or "live"

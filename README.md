@@ -45,6 +45,25 @@ Factory funnel (real Open Supply Hub data): 3,214 → 3,196 open → 1,748 make 
 
 ## Run locally
 
+### The new app in one step (Windows)
+
+From the project folder, double-click **`run_local.bat`** or run it in a terminal:
+
+```
+run_local.bat
+```
+
+It opens **http://localhost:8080** in your browser when the app is ready. What it does:
+
+1. activates `.venv` (create it once first, see below) and installs the API's packages if they are missing;
+2. builds the front end if `frontend/dist` is missing (needs Node.js 22; `run_local.bat rebuild` forces a rebuild after changing `frontend/`);
+3. builds the demo snapshot `data/engine_snapshot.pkl` if it is missing or was built from other code (about a minute), so the demo path answers at once;
+4. starts the server (the API under `/api`, the app at `/`) and opens the browser.
+
+Stop it with **Ctrl+C**, then answer `Y` to "Terminate batch job". Another port: `set BUNON_PORT=9000` before running it. The first run takes about two minutes; later runs start in a few seconds.
+
+### Everything by hand
+
 ```bash
 python -m venv .venv
 .venv\Scripts\activate          # Windows; use `source .venv/bin/activate` elsewhere

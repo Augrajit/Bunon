@@ -3,6 +3,7 @@ temporary store), so every engine result it needs is computed once, then save th
 at boot (BUNON_ENGINE_SNAPSHOT), so a host with little CPU does not recompute the demo.
 
     .venv/Scripts/python.exe -m api.snapshot data/engine_snapshot.pkl
+    .venv/Scripts/python.exe -m api.snapshot --if-stale data/engine_snapshot.pkl   # only if missing or out of date
 """
 from __future__ import annotations
 
@@ -75,5 +76,18 @@ def main(out: str) -> None:
     print(f"snapshot {out}: {n} cached results in {time.time() - t0:.0f} s")
 
 
+def is_current(path: str) -> bool:
+    """True if the snapshot exists and was built from this code and data (the check the server makes at boot)."""
+    from bunon import flow as fl
+    return fl.Engine().load(path)
+
+
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "data/engine_snapshot.pkl")
+    # python -m api.snapshot [PATH]               build the snapshot
+    # python -m api.snapshot --if-stale [PATH]    build it only if missing or built from other code (run_local.bat)
+    args = [a for a in sys.argv[1:] if a != "--if-stale"]
+    target = args[0] if args else "data/engine_snapshot.pkl"
+    if "--if-stale" in sys.argv[1:] and is_current(target):
+        print(f"snapshot {target}: up to date")
+    else:
+        main(target)

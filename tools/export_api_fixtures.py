@@ -60,6 +60,8 @@ def main() -> None:
     go("get", f"/orders/{oid}/offers")
     go("get", f"/orders/{oid}/split")
     go("post", f"/orders/{oid}/decisions", "Merchandiser", json={"step": "split", "decision": "approved"})
+    go("get", f"/orders/{oid}/fabric")
+    go("get", "/demo/photos")
     go("post", f"/orders/{oid}/advance", "Production manager", json={"to": "update"})
     snaps["GET /orders@follow_up"] = go("get", "/orders")
     u = go("get", f"/orders/{oid}/updates")

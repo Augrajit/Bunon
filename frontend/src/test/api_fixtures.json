@@ -2,6 +2,7 @@
  "GET /demo/email": {
   "text": "From: Merchandising, Halvardine Kids (fictional buyer for this demo)\nSubject: Programme NK-2701 kids' tees - confirmation of terms\n\nDear Team,\n\nFurther to our call, please find below the terms for programme NK-2701. The delivery orders for each style are attached.\n\nProduct: kids' boyfriend and screen-print T-shirts, sizes 4/6X and 7/16, prepacks of 6\nQuantity: 16,800 pcs in total, across 10 styles (see the attached delivery orders)\nFabric: cotton spandex\nQuality: final inspection at AQL 2.5 (major)\nPrice: USD 2.40 per piece, FOB Chattogram\nDelivery: goods must be ready for ex-factory inspection no later than 31 January 2027. This date is fixed for the vessel booking.\nCompliance: all production units, including any subcontractors, must be RSC-covered or hold a valid amfori BSCI audit. Please share the unit list before cutting.\nLate delivery: a penalty of 5% of FOB value per week of delay applies. If delivery is more than 2 weeks late we reserve the right to cancel the order.\n\nKindly confirm by return.\n\nBest regards,\nMerchandising team\nHalvardine Kids\n"
  },
+ "GET /demo/photos": [],
  "GET /factories/F0882/profile": {
   "eligible_new_entrant": true,
   "factory_id": "F0882",
@@ -2486,6 +2487,7 @@
   "data_as_of": "2026-11-20",
   "llm_mode": "offline",
   "notice": "Prototype. Factories are real but pseudonymous (Open Supply Hub, IDs only); capacity, price and delivery history are synthetic (seed 42); factory messages are simulated, written by the developer.",
+  "photo_reading": false,
   "story_start": "2027-01-03",
   "streamlit_backup": "https://buunon.streamlit.app/"
  },
@@ -2526,6 +2528,102 @@
     "source": "cache",
     "suggested": "factory",
     "suggested_label": "the factory's side"
+   }
+  ]
+ },
+ "GET /orders/{id}/fabric": {
+  "needed_by_day": 2,
+  "note": "Booked = the approved split's cut pieces x the delivery orders' fabric per piece (with the waste allowance). Fabric is needed when production starts.",
+  "rows": [
+   {
+    "booked_kg": 204.0,
+    "factory_id": "F0288",
+    "last_day": null,
+    "received_kg": 0.0,
+    "rolls": 0,
+    "status": "not received",
+    "style": "S01"
+   },
+   {
+    "booked_kg": 185.6,
+    "factory_id": "F0288",
+    "last_day": null,
+    "received_kg": 0.0,
+    "rolls": 0,
+    "status": "not received",
+    "style": "S02"
+   },
+   {
+    "booked_kg": 158.1,
+    "factory_id": "F1558",
+    "last_day": null,
+    "received_kg": 0.0,
+    "rolls": 0,
+    "status": "not received",
+    "style": "S03"
+   },
+   {
+    "booked_kg": 122.4,
+    "factory_id": "F0288",
+    "last_day": null,
+    "received_kg": 0.0,
+    "rolls": 0,
+    "status": "not received",
+    "style": "S04"
+   },
+   {
+    "booked_kg": 71.4,
+    "factory_id": "F0288",
+    "last_day": null,
+    "received_kg": 0.0,
+    "rolls": 0,
+    "status": "not received",
+    "style": "S05"
+   },
+   {
+    "booked_kg": 204.0,
+    "factory_id": "F1558",
+    "last_day": null,
+    "received_kg": 0.0,
+    "rolls": 0,
+    "status": "not received",
+    "style": "S06"
+   },
+   {
+    "booked_kg": 204.0,
+    "factory_id": "F1558",
+    "last_day": null,
+    "received_kg": 0.0,
+    "rolls": 0,
+    "status": "not received",
+    "style": "S07"
+   },
+   {
+    "booked_kg": 260.1,
+    "factory_id": "F0288",
+    "last_day": null,
+    "received_kg": 0.0,
+    "rolls": 0,
+    "status": "not received",
+    "style": "S08"
+   },
+   {
+    "booked_kg": 164.2,
+    "factory_id": "F1558",
+    "last_day": null,
+    "received_kg": 0.0,
+    "rolls": 0,
+    "status": "not received",
+    "style": "S09"
+   },
+   {
+    "booked_kg": 225.4,
+    "factory_id": "F0288",
+    "last_day": null,
+    "received_kg": 0.0,
+    "rolls": 0,
+    "status": "not received",
+    "style": "S10"
    }
   ]
  },

@@ -123,6 +123,14 @@ export const api = {
   ask: (id: string, question: string) => call<S['AskJobOut']>('POST', `${o(id)}/ask`, {question}),
   askStatus: (id: string, job: string) => call<S['AskJobOut']>('GET', `${o(id)}/ask/${enc(job)}`),
   maths: (id: string) => call<S['MathsOut']>('GET', `${o(id)}/maths`),
+  // D43: photos of a register page or a fabric challan
+  demoPhotos: () => call<S['DemoPhoto'][]>('GET', '/demo/photos', undefined, false),
+  demoPhotoUrl: (name: string) => `${API_URL}/demo/photos/${enc(name)}`,
+  readPhoto: (id: string, b: S['PhotoIn']) => call<S['PhotoJobOut']>('POST', `${o(id)}/photos`, b),
+  photoStatus: (id: string, job: string) => call<S['PhotoJobOut']>('GET', `${o(id)}/photos/${enc(job)}`),
+  registerUpdate: (id: string, b: S['RegisterIn']) => call<S['Ok']>('POST', `${o(id)}/register-update`, b),
+  fabric: (id: string) => call<S['FabricOut']>('GET', `${o(id)}/fabric`),
+  fabricReceipt: (id: string, b: S['ChallanIn']) => call<S['Ok']>('POST', `${o(id)}/fabric-receipts`, b),
   factories: (id?: string) => call<S['FactoriesOut']>('GET', `/factories${id ? `?order_id=${enc(id)}` : ''}`),
   profile: (fid: string) => call<S['ProfileOut']>('GET', `/factories/${enc(fid)}/profile`, undefined, false),
   inbox: (fid: string, id?: string) =>

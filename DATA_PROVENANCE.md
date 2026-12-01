@@ -231,3 +231,10 @@ The material cost is the same at every factory (the exporter supplies it), so it
   - Inter and Instrument Serif were tried in direction d and removed, to avoid copying the reference project's identity.
 - **Design references** (`design/reference/`): screenshots of another project, used only to describe a look. They are git-ignored and never committed or shipped.
 - **Login photo:** confirmed AI-generated (Google AI Studio, by a team member); see §5.
+
+## 11. Photos of handwritten pages (D43)
+
+- **Demo photos** (`data/demo/photos/`, none yet): pages the Bunon team writes by hand for the demo, with **invented** factory and person names, photographed by the team. Labelled simulated in the app. Each has a side file with its document type and factory, and an answer key typed by a person (`<name>.answer.json`) for the accuracy evaluation. Format: `data/demo/photos/README.md`.
+- **Real photos** of registers or challans: never committed, never in `data/demo/photos/`, never sent to the AI on the free tier. They may be read only for local evaluation, on a billing-enabled key, with `tools/eval_photos.py --real`, whose answers are cached in the gitignored `data/private/photo_eval_cache/`.
+- **What is kept:** a reading's cache entry holds the prompt, the photo's SHA-256 and the AI's answer; never the image. Confirmed records keep the photo's SHA-256 so a reading can be traced to its photo.
+

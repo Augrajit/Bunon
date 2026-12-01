@@ -226,6 +226,26 @@ Rules:
 
 **First live run (15 Nov 2026):** "Use no more than three factories and keep new factories under 10%" → `max_factories=3`, `unproven_cap_pct=0.10`. "Don't use F2184 and plan 6 days of slack. Also move the deadline to 27 December." → `excluded_ids=[F2184]`, `planned_slack_days=6`, and the deadline request was returned as **unsupported**. Both were valid on the first call.
 
+### A2i. `photo_v1`: a photo of a register page or a fabric challan (D43)
+
+Sent with one photo (image part first). The model returns, for every field, the value as written, the exact characters on the paper and its own low / medium / high estimate; it must not guess, compute or convert. Code then parses and checks every value (`bunon/photos.py`); a person confirms every field.
+
+```
+You read a PHOTO of a handwritten {production register page | fabric delivery challan} from a garment subcontracting
+factory in Bangladesh. The writing may mix English, Bangla and Banglish, Bangla digits and day-first dates.
+
+For every field return:
+- value: the value as written on the paper (digits as written, the date as written); null if it is not on the paper or
+  you cannot read it. Never guess, never compute, never add or convert anything.
+- as_written: the exact characters on the paper for that field, so a person can compare.
+- confidence: low, medium or high: how sure you are that you read it correctly.
+Copy totals as written even if they do not add up; the checking is done elsewhere.
+{register: date, factory, line, workers present and planned, pieces finished so far, remarks, rows per line or hour |
+ challan: date, challan number, one row per fabric line (style, colour, rolls, kg), totals}
+```
+
+Only on a billing-enabled key (`BUNON_GEMINI_PAID=1`); answers cached by the photo's SHA-256.
+
 ### Version history
 
 | Version | Date | Change |

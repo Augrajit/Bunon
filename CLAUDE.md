@@ -27,6 +27,7 @@ Windows, Python 3.11, venv in `.venv`.
 .venv/Scripts/python.exe -m api.export_openapi             # regenerate api/openapi.json after any API change (a test checks it)
 npm --prefix frontend run gen:api; npm --prefix frontend test; npm --prefix frontend run lint   # front end: types from the contract, Vitest, tsc
 .venv/Scripts/python.exe tools/export_api_fixtures.py      # after an API change: the front-end tests' mocked API (real responses)
+.venv/Scripts/python.exe tools/eval_photos.py              # D43: photo-reading accuracy on data/demo/photos (also warms their cache; needs BUNON_GEMINI_PAID=1 + live)
 ```
 
 No linter or formatter is configured. Tests that need the private raw CSV or name mapping skip on a clean clone (5 skips is normal).

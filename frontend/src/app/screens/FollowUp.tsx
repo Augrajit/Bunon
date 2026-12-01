@@ -2,6 +2,7 @@
 // or typed), the forecast from the engine, the brief "What it means" box, the rescue options with their chance and cost,
 // the messages a person approves, and why the factory is late (AI suggests, a person decides).
 import {useState} from 'react';
+import {PhotoReader} from './PhotoReader';
 import {api, type S} from '../api';
 import {Banner, bdt, bold, Card, ErrorLine, Loaded, n, pct, Simulated, Source, useAction, useApp, useLoad, dayDate} from '../ui';
 
@@ -20,6 +21,7 @@ export function FollowUp({order}: {order: S['OrderOut']}) {
         <Loaded q={updates} what="Reading the updates…">{(u) => <Reports order={order} u={u} />}</Loaded>
         {forecast.data && <Brief id={id} />}
       </div>
+      <RegisterPhoto order={order} />
       {forecast.data && <Rescue order={order} f={forecast.data} />}
       {forecast.data && <Attribution id={id} />}
     </>
@@ -294,5 +296,28 @@ function Attribution({id}: {id: string}) {
         </Card>
       )}
     </Loaded>
+  );
+}
+
+// D43: a page of the factory's own production register, read from a photo (or typed) and confirmed field by field,
+// becomes that factory's daily update. Exporter roles and the floor representative.
+function RegisterPhoto({order}: {order: S['OrderOut']}) {
+  const {role, exporterRoles, floorRole} = useApp();
+  const split = useLoad(() => api.split(order.order_id), [order.order_id]);
+  const meta = useLoad(() => api.meta());
+  const [open, setOpen] = useState(false);
+  if (!exporterRoles.includes(role) && role !== floorRole) return null;
+  const factories = (split.data?.lines ?? []).map((l) => l.factory_id);
+  return (
+    <Card title="A page of the factory's register">
+      <div className="body stack">
+        {!open ? (
+          <div className="row"><span className="note">Has the factory shown you its production register? Read the page from a
+            photo, or type it; you confirm every value before it becomes the factory's update.</span>
+            <button className="secondary" type="button" onClick={() => setOpen(true)}>Add a register page</button></div>
+        ) : <PhotoReader orderId={order.order_id} kind="register" factories={factories} defaultFactory={factories[1] ?? factories[0]}
+                         readingEnabled={!!meta.data?.photo_reading} />}
+      </div>
+    </Card>
   );
 }

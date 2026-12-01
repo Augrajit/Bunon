@@ -187,3 +187,7 @@ footer { padding: 0 32px 28px; font-size: 14px; color: var(--muted); max-width: 
 @media (prefers-reduced-motion: no-preference) { .progress span { transition: width 400ms ease-out; } }
 .steplist { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
 .steplist .now { font-weight: 600; }
+
+/* photo reading (D43): fields the AI was unsure of, or that a check flagged */
+.attention { border-left: 4px solid var(--warn); background: var(--warn-soft); }
+label.attention { padding-left: 8px; }

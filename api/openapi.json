@@ -347,6 +347,87 @@
     "title": "CandidateOut",
     "type": "object"
    },
+   "ChallanIn": {
+    "additionalProperties": false,
+    "properties": {
+     "challan_no": {
+      "default": "",
+      "title": "Challan No",
+      "type": "string"
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "photo_sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo Sha256"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/ChallanRowIn"
+      },
+      "minItems": 1,
+      "title": "Rows",
+      "type": "array"
+     }
+    },
+    "required": [
+     "factory_id",
+     "date",
+     "rows"
+    ],
+    "title": "ChallanIn",
+    "type": "object"
+   },
+   "ChallanRowIn": {
+    "additionalProperties": false,
+    "properties": {
+     "colour": {
+      "default": "",
+      "title": "Colour",
+      "type": "string"
+     },
+     "kg": {
+      "exclusiveMinimum": 0.0,
+      "title": "Kg",
+      "type": "number"
+     },
+     "rolls": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rolls"
+     },
+     "style": {
+      "title": "Style",
+      "type": "string"
+     }
+    },
+    "required": [
+     "style",
+     "kg"
+    ],
+    "title": "ChallanRowIn",
+    "type": "object"
+   },
    "ChoiceIn": {
     "additionalProperties": false,
     "properties": {
@@ -630,6 +711,51 @@
      "disputed"
     ],
     "title": "Delay",
+    "type": "object"
+   },
+   "DemoPhoto": {
+    "additionalProperties": false,
+    "properties": {
+     "factory_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Factory Id"
+     },
+     "kind": {
+      "enum": [
+       "register",
+       "challan"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "simulated": {
+      "title": "Simulated",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name",
+     "kind",
+     "factory_id",
+     "label",
+     "simulated"
+    ],
+    "title": "DemoPhoto",
     "type": "object"
    },
    "DisputeIn": {
@@ -941,6 +1067,84 @@
      "avg_days_late"
     ],
     "title": "ExporterRecord",
+    "type": "object"
+   },
+   "FabricOut": {
+    "additionalProperties": false,
+    "properties": {
+     "needed_by_day": {
+      "title": "Needed By Day",
+      "type": "integer"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/FabricRow"
+      },
+      "title": "Rows",
+      "type": "array"
+     }
+    },
+    "required": [
+     "rows",
+     "needed_by_day",
+     "note"
+    ],
+    "title": "FabricOut",
+    "type": "object"
+   },
+   "FabricRow": {
+    "additionalProperties": false,
+    "properties": {
+     "booked_kg": {
+      "title": "Booked Kg",
+      "type": "number"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "last_day": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Day"
+     },
+     "received_kg": {
+      "title": "Received Kg",
+      "type": "number"
+     },
+     "rolls": {
+      "title": "Rolls",
+      "type": "integer"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "style": {
+      "title": "Style",
+      "type": "string"
+     }
+    },
+    "required": [
+     "style",
+     "factory_id",
+     "booked_kg",
+     "received_kg",
+     "rolls",
+     "last_day",
+     "status"
+    ],
+    "title": "FabricRow",
     "type": "object"
    },
    "FactoriesOut": {
@@ -1874,6 +2078,12 @@
       "title": "Notice",
       "type": "string"
      },
+     "photo_reading": {
+      "default": false,
+      "description": "Photos may be sent to the AI (a paid key is declared on this server)",
+      "title": "Photo Reading",
+      "type": "boolean"
+     },
      "story_start": {
       "title": "Story Start",
       "type": "string"
@@ -2329,6 +2539,261 @@
      "status"
     ],
     "title": "ParsedField",
+    "type": "object"
+   },
+   "PhotoField": {
+    "additionalProperties": false,
+    "properties": {
+     "ai_estimate": {
+      "anyOf": [
+       {
+        "enum": [
+         "low",
+         "medium",
+         "high"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The AI's own estimate, not a measured confidence",
+      "title": "Ai Estimate"
+     },
+     "as_written": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Written"
+     },
+     "attention": {
+      "title": "Attention",
+      "type": "boolean"
+     },
+     "blocking": {
+      "title": "Blocking",
+      "type": "boolean"
+     },
+     "checks": {
+      "description": "What the code found (ranges, totals, the order's styles and dates)",
+      "items": {
+       "type": "string"
+      },
+      "title": "Checks",
+      "type": "array"
+     },
+     "kind": {
+      "enum": [
+       "int",
+       "float",
+       "date",
+       "text"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     }
+    },
+    "required": [
+     "name",
+     "label",
+     "kind",
+     "value",
+     "as_written",
+     "ai_estimate",
+     "checks",
+     "blocking",
+     "attention"
+    ],
+    "title": "PhotoField",
+    "type": "object"
+   },
+   "PhotoIn": {
+    "additionalProperties": false,
+    "properties": {
+     "demo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "A demo photo's name (data/demo/photos/), instead of an upload",
+      "title": "Demo"
+     },
+     "factory_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Factory Id"
+     },
+     "image_base64": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The photo, base64 (JPEG, PNG, WEBP or HEIC; at most 8 MB)",
+      "title": "Image Base64"
+     },
+     "kind": {
+      "enum": [
+       "register",
+       "challan"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "mime": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mime"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "PhotoIn",
+    "type": "object"
+   },
+   "PhotoJobOut": {
+    "additionalProperties": false,
+    "properties": {
+     "elapsed_s": {
+      "title": "Elapsed S",
+      "type": "number"
+     },
+     "fields": {
+      "items": {
+       "$ref": "#/components/schemas/PhotoField"
+      },
+      "title": "Fields",
+      "type": "array"
+     },
+     "job_id": {
+      "title": "Job Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "register",
+       "challan"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "limit_s": {
+      "title": "Limit S",
+      "type": "number"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "rows": {
+      "items": {
+       "items": {
+        "$ref": "#/components/schemas/PhotoField"
+       },
+       "type": "array"
+      },
+      "title": "Rows",
+      "type": "array"
+     },
+     "sha256": {
+      "title": "Sha256",
+      "type": "string"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     },
+     "status": {
+      "enum": [
+       "running",
+       "done",
+       "timeout",
+       "error",
+       "disabled",
+       "unavailable"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "job_id",
+     "status",
+     "kind",
+     "sha256",
+     "elapsed_s",
+     "limit_s",
+     "source",
+     "message",
+     "fields",
+     "rows"
+    ],
+    "title": "PhotoJobOut",
     "type": "object"
    },
    "PlanCompare": {
@@ -3044,6 +3509,77 @@
      "payment_term_days"
     ],
     "title": "RecordOut",
+    "type": "object"
+   },
+   "RegisterIn": {
+    "additionalProperties": false,
+    "properties": {
+     "date": {
+      "description": "ISO date of the register page",
+      "title": "Date",
+      "type": "string"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "line": {
+      "default": "",
+      "title": "Line",
+      "type": "string"
+     },
+     "notes": {
+      "default": "",
+      "title": "Notes",
+      "type": "string"
+     },
+     "photo_sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo Sha256"
+     },
+     "pieces_done": {
+      "minimum": 0.0,
+      "title": "Pieces Done",
+      "type": "integer"
+     },
+     "workers_planned": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workers Planned"
+     },
+     "workers_present": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workers Present"
+     }
+    },
+    "required": [
+     "factory_id",
+     "date",
+     "pieces_done"
+    ],
+    "title": "RegisterIn",
     "type": "object"
    },
    "RescueMsg": {
@@ -4127,6 +4663,85 @@
      }
     },
     "summary": "Demo Email"
+   }
+  },
+  "/demo/photos": {
+   "get": {
+    "operationId": "demo_photos_demo_photos_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DemoPhoto"
+         },
+         "title": "Response Demo Photos Demo Photos Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     }
+    },
+    "summary": "Demo Photos"
+   }
+  },
+  "/demo/photos/{name}": {
+   "get": {
+    "operationId": "demo_photo_demo_photos__name__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Demo Photo"
    }
   },
   "/factories": {
@@ -5670,6 +6285,173 @@
     "summary": "Decide"
    }
   },
+  "/orders/{order_id}/fabric": {
+   "get": {
+    "operationId": "fabric_orders__order_id__fabric_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FabricOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fabric"
+   }
+  },
+  "/orders/{order_id}/fabric-receipts": {
+   "post": {
+    "description": "Save a fabric challan the person confirmed (from a photo or typed).",
+    "operationId": "fabric_receipt_orders__order_id__fabric_receipts_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChallanIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fabric Receipt"
+   }
+  },
   "/orders/{order_id}/floor-report": {
    "post": {
     "operationId": "floor_report_orders__order_id__floor_report_post",
@@ -6228,6 +7010,182 @@
      }
     },
     "summary": "Payments"
+   }
+  },
+  "/orders/{order_id}/photos": {
+   "post": {
+    "description": "Read a photo of a register page or a fabric challan (D43). The fields come back for a person to confirm or\ncorrect; nothing is saved here. Poll GET .../photos/{job_id} while the status is running.",
+    "operationId": "read_photo_orders__order_id__photos_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PhotoIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PhotoJobOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Read Photo"
+   }
+  },
+  "/orders/{order_id}/photos/{job_id}": {
+   "get": {
+    "operationId": "photo_status_orders__order_id__photos__job_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PhotoJobOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Photo Status"
    }
   },
   "/orders/{order_id}/plan": {
@@ -6800,6 +7758,95 @@
      }
     },
     "summary": "Record"
+   }
+  },
+  "/orders/{order_id}/register-update": {
+   "post": {
+    "description": "Save a register page the person confirmed (from a photo or typed) as the factory's daily update.",
+    "operationId": "register_update_orders__order_id__register_update_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RegisterIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Register Update"
    }
   },
   "/orders/{order_id}/rescue": {

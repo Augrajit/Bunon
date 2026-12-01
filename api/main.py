@@ -157,7 +157,8 @@ def _calibration() -> M.Calibration:
 @app.get("/meta", response_model=M.Meta)
 def meta():
     return M.Meta(notice=NOTICE, data_as_of=C.DATA_AS_OF.isoformat(), story_start=C.AS_OF.isoformat(),
-                  llm_mode=llm.current_mode(), calibration=_calibration(), streamlit_backup=STREAMLIT_BACKUP)
+                  llm_mode=llm.current_mode(), calibration=_calibration(), streamlit_backup=STREAMLIT_BACKUP,
+                  photo_reading=llm.photo_reading_enabled())
 
 
 # --- intake ---------------------------------------------------------------------------------------------------------
@@ -568,6 +569,111 @@ def payments(order_id: str, c: Ctx = Depends(ctx)):
     for d in unpaid:
         c.book.record_payment(oid, d["factory_id"], role)
     return M.Ok(detail=f"payment recorded for {len(unpaid)} factories")
+
+
+# --- photos of a register page or a fabric challan (D43) ----------------------------------------------------------------
+
+PHOTO_MESSAGES = {
+    "disabled": "Photo reading is not enabled on this server (it needs a paid Gemini key). Type the values instead.",
+    "unavailable": "This photo has no stored reading and the AI is not available here. Type the values instead.",
+    "timeout": f"The photo is taking longer than {C.PHOTO_TIME_LIMIT_S} s: too slow on this server. It keeps reading "
+               "in the background; check again in a minute, or type the values.",
+}
+
+
+@app.get("/demo/photos", response_model=list[M.DemoPhoto])
+def demo_photos():
+    return [M.DemoPhoto(**p) for p in fl.demo_photos()]
+
+
+@app.get("/demo/photos/{name}")
+def demo_photo(name: str):
+    from fastapi.responses import Response
+    try:
+        data, mime = fl.demo_photo_bytes(name)
+    except ValueError:
+        raise HTTPException(404, "no such demo photo")
+    return Response(content=data, media_type=mime, headers={"Cache-Control": "max-age=3600"})
+
+
+def _pf(f) -> M.PhotoField:
+    return M.PhotoField(name=f.name, label=f.label, kind=f.kind, value=f.value, as_written=f.as_written,
+                        ai_estimate=f.ai_estimate, checks=list(f.checks), blocking=f.blocking, attention=f.attention)
+
+
+def _photo_out(job) -> M.PhotoJobOut:
+    from bunon import photos as ph
+    status = job.status()
+    r = job.reading
+    fields = [_pf(f) for f in (r.fields if r else ph.blank_fields(job.kind))]
+    rows = [[_pf(f) for f in row] for row in (r.rows if r else [])]
+    msg = PHOTO_MESSAGES.get(status)
+    if status == "error":
+        msg = f"Something went wrong: {job.error}. Try again, or type the values."
+    return M.PhotoJobOut(job_id=job.id, status=status, kind=job.kind, sha256=job.sha256,
+                         elapsed_s=round((job.finished or time.time()) - job.started, 1), limit_s=C.PHOTO_TIME_LIMIT_S,
+                         source=r.source if r else None, message=msg, fields=fields, rows=rows)
+
+
+@app.post("/orders/{order_id}/photos", response_model=M.PhotoJobOut)
+def read_photo(order_id: str, body: M.PhotoIn, c: Ctx = Depends(ctx)):
+    """Read a photo of a register page or a fabric challan (D43). The fields come back for a person to confirm or
+    correct; nothing is saved here. Poll GET .../photos/{job_id} while the status is running."""
+    import base64
+    oid = _order(c, order_id)
+    c.need_role()
+    if body.demo:
+        try:
+            image, mime = fl.demo_photo_bytes(body.demo)
+        except ValueError:
+            raise HTTPException(404, "no such demo photo")
+    else:
+        if not body.image_base64 or not body.mime:
+            raise HTTPException(422, "send a demo photo's name, or image_base64 and mime")
+        try:
+            image = base64.b64decode(body.image_base64, validate=True)
+        except ValueError:
+            raise HTTPException(422, "image_base64 is not valid base64")
+        mime = body.mime
+    session = c.session
+    job = fl.read_photo(ENGINE, c.book, oid, session, body.kind, image, mime, body.factory_id,
+                        lambda: (llm.set_visitor(session), LLMClient())[1])
+    return _photo_out(job)
+
+
+@app.get("/orders/{order_id}/photos/{job_id}", response_model=M.PhotoJobOut)
+def photo_status(order_id: str, job_id: str, c: Ctx = Depends(ctx)):
+    _order(c, order_id)
+    job = fl.photo_job(ENGINE, job_id, c.session)
+    if job is None:
+        raise HTTPException(404, "no such photo in this session")
+    return _photo_out(job)
+
+
+@app.post("/orders/{order_id}/register-update", response_model=M.Ok)
+def register_update(order_id: str, body: M.RegisterIn, c: Ctx = Depends(ctx)):
+    """Save a register page the person confirmed (from a photo or typed) as the factory's daily update."""
+    uid = c.book.register_update(_order(c, order_id), body.factory_id, body.pieces_done, body.workers_present,
+                                 body.workers_planned, body.line, body.notes, c.need_role(),
+                                 date.fromisoformat(body.date), body.photo_sha256)
+    return M.Ok(detail=f"register page saved ({uid.split(':')[-1]})")
+
+
+@app.get("/orders/{order_id}/fabric", response_model=M.FabricOut)
+def fabric(order_id: str, c: Ctx = Depends(ctx)):
+    oid = _order(c, order_id)
+    return M.FabricOut(rows=[M.FabricRow(**r) for r in fl.fabric_view(ENGINE, c.book, oid)], needed_by_day=lp.REPLY_DAY,
+                       note="Booked = the approved split's cut pieces x the delivery orders' fabric per piece (with the "
+                            "waste allowance). Fabric is needed when production starts.")
+
+
+@app.post("/orders/{order_id}/fabric-receipts", response_model=M.Ok)
+def fabric_receipt(order_id: str, body: M.ChallanIn, c: Ctx = Depends(ctx)):
+    """Save a fabric challan the person confirmed (from a photo or typed)."""
+    n = c.book.record_fabric_receipt(_order(c, order_id), body.factory_id, date.fromisoformat(body.date),
+                                     body.challan_no, [r.model_dump() for r in body.rows], c.need_role(),
+                                     body.photo_sha256)
+    return M.Ok(detail=f"{n} line(s) of fabric received")
 
 
 # --- ratings (D37) ---------------------------------------------------------------------------------------------------

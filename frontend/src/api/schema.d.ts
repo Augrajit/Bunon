@@ -21,6 +21,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/demo/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Demo Photos */
+        get: operations["demo_photos_demo_photos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/demo/photos/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Demo Photo */
+        get: operations["demo_photo_demo_photos__name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/factories": {
         parameters: {
             query?: never;
@@ -333,6 +367,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orders/{order_id}/fabric": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fabric */
+        get: operations["fabric_orders__order_id__fabric_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order_id}/fabric-receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fabric Receipt
+         * @description Save a fabric challan the person confirmed (from a photo or typed).
+         */
+        post: operations["fabric_receipt_orders__order_id__fabric_receipts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orders/{order_id}/floor-report": {
         parameters: {
             query?: never;
@@ -452,6 +523,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orders/{order_id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Photo
+         * @description Read a photo of a register page or a fabric challan (D43). The fields come back for a person to confirm or
+         *     correct; nothing is saved here. Poll GET .../photos/{job_id} while the status is running.
+         */
+        post: operations["read_photo_orders__order_id__photos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order_id}/photos/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Photo Status */
+        get: operations["photo_status_orders__order_id__photos__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orders/{order_id}/plan": {
         parameters: {
             query?: never;
@@ -533,6 +642,26 @@ export interface paths {
         get: operations["record_orders__order_id__record_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order_id}/register-update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register Update
+         * @description Save a register page the person confirmed (from a photo or typed) as the factory's daily update.
+         */
+        post: operations["register_update_orders__order_id__register_update_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -876,6 +1005,36 @@ export interface components {
             /** Workers */
             workers: number;
         };
+        /** ChallanIn */
+        ChallanIn: {
+            /**
+             * Challan No
+             * @default
+             */
+            challan_no: string;
+            /** Date */
+            date: string;
+            /** Factory Id */
+            factory_id: string;
+            /** Photo Sha256 */
+            photo_sha256?: string | null;
+            /** Rows */
+            rows: components["schemas"]["ChallanRowIn"][];
+        };
+        /** ChallanRowIn */
+        ChallanRowIn: {
+            /**
+             * Colour
+             * @default
+             */
+            colour: string;
+            /** Kg */
+            kg: number;
+            /** Rolls */
+            rolls?: number | null;
+            /** Style */
+            style: string;
+        };
         /** ChoiceIn */
         ChoiceIn: {
             /** Kind */
@@ -967,6 +1126,22 @@ export interface components {
             suggested: string | null;
             /** Suggested Label */
             suggested_label: string | null;
+        };
+        /** DemoPhoto */
+        DemoPhoto: {
+            /** Factory Id */
+            factory_id: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "register" | "challan";
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+            /** Simulated */
+            simulated: boolean;
         };
         /** DisputeIn */
         DisputeIn: {
@@ -1062,6 +1237,32 @@ export interface components {
             on_time_rate: number | null;
             /** Payments */
             payments: number;
+        };
+        /** FabricOut */
+        FabricOut: {
+            /** Needed By Day */
+            needed_by_day: number;
+            /** Note */
+            note: string;
+            /** Rows */
+            rows: components["schemas"]["FabricRow"][];
+        };
+        /** FabricRow */
+        FabricRow: {
+            /** Booked Kg */
+            booked_kg: number;
+            /** Factory Id */
+            factory_id: string;
+            /** Last Day */
+            last_day: number | null;
+            /** Received Kg */
+            received_kg: number;
+            /** Rolls */
+            rolls: number;
+            /** Status */
+            status: string;
+            /** Style */
+            style: string;
         };
         /** FactoriesOut */
         FactoriesOut: {
@@ -1380,6 +1581,12 @@ export interface components {
             llm_mode: "offline" | "live";
             /** Notice */
             notice: string;
+            /**
+             * Photo Reading
+             * @description Photos may be sent to the AI (a paid key is declared on this server)
+             * @default false
+             */
+            photo_reading: boolean;
             /** Story Start */
             story_start: string;
             /** Streamlit Backup */
@@ -1513,6 +1720,87 @@ export interface components {
             status: "ok" | "missing" | "rejected";
             /** Value */
             value: string | null;
+        };
+        /** PhotoField */
+        PhotoField: {
+            /**
+             * Ai Estimate
+             * @description The AI's own estimate, not a measured confidence
+             */
+            ai_estimate: ("low" | "medium" | "high") | null;
+            /** As Written */
+            as_written: string | null;
+            /** Attention */
+            attention: boolean;
+            /** Blocking */
+            blocking: boolean;
+            /**
+             * Checks
+             * @description What the code found (ranges, totals, the order's styles and dates)
+             */
+            checks: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "int" | "float" | "date" | "text";
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+            /** Value */
+            value: number | string | null;
+        };
+        /** PhotoIn */
+        PhotoIn: {
+            /**
+             * Demo
+             * @description A demo photo's name (data/demo/photos/), instead of an upload
+             */
+            demo?: string | null;
+            /** Factory Id */
+            factory_id?: string | null;
+            /**
+             * Image Base64
+             * @description The photo, base64 (JPEG, PNG, WEBP or HEIC; at most 8 MB)
+             */
+            image_base64?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "register" | "challan";
+            /** Mime */
+            mime?: string | null;
+        };
+        /** PhotoJobOut */
+        PhotoJobOut: {
+            /** Elapsed S */
+            elapsed_s: number;
+            /** Fields */
+            fields: components["schemas"]["PhotoField"][];
+            /** Job Id */
+            job_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "register" | "challan";
+            /** Limit S */
+            limit_s: number;
+            /** Message */
+            message: string | null;
+            /** Rows */
+            rows: components["schemas"]["PhotoField"][][];
+            /** Sha256 */
+            sha256: string;
+            /** Source */
+            source: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done" | "timeout" | "error" | "disabled" | "unavailable";
         };
         /** PlanCompare */
         PlanCompare: {
@@ -1758,6 +2046,34 @@ export interface components {
             factories: components["schemas"]["TrackRow"][];
             /** Payment Term Days */
             payment_term_days: number;
+        };
+        /** RegisterIn */
+        RegisterIn: {
+            /**
+             * Date
+             * @description ISO date of the register page
+             */
+            date: string;
+            /** Factory Id */
+            factory_id: string;
+            /**
+             * Line
+             * @default
+             */
+            line: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Photo Sha256 */
+            photo_sha256?: string | null;
+            /** Pieces Done */
+            pieces_done: number;
+            /** Workers Planned */
+            workers_planned?: number | null;
+            /** Workers Present */
+            workers_present?: number | null;
         };
         /** RescueMsg */
         RescueMsg: {
@@ -2118,6 +2434,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Computing"];
+                };
+            };
+        };
+    };
+    demo_photos_demo_photos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoPhoto"][];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+        };
+    };
+    demo_photo_demo_photos__name__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -3022,6 +3407,100 @@ export interface operations {
             };
         };
     };
+    fabric_orders__order_id__fabric_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 32-hex visitor id from POST /session */
+                "x-bunon-session": string;
+                /** @description Demo role (GET /meta lists them) */
+                "x-bunon-role"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FabricOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fabric_receipt_orders__order_id__fabric_receipts_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 32-hex visitor id from POST /session */
+                "x-bunon-session": string;
+                /** @description Demo role (GET /meta lists them) */
+                "x-bunon-role"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChallanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     floor_report_orders__order_id__floor_report_post: {
         parameters: {
             query?: never;
@@ -3319,6 +3798,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_photo_orders__order_id__photos_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 32-hex visitor id from POST /session */
+                "x-bunon-session": string;
+                /** @description Demo role (GET /meta lists them) */
+                "x-bunon-role"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhotoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoJobOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    photo_status_orders__order_id__photos__job_id__get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 32-hex visitor id from POST /session */
+                "x-bunon-session": string;
+                /** @description Demo role (GET /meta lists them) */
+                "x-bunon-role"?: string | null;
+            };
+            path: {
+                order_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoJobOut"];
                 };
             };
             /** @description Still computing: ask again (D41) */
@@ -3646,6 +4220,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecordOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    register_update_orders__order_id__register_update_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 32-hex visitor id from POST /session */
+                "x-bunon-session": string;
+                /** @description Demo role (GET /meta lists them) */
+                "x-bunon-role"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
             /** @description Still computing: ask again (D41) */

@@ -109,6 +109,21 @@ class Provider(Protocol):
     def generate_json(self, prompt: str, json_schema: dict) -> str: ...
 
 
+class PaidTierRequired(CacheMiss):
+    """D43: a photo would go to Gemini, but this server has not declared a paid (billing-enabled) key. On the free tier
+    Google may use submitted images to improve its products and people may review them, so photos are never sent
+    there. Set BUNON_GEMINI_PAID=1 only once billing is on. Cached photo answers still replay."""
+
+
+def photo_reading_enabled() -> bool:
+    _load_dotenv()
+    return os.environ.get(C.GEMINI_PAID_ENV, "") == "1"
+
+
+def image_digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
 def _load_dotenv(path: Path = C.ROOT / ".env") -> None:
     """Minimal .env loader (KEY=VALUE lines). Never prints values; never overrides real env vars."""
     if not path.exists():
@@ -157,6 +172,23 @@ class GeminiProvider:
                     time.sleep(self.RETRY_WAITS[attempt])
                     continue
                 raise LLMError(f"{type(e).__name__}: {e}") from e
+        if not resp.text:
+            raise LLMError("empty response")
+        return resp.text
+
+    def generate_json_with_images(self, prompt: str, json_schema: dict, images: list[tuple[bytes, str]]) -> str:
+        """D43: the same JSON call with photos before the text (google-genai types.Part.from_bytes, high media
+        resolution for handwriting). Inline images: the whole request must stay under 20 MB (Gemini docs, 1 Dec 2026)."""
+        from google.genai import types
+        parts = [types.Part.from_bytes(data=data, mime_type=mime, media_resolution="MEDIA_RESOLUTION_HIGH")
+                 for data, mime in images]
+        try:
+            resp = self._client.models.generate_content(
+                model=self.model, contents=[*parts, prompt],
+                config={"response_mime_type": "application/json", "response_json_schema": json_schema,
+                        "temperature": C.LLM_TEMPERATURE, "seed": C.LLM_SEED})
+        except Exception as e:
+            raise LLMError(f"{type(e).__name__}: {e}") from e
         if not resp.text:
             raise LLMError("empty response")
         return resp.text
@@ -274,6 +306,36 @@ class LLMClient:
 
     def tool_session(self, system: str, question: str, declarations: list[dict]):
         return self._provider_or_create().start_tools(system, question, declarations)
+
+    def complete_json_images(self, task: str, prompt_version: str, prompt: str, images: list[tuple[bytes, str]],
+                             schema: type[T]) -> tuple[T, CallMeta, str]:
+        """D43: complete_json with photos. The cache key covers the prompt and each photo's SHA-256 (never the photo),
+        so a demo photo replays offline. A live call needs BUNON_GEMINI_PAID=1 (PaidTierRequired otherwise)."""
+        digests = [image_digest(d) for d, _ in images]
+        keyed = prompt + "\n[images sha256] " + ",".join(digests)
+        key = self.cache_key(task, prompt_version, keyed)
+        path = self.cache_dir / f"{key}.json"
+        meta = lambda src: CallMeta(src, self.provider_name, self.model, task, prompt_version, key)  # noqa: E731
+        if path.exists():
+            raw = json.loads(path.read_text(encoding="utf-8"))["raw"]
+            return schema.model_validate_json(raw), meta("cache"), raw
+        if self.mode == "offline":
+            raise CacheMiss(f"{task}/{prompt_version}: no cached answer for this photo")
+        if self._provider is None and not photo_reading_enabled():
+            raise PaidTierRequired("photo reading not enabled on this server (no paid Gemini key declared)")
+        self.spend()
+        raw = self._provider_or_create().generate_json_with_images(prompt, schema.model_json_schema(), images)
+        self.calls += 1
+        try:
+            parsed = schema.model_validate_json(raw)
+        except ValidationError as e:
+            raise LLMError(f"schema mismatch: {e.error_count()} errors") from e
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({
+            "task": task, "prompt_version": prompt_version, "provider": self.provider_name, "model": self.model,
+            "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "prompt": prompt,
+            "images_sha256": digests, "raw": raw}, ensure_ascii=False, indent=1), encoding="utf-8")
+        return parsed, meta("live"), raw
 
     def complete_json(self, task: str, prompt_version: str, prompt: str, schema: type[T],
                       refresh: bool = False) -> tuple[T, CallMeta, str]:

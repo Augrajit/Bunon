@@ -183,6 +183,14 @@ NATIONAL_KEYWORDS = ("nationwide", "national", "country", "across bangladesh", "
 # emails, pseudonymous IDs and synthetic numbers). SDK: google-genai 3.3.0, generateContent.
 LLM_PROVIDER = "gemini"
 LLM_MODEL = "gemini-3.5-flash-lite"
+# D43: photo reading (handwritten production registers, fabric challans)
+GEMINI_PAID_ENV = "BUNON_GEMINI_PAID"   # "1" only on a billing-enabled key: images never go to the free tier
+PHOTO_MAX_BYTES = 8 * 1024 * 1024       # one photo per request (Gemini inline limit: 20 MB for the whole request)
+PHOTO_TIME_LIMIT_S = 60                  # the visitor is told it is too slow after this
+PHOTO_DIR = ROOT / "data" / "demo" / "photos"   # the team's hand-written demo photos (invented names; simulated)
+KG_PER_ROLL_RANGE = (8.0, 45.0)          # PLACEHOLDER: a plausible fabric roll weight (research ask 31)
+MAX_WORKERS_PER_FACTORY = 5000           # PLACEHOLDER: above this a worker count is flagged, not dropped
+FABRIC_OVER_RECEIPT_PCT = 0.10           # PLACEHOLDER: received above booking by more than this is flagged
 LLM_TEMPERATURE = 0.0
 LLM_SEED = 42
 LLM_MODE_ENV = "BUNON_LLM_MODE"  # "offline" (default: cache only) or "live"

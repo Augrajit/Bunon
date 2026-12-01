@@ -351,6 +351,8 @@ def _require_factory(role: str, what: str) -> None:
 
 
 FACTORY_FORM = "factory_form"  # messages.draft_of for text a factory typed into the app's form (no LLM involved)
+REGISTER_PHOTO = "register_photo"  # D43: a register page confirmed field by field by a person (no LLM reads it again)
+TYPED_SOURCES = (FACTORY_FORM, REGISTER_PHOTO)
 
 
 def settle_decision(decision: str, qty: int | None, delay: int | None, requested: int) -> str:
@@ -579,6 +581,107 @@ class OrderBook:
         self._event(order_id, "offer_reply_received", f"{factory_id} answered in the app: {decision}", role,
                     subject=factory_id)
         return decision
+
+    # --- D43: records confirmed from a photo (or typed): a register page, fabric received ------------------------------
+    def register_update(self, order_id: str, factory_id: str, pieces_done: int, workers_present: int | None,
+                        workers_planned: int | None, line: str, note: str, role: str, register_date: date,
+                        photo_sha256: str | None = None) -> str:
+        """A page of the factory's own production register, read from a photo and CONFIRMED field by field by an
+        exporter role (or the floor representative) in the app, becomes that factory's daily update: the same row the
+        factory's typed form writes, marked as from its register. The forecast and the floor-count check use it as
+        they use any factory update. Nothing reaches here unconfirmed."""
+        if role not in EXPORTER_ROLES and role != FLOOR_REP_ROLE:
+            raise PermissionError(f"only an exporter role or the floor representative confirms a register page (got {role!r})")
+        if factory_id not in self.requests(order_id):
+            raise ValueError(f"{factory_id} has no work on this order")
+        if pieces_done < 0 or (workers_present or 0) < 0 or (workers_planned or 0) < 0:
+            raise ValueError("counts cannot be negative")
+        day = (register_date - C.AS_OF).days
+        if day < 0 or day > self.day(order_id):
+            raise ValueError(f"the register's date ({register_date:%d %b %Y}) is not between the order date and today "
+                             f"(day {self.day(order_id)})")
+        uid = f"{order_id}:register-{factory_id}-day{day}"
+        if any(u["update_id"] == uid for u in self.store.rows("progress_updates", order_id)):
+            raise ValueError(f"a register page for {factory_id} on day {day} is already recorded")
+        att = (f", {workers_present} of {workers_planned} workers present" if workers_present is not None
+               and workers_planned else "")
+        text = (f"Register page{f' ({line.strip()})' if line.strip() else ''}: {pieces_done:,} pieces finished{att}"
+                + (f": {note.strip()}" if note.strip() else ""))
+        self.store.insert("messages", {"msg_id": uid, "order_id": order_id, "factory_id": factory_id,
+                                       "direction": "in", "kind": "progress_update", "author_role": role, "text": text,
+                                       "draft_of": REGISTER_PHOTO, "story_day": day, "is_simulated": 0})
+        self.store.insert("progress_updates", {
+            "update_id": uid, "order_id": order_id, "factory_id": factory_id, "story_day": day, "text": text,
+            "pieces_done_cum": pieces_done, "delay_days": None, "cause_text": note.strip() or None,
+            "quotes": json.dumps({"photo_sha256": photo_sha256}), "parse_status": "register photo, confirmed",
+            "is_simulated": 0, "workers_present": workers_present, "workers_planned": workers_planned,
+            "reporter": "factory"})
+        self._event(order_id, "register_confirmed", f"{factory_id}'s register page for day {day} confirmed: "
+                    f"{pieces_done:,} pieces", role, subject=factory_id, day=self.day(order_id),
+                    payload={"photo_sha256": photo_sha256})
+        return uid
+
+    def record_fabric_receipt(self, order_id: str, factory_id: str, received_date: date, challan_no: str,
+                              rows: list[dict], role: str, photo_sha256: str | None = None) -> int:
+        """Fabric the exporter delivered to a factory, from a challan (typed, or read from a photo and confirmed field
+        by field). One row per style and colour line. Exporter roles only."""
+        _require_exporter(role, "record fabric received")
+        if factory_id not in self.requests(order_id):
+            raise ValueError(f"{factory_id} has no work on this order")
+        if not rows:
+            raise ValueError("a challan needs at least one row")
+        day = (received_date - C.AS_OF).days
+        if day > self.day(order_id):
+            raise ValueError(f"the challan's date ({received_date:%d %b %Y}) is after today (day {self.day(order_id)})")
+        n0 = len(self.store.rows("fabric_receipts", order_id))
+        for i, r in enumerate(rows):
+            kg, rolls = float(r["kg"]), (int(r["rolls"]) if r.get("rolls") is not None else None)
+            if kg <= 0 or (rolls is not None and rolls < 0):
+                raise ValueError("kg must be above 0 and rolls cannot be negative")
+            self.store.insert("fabric_receipts", {
+                "receipt_id": f"{order_id}:fabric-{n0 + i + 1}", "order_id": order_id, "factory_id": factory_id,
+                "received_date": received_date.isoformat(), "story_day": day, "challan_no": challan_no.strip() or None,
+                "style": str(r["style"]).upper(), "colour": (r.get("colour") or "").strip() or None, "rolls": rolls,
+                "kg": kg, "source": "photo, confirmed" if photo_sha256 else "typed", "photo_sha256": photo_sha256,
+                "confirmed_by_role": role})
+        total = sum(float(r["kg"]) for r in rows)
+        self._event(order_id, "fabric_received", f"Fabric to {factory_id}: {total:,.1f} kg in {len(rows)} line(s)"
+                    + (f", challan {challan_no.strip()}" if challan_no.strip() else ""), role, subject=factory_id,
+                    payload={"photo_sha256": photo_sha256})
+        return len(rows)
+
+    def fabric_status(self, order_id: str, booking: dict[str, tuple[str, float]], needed_by_day: int) -> list[dict]:
+        """Fabric received against the delivery orders' booking, per style (code): `booking` maps style -> (factory,
+        booked kg). Short, over (above FABRIC_OVER_RECEIPT_PCT, a placeholder), late (after `needed_by_day`), or on
+        the wrong factory are flagged."""
+        got: dict[str, list[dict]] = {}
+        for r in self.store.rows("fabric_receipts", order_id):
+            got.setdefault(r["style"], []).append(r)
+        out = []
+        for style, (fid, booked) in sorted(booking.items()):
+            rs = got.get(style, [])
+            kg = sum(r["kg"] for r in rs)
+            flags = []
+            if not rs:
+                flags.append("not received")
+            elif kg < booked - 1e-6:
+                flags.append(f"short by {booked - kg:,.1f} kg")
+            elif kg > booked * (1 + C.FABRIC_OVER_RECEIPT_PCT):
+                flags.append(f"{kg - booked:,.1f} kg above the booking")
+            if any(r["story_day"] > needed_by_day for r in rs):
+                flags.append(f"received after day {needed_by_day}")
+            if any(r["factory_id"] != fid for r in rs):
+                flags.append(f"some went to {', '.join(sorted({r['factory_id'] for r in rs if r['factory_id'] != fid}))}, "
+                             f"not {fid}")
+            out.append({"style": style, "factory_id": fid, "booked_kg": round(booked, 1), "received_kg": round(kg, 1),
+                        "rolls": sum(r["rolls"] or 0 for r in rs), "last_day": max((r["story_day"] for r in rs), default=None),
+                        "status": "; ".join(flags) or "received in full"})
+        for style in sorted(set(got) - set(booking)):
+            out.append({"style": style, "factory_id": got[style][0]["factory_id"], "booked_kg": 0.0,
+                        "received_kg": round(sum(r["kg"] for r in got[style]), 1),
+                        "rolls": sum(r["rolls"] or 0 for r in got[style]),
+                        "last_day": max(r["story_day"] for r in got[style]), "status": "not on the plan"})
+        return out
 
     def factory_update(self, order_id: str, factory_id: str, pieces_done: int, delay_days: int, cause_text: str,
                        role: str, workers_present: int | None = None, workers_planned: int | None = None) -> None:

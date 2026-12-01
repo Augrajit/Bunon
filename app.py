@@ -1561,7 +1561,7 @@ def _more_updates(oid: str) -> None:
 
 def _show_update(oid: str, m: dict, qty: dict) -> None:
     """Show one factory's latest update; a scripted one is read by the AI under the quote rule and recorded."""
-    if m["draft_of"] == sv.FACTORY_FORM:  # typed by the factory in its app: used as typed, no AI reading
+    if m["draft_of"] in sv.TYPED_SOURCES:  # typed by the factory, or a confirmed register page: no AI reading
         st.markdown(f"**{m['factory_id']}** (typed in the factory app): “{m['text']}”")
         st.caption("The factory typed these numbers itself, so no AI reading is needed.")
         return

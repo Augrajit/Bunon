@@ -80,6 +80,7 @@ class Engine:
         self._memo: dict[tuple, object] = {}
         self._jobs: dict[tuple, Job] = {}
         self._asks: dict[str, object] = {}
+        self._photos: dict[str, object] = {}
         self.snapshot_loaded = False
         self.snapshot_status = "none"   # none / loaded / missing / version mismatch / unreadable (shown by /health)
         self.wait_s = float(os.environ.get("BUNON_API_WAIT", "3"))
@@ -507,9 +508,10 @@ def updates(engine: Engine, book: sv.OrderBook, oid: str, client) -> dict | None
             latest[m["factory_id"]] = m
     shown = []
     for m in latest.values():
-        if m["draft_of"] == sv.FACTORY_FORM:
+        if m["draft_of"] in sv.TYPED_SOURCES:  # typed by the factory, or a register page a person confirmed
             shown.append({"factory_id": m["factory_id"], "day": m["story_day"], "text": m["text"],
-                          "read_by": "factory", "simulated": None, "fields": [], "notes": [], "usable": True})
+                          "read_by": "factory" if m["draft_of"] == sv.FACTORY_FORM else "register photo",
+                          "simulated": None, "fields": [], "notes": [], "usable": True})
             continue
         r = sv.read_update(m["text"], qty[m["factory_id"]], client)
         if not any(x["update_id"] == m["msg_id"] for x in book.store.rows("progress_updates", oid)):
@@ -714,3 +716,124 @@ def qc_prefill(book: sv.OrderBook, oid: str, fu: FollowUp | None) -> list[dict]:
 def ranked(b: sv.PlanBundle) -> list:
     """Candidates in the interview's order (capacity, workers, capability, quality)."""
     return sorted(b.cands, key=lp.rank_key)
+
+
+# --- D43: photos of a register page or a fabric challan -----------------------------------------------------------------
+
+def _split_point(engine: Engine, book: sv.OrderBook, oid: str):
+    """The approved split (the plan the factories work to), or None before it is approved."""
+    res, _, _, _ = split(engine, book, oid, None)
+    return res.recommended if res is not None and split_approved(book, oid) else None
+
+
+def fabric_booking(engine: Engine, book: sv.OrderBook, oid: str) -> dict[str, tuple[str, float]]:
+    """style -> (factory, fabric booked in kg) from the approved split's cut pieces and the delivery orders' fabric
+    rates (programme.fabric_kg_per_piece, with the waste allowance). Code only."""
+    from bunon import programme as pg
+    pt = _split_point(engine, book, oid)
+    if pt is None:
+        return {}
+    by_style = {s.style_id: s for s in book.order(oid).styles}
+    out = {}
+    for ln in pt.plan.lines:
+        for sid, cut in ln.styles:
+            if sid in by_style:
+                out[sid] = (ln.factory_id, pg.fabric_kg_per_piece(by_style[sid]) * cut)
+    return out
+
+
+def fabric_view(engine: Engine, book: sv.OrderBook, oid: str) -> list[dict]:
+    """Fabric received against the booking, per style; needed by day 2, when production starts (loop.REPLY_DAY)."""
+    return book.fabric_status(oid, fabric_booking(engine, book, oid), lp.REPLY_DAY)
+
+
+def photo_context(engine: Engine, book: sv.OrderBook, oid: str):
+    """What the code checks a photo against: the order's dates, each factory's pieces in the approved plan, and the
+    styles' cut pieces, colours and booked fabric."""
+    from bunon import photos as ph
+    o = book.order(oid)
+    alloc = book.approved_allocation(oid)
+    factories = {ln["factory_id"]: int(ln["qty"]) for ln in alloc["lines"]} if alloc else {}
+    booking = fabric_booking(engine, book, oid)
+    styles = {}
+    for s in o.styles:
+        styles[s.style_id] = (s.qty, tuple(s.colours), booking.get(s.style_id, ("", 0.0))[1])
+    return ph.PhotoContext(C.AS_OF, o.deadline, factories, styles)
+
+
+class PhotoJob:
+    def __init__(self, session: str, kind: str, sha256: str):
+        import secrets
+        self.id, self.session, self.kind, self.sha256 = secrets.token_hex(8), session, kind, sha256
+        self.started, self.finished = time.time(), None
+        self.reading = None
+        self.error: str | None = None
+        self.done = threading.Event()
+
+    def status(self) -> str:
+        if self.done.is_set():
+            if self.error:
+                return "error"
+            return {"disabled": "disabled", "unavailable": "unavailable"}.get(self.reading.source, "done")
+        return "timeout" if time.time() - self.started >= C.PHOTO_TIME_LIMIT_S else "running"
+
+
+def read_photo(engine: Engine, book: sv.OrderBook, oid: str, session: str, kind: str, image: bytes, mime: str,
+               factory_id: str | None, client_factory) -> PhotoJob:
+    """Read a photo in the background (the AI, then the code checks). Returns at once or after a few seconds; poll
+    `photo_job`. Nothing is saved: the person confirms the fields and the app saves through service.py."""
+    from bunon import photos as ph
+    from bunon.llm import image_digest
+    ctx = photo_context(engine, book, oid)
+    job = PhotoJob(session, kind, image_digest(image))
+    with engine._lock:
+        engine._photos[job.id] = job
+        if len(engine._photos) > 100:
+            engine._photos.pop(next(iter(engine._photos)))
+
+    def work():
+        try:
+            job.reading = ph.read_photo(kind, image, mime, ctx, factory_id, client_factory())
+        except Exception as e:  # shown with a retry
+            job.error = str(e) or type(e).__name__
+        finally:
+            job.finished = time.time()
+            job.done.set()
+
+    threading.Thread(target=work, daemon=True, name="bunon-photo").start()
+    job.done.wait(min(engine.wait_s, C.PHOTO_TIME_LIMIT_S))
+    return job
+
+
+def photo_job(engine: Engine, job_id: str, session: str) -> PhotoJob | None:
+    job = getattr(engine, "_photos", {}).get(job_id)
+    return job if job is not None and job.session == session else None
+
+
+def demo_photos() -> list[dict]:
+    """The team's hand-written demo photos (invented names), each with a side file <name>.json:
+    {"kind": "register" | "challan", "factory_id": "F1558", "label": "...", "simulated": true}. Answer keys for the
+    evaluation are <name>.answer.json (tools/eval_photos.py). Real documents are never here."""
+    out = []
+    if not C.PHOTO_DIR.exists():
+        return out
+    for p in sorted(C.PHOTO_DIR.iterdir()):
+        if p.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
+            continue
+        meta = p.with_suffix(".json")
+        m = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else {}
+        out.append({"name": p.name, "kind": m.get("kind", "register"), "factory_id": m.get("factory_id"),
+                    "label": m.get("label", p.stem), "simulated": bool(m.get("simulated", True))})
+    return out
+
+
+def demo_photo_bytes(name: str) -> tuple[bytes, str]:
+    """One demo photo's bytes and type; only files directly in data/demo/photos/ (no paths)."""
+    from pathlib import Path
+    if Path(name).name != name or name.startswith("."):
+        raise ValueError("not a demo photo")
+    p = C.PHOTO_DIR / name
+    if not p.is_file() or p.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
+        raise ValueError("not a demo photo")
+    mime = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}[p.suffix.lower()]
+    return p.read_bytes(), mime

@@ -50,6 +50,7 @@ class Meta(_M):
     llm_mode: Literal["offline", "live"]
     calibration: Calibration
     streamlit_backup: str
+    photo_reading: bool = Field(False, description="Photos may be sent to the AI (a paid key is declared on this server)")
 
 
 # --- intake ---------------------------------------------------------------------------------------------------------
@@ -729,3 +730,88 @@ class AskJobOut(_M):
     steps: list[AskStep]
     answer: AskOut | None
     message: str | None
+
+
+# --- photos (D43) ---------------------------------------------------------------------------------------------------
+
+class DemoPhoto(_M):
+    name: str
+    kind: Literal["register", "challan"]
+    factory_id: str | None
+    label: str
+    simulated: bool
+
+
+class PhotoIn(_M):
+    kind: Literal["register", "challan"]
+    factory_id: str | None = None
+    demo: str | None = Field(None, description="A demo photo's name (data/demo/photos/), instead of an upload")
+    image_base64: str | None = Field(None, description="The photo, base64 (JPEG, PNG, WEBP or HEIC; at most 8 MB)")
+    mime: str | None = None
+
+
+class PhotoField(_M):
+    name: str
+    label: str
+    kind: Literal["int", "float", "date", "text"]
+    value: int | float | str | None
+    as_written: str | None
+    ai_estimate: Literal["low", "medium", "high"] | None = Field(description="The AI's own estimate, not a measured confidence")
+    checks: list[str] = Field(description="What the code found (ranges, totals, the order's styles and dates)")
+    blocking: bool
+    attention: bool
+
+
+class PhotoJobOut(_M):
+    job_id: str
+    status: Literal["running", "done", "timeout", "error", "disabled", "unavailable"]
+    kind: Literal["register", "challan"]
+    sha256: str
+    elapsed_s: float
+    limit_s: float
+    source: str | None
+    message: str | None
+    fields: list[PhotoField]
+    rows: list[list[PhotoField]]
+
+
+class RegisterIn(_M):
+    factory_id: str
+    date: str = Field(description="ISO date of the register page")
+    pieces_done: int = Field(ge=0)
+    workers_present: int | None = Field(None, ge=0)
+    workers_planned: int | None = Field(None, ge=0)
+    line: str = ""
+    notes: str = ""
+    photo_sha256: str | None = None
+
+
+class ChallanRowIn(_M):
+    style: str
+    colour: str = ""
+    rolls: int | None = Field(None, ge=0)
+    kg: float = Field(gt=0)
+
+
+class ChallanIn(_M):
+    factory_id: str
+    date: str
+    challan_no: str = ""
+    rows: list[ChallanRowIn] = Field(min_length=1)
+    photo_sha256: str | None = None
+
+
+class FabricRow(_M):
+    style: str
+    factory_id: str
+    booked_kg: float
+    received_kg: float
+    rolls: int
+    last_day: int | None
+    status: str
+
+
+class FabricOut(_M):
+    rows: list[FabricRow]
+    needed_by_day: int
+    note: str

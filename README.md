@@ -103,7 +103,7 @@ python -m bunon.data_gen
 3. **Approve and send the requests** → **Next: day 2** (the simulated factories reply) → **Approve** the split.
 4. **Next: day 12.** F1558's Banglish update: "1,800 ready, 42 of 60 operators came, productivity low, 1 day late". That is 64% of its daily target, a warning, and the last rescue day is today.
 5. Switch the role to **Exporter · Floor representative** and **Post floor report**. The count of 1,600 differs from the factory's 1,800, so it is flagged, and the forecast uses the floor's count. Switch back to **Merchandiser**.
-6. **Choose: Move an unstarted style to another factory** (S03 and S09 to F2829) → **Approve** → **Approve and send the rescue requests**.
+6. **Choose: Move an unstarted style to another factory** (S07 and S09 to F2829) → **Approve** → **Approve and send the rescue requests**.
 7. **Next: day 26** → switch to **Exporter · Quality inspector** → **Record QC** → the **Track record** and the **Timeline**.
 
 Other paths:

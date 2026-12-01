@@ -60,8 +60,8 @@ describe('the exporter steps', () => {
     expect(decision.replace(/F\d{4}/g, '')).not.toMatch(/\d/);
     const rescue = await screen.findByRole('region', {name: 'Rescue options'});
     expect(within(rescue).getByText('91.8%')).toBeTruthy();
-    expect(within(rescue).getByText('৳ 29,928')).toBeTruthy();
-    expect(within(rescue).getByText('S03, S09 to F2829 (+2,880 pcs)')).toBeTruthy();
+    expect(within(rescue).getByText('৳ 31,376')).toBeTruthy();
+    expect(within(rescue).getByText('S07, S09 to F2829 (+3,300 pcs)')).toBeTruthy();
     expect((within(rescue).getByLabelText('Move part of a running style') as HTMLInputElement).disabled).toBe(true);
   });
 

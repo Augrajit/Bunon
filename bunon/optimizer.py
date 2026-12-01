@@ -351,10 +351,11 @@ def _solve_styles(cands: list[Candidate], Q: int, params: OptimizerParams, time_
     if status != "Optimal":
         return make_plan(method, {}, by_id, Q, b, params,
                          status="infeasible" if status == "Infeasible" else "not_solved", solver_seconds=secs)
+    chosen = {s: next(i for (t, i), v in a.items() if t == s and pulp.value(v) > 0.5) for s in order}
+    chosen = canonical_styles(chosen, cut, {k for k in a}, dict(params.locked_styles or {}), order)
     styles: dict[str, list[tuple[str, int]]] = {}
     for s in order:  # production sequence at each factory = the programme's order
-        f = next(i for (t, i), v in a.items() if t == s and pulp.value(v) > 0.5)
-        styles.setdefault(f, []).append((s, cut[s]))
+        styles.setdefault(chosen[s], []).append((s, cut[s]))
     binding = []
     if len(styles) == params.max_factories:
         binding.append("max_factories")
@@ -362,6 +363,37 @@ def _solve_styles(cands: list[Candidate], Q: int, params: OptimizerParams, time_
                 if by_id[i].window_capacity_risk_adj - sum(q for _, q in sts) < smallest]
     return make_plan(method, {}, by_id, Q, b, params, styles=styles, binding_constraints=binding,
                      solver_seconds=secs)
+
+
+def canonical_styles(chosen: dict[str, str], cut: dict[str, int], allowed: set[tuple[str, str]],
+                     locked: dict[str, str], order: list[str]) -> dict[str, str]:
+    """D42: the same plan on every platform. The style MIP's objective and limits see only each factory's total pieces,
+    so assignments with the same totals tie exactly, and CBC returns a different one on Windows and Linux. Keep the
+    solver's factories and totals; give the styles out by a fixed rule: factories in ID order, each takes the
+    alphabetically first set of the remaining styles it may make (a locked style stays put) whose pieces add up to its
+    total, as long as the rest can still be placed. Nothing the solver optimised changes."""
+    from itertools import combinations
+    totals: dict[str, int] = {}
+    for st, f in chosen.items():
+        totals[f] = totals.get(f, 0) + cut[st]
+    facs = sorted(totals)
+
+    def place(i: int, free: tuple[str, ...]) -> dict[str, str] | None:
+        if i == len(facs):
+            return {} if not free else None
+        f = facs[i]
+        fixed = [st for st, lf in locked.items() if lf == f and st in cut]
+        need = totals[f] - sum(cut[st] for st in fixed)
+        pool = [st for st in free if (st, f) in allowed and st not in locked]
+        options = sorted(c for r in range(len(pool) + 1) for c in combinations(pool, r) if sum(cut[x] for x in c) == need)
+        for c in options:
+            rest = place(i + 1, tuple(st for st in free if st not in c and st not in fixed))
+            if rest is not None:
+                return {**{st: f for st in (*c, *fixed)}, **rest}
+        return None
+
+    out = place(0, tuple(sorted(order)))
+    return out if out is not None and set(out) == set(chosen) else chosen
 
 
 def max_feasible_qty(cands: list[Candidate], params: OptimizerParams) -> int:

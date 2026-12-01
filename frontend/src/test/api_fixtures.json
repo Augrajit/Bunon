@@ -2424,7 +2424,7 @@
    "msg_id": "ORD-270103-b0e0df-1:req-F1558",
    "order_id": "ORD-270103-b0e0df-1",
    "sent": true,
-   "text": "Salam bhai. Amader kids t-shirt programme er koyti styles mane styles S01, S03, S06 and S09 er kaj ki apnader factory te korte parben? Total quantity hobe 6,720 pcs. Proti piece er rate koto hobe janaben. Fabric amra supply dibo ebong production obosshoi 22 Jan 2027 er modhye sesh korte hobe. Jodi parben bole mone hoye, tahole rate shob niye confirm korben."
+   "text": "Salam bhai. Amader kids T-shirt programme er styles S03, S06, S07 and S09 baniye dite parben? Total 6,720 pcs kaj hobe ebong protiti style ekta factory thekei complete korte hobe. Fabric amra supply korbo. Kajti aboshshoi 22 Jan 2027 er modhye sesh korte hobe. Apni ki eta korte parben? Parle please apnar per piece rate ta amake janaben."
   },
   {
    "day": 2,
@@ -2456,7 +2456,7 @@
    "deliveries": 1,
    "on_time_rate": 0.0,
    "orders_asked": 1,
-   "qc_pass_rate": 0.9598958333333333,
+   "qc_pass_rate": 0.9599415204678362,
    "took_work": 1
   },
   "record_shared": true,
@@ -2546,9 +2546,9 @@
     "reporter": "floor_rep",
     "shortfall": 1920,
     "styles": [
-     "S01",
      "S03",
      "S06",
+     "S07",
      "S09"
     ],
     "workers_planned": 60,
@@ -2567,7 +2567,7 @@
     "factory_id": "F1558",
     "ordered": 1920,
     "projected": 1380,
-    "style": "S06"
+    "style": "S07"
    },
    {
     "factory_id": "F1558",
@@ -5666,7 +5666,7 @@
  },
  "GET /orders/{id}/memo": {
   "errors": [],
-  "markdown": "**Summary.** We recommend approving the subcontracting plan because it reaches a success probability of 92.1% with a total cost of 1,765,173 BDT. A human must approve every decision before anything is sent, and all performance data in this prototype is synthetic.\n\n**Recommendation.** Approve the subcontracting plan involving 2 factories to produce a total of 16,800 pieces across 10 styles. Specifically, **F0288** (gazipur) makes styles S02, S04, S05, S07, S08, S10 comprising 10,080 pieces, and **F1558** (ashulia_savar) makes styles S01, S03, S06, S09 comprising 6,720 pieces. The expected cost of short pieces and quality control rejects is 233,571 BDT.\n\n**Alternatives rejected**\n- The naive plan achieves a success probability of 90% at a cost of 1,618,480 BDT, with expected short piece and quality control costs reaching 459,502 BDT.\n- The naive plan with the same buffer achieves a success probability of 90% at a cost of 1,618,480 BDT.\n\n**Risks**\n- High concentration in gazipur, where **F0288** (gazipur) holds 60% of the allocation and accounts for 55.6% of failed simulations.\n- Factory **F1558** (ashulia_savar) drives failures with a failure share of 48.5% while handling 40% of the allocation in ashulia_savar.\n\n**Before anything is sent**\n- A human must review and approve the subcontracting plan.\n- A human must manually send all communications since nothing is sent to any factory automatically.",
+  "markdown": "**Summary.** Approve the recommended subcontracting allocation across 2 factories to secure a high probability of meeting the deadline. This plan outperforms alternative configurations while balancing cost and risk, though a human must review and send the final contract.\n\n**Recommendation.** Approve the allocation of 10,080 pieces for styles S01, S02, S04, S05, S08, S10 to **F0288** (gazipur) and 6,720 pieces for styles S03, S06, S07, S09 to **F1558** (ashulia_savar). The total cost is 1,765,173 BDT with an expected short cost of 233,571 BDT, yielding a success probability of 92.1% for 10 styles.\n\n**Alternatives rejected**\n- The naive plan with declared capacity and lowest price yields a cost of 1,618,480 BDT and a short cost of 459,502 BDT but achieves only 90% probability.\n- The naive plan with the same buffer yields 1,618,480 BDT and reaches only 90% probability.\n\n**Risks**\n- High concentration of order volume in **F0288** (gazipur) which accounts for 60% of allocation and drives a fail share of 55.6%.\n- **F1558** (ashulia_savar) carries a fail share of 48.5% in simulations.\n\n**Before anything is sent**\n- A human manager must review the final terms and explicitly approve the decision.\n- A human must manually transmit the approved order details because nothing is sent to any factory automatically.",
   "source": "cache"
  },
  "GET /orders/{id}/new-entrants": [
@@ -5766,10 +5766,10 @@
     "production_days": 12,
     "share": 0.6,
     "styles": [
+     "S01",
      "S02",
      "S04",
      "S05",
-     "S07",
      "S08",
      "S10"
     ],
@@ -5784,9 +5784,9 @@
     "production_days": 14,
     "share": 0.4,
     "styles": [
-     "S01",
      "S03",
      "S06",
+     "S07",
      "S09"
     ],
     "transit_days": 2
@@ -5814,21 +5814,21 @@
    },
    {
     "day": 26,
-    "expected": 3840,
+    "expected": 3420,
     "factory_id": "F1558",
     "lot_rejected": false,
     "placeholder": true,
-    "received": 3840,
-    "rejected": 154
+    "received": 3420,
+    "rejected": 137
    },
    {
     "day": 24,
-    "expected": 2880,
+    "expected": 3300,
     "factory_id": "F2829",
     "lot_rejected": false,
     "placeholder": true,
-    "received": 2880,
-    "rejected": 86
+    "received": 3300,
+    "rejected": 99
    }
   ],
   "recorded": []
@@ -5914,18 +5914,18 @@
     "unit_price_bdt": 54.32
    },
    {
-    "amount_bdt": 207337.5,
+    "amount_bdt": 184668.75,
     "due_day": 56,
     "factory_id": "F1558",
-    "good": 3686,
+    "good": 3283,
     "paid_day": null,
     "unit_price_bdt": 56.25
    },
    {
-    "amount_bdt": 166745.92,
+    "amount_bdt": 191035.68,
     "due_day": 54,
     "factory_id": "F2829",
-    "good": 2794,
+    "good": 3201,
     "paid_day": null,
     "unit_price_bdt": 59.68
    }
@@ -5963,7 +5963,7 @@
     "delivered_on_time": false,
     "factory_id": "F1558",
     "lot_rejected": false,
-    "qc_pass_rate": 0.9598958333333333
+    "qc_pass_rate": 0.9599415204678362
    },
    {
     "answered": true,
@@ -5991,7 +5991,7 @@
     "delivered_on_time": true,
     "factory_id": "F2829",
     "lot_rejected": false,
-    "qc_pass_rate": 0.9701388888888889
+    "qc_pass_rate": 0.97
    }
   ],
   "payment_term_days": 30
@@ -6002,15 +6002,15 @@
   "options": [
    {
     "allowed": true,
-    "cash_cost_bdt": 29928.30406945385,
+    "cash_cost_bdt": 31376.18174624932,
     "chance": 0.9182,
     "kind": "move",
-    "note": "S03, S09 to F2829 (+2,880 pcs)",
-    "plan_id": "optimised-b0-S4-385574",
+    "note": "S07, S09 to F2829 (+3,300 pcs)",
+    "plan_id": "optimised-b0-S4-83da2d",
     "plan_status": null,
-    "short_cost_bdt": 191069.80802626113,
+    "short_cost_bdt": 196816.24539505792,
     "title": "Move an unstarted style to another factory",
-    "total_cost_bdt": 220998.11209571498
+    "total_cost_bdt": 228192.42714130724
    },
    {
     "allowed": true,
@@ -6029,7 +6029,7 @@
     "cash_cost_bdt": 0.0,
     "chance": 0.9555,
     "kind": "accept_shortfall",
-    "note": "S06 at F1558: 1,380 of 1,920 projected; S09 at F1558: 0 of 1,380 projected",
+    "note": "S07 at F1558: 1,380 of 1,920 projected; S09 at F1558: 0 of 1,380 projected",
     "plan_id": null,
     "plan_status": null,
     "short_cost_bdt": 714469.24421032,
@@ -6065,16 +6065,16 @@
  "GET /orders/{id}/rescue/messages": {
   "messages": [
    {
-    "extra_pcs": 2880,
+    "extra_pcs": 3300,
     "factory_id": "F2829",
     "kind": "rescue_request",
     "sent": false,
     "source": "cache",
     "styles": [
-     "S03",
+     "S07",
      "S09"
     ],
-    "text": "Dear partner, could you please urgently check if you can take the styles S03 and S09 of our kids T-shirt programme, a total of 2,880 pieces, with fabric supplied by us? We need delivery before the buyer deadline of 31 Jan 2027. Please confirm your availability."
+    "text": "Dear partner, could you please urgently check if you can take the styles S07 and S09 of our kids' T-shirt programme, exactly 3,300 pcs in total? The fabric will be supplied by us. Please let us know if you can finish this before the buyer's deadline of 31 Jan 2027. Kindly confirm your availability soon."
    }
   ],
   "replies": []
@@ -6085,15 +6085,15 @@
   "options": [
    {
     "allowed": true,
-    "cash_cost_bdt": 29928.30406945385,
+    "cash_cost_bdt": 31376.18174624932,
     "chance": 0.9182,
     "kind": "move",
-    "note": "S03, S09 to F2829 (+2,880 pcs)",
-    "plan_id": "optimised-b0-S4-385574",
+    "note": "S07, S09 to F2829 (+3,300 pcs)",
+    "plan_id": "optimised-b0-S4-83da2d",
     "plan_status": "approved",
-    "short_cost_bdt": 191069.80802626113,
+    "short_cost_bdt": 196816.24539505792,
     "title": "Move an unstarted style to another factory",
-    "total_cost_bdt": 220998.11209571498
+    "total_cost_bdt": 228192.42714130724
    },
    {
     "allowed": true,
@@ -6112,7 +6112,7 @@
     "cash_cost_bdt": 0.0,
     "chance": 0.9555,
     "kind": "accept_shortfall",
-    "note": "S06 at F1558: 1,380 of 1,920 projected; S09 at F1558: 0 of 1,380 projected",
+    "note": "S07 at F1558: 1,380 of 1,920 projected; S09 at F1558: 0 of 1,380 projected",
     "plan_id": null,
     "plan_status": null,
     "short_cost_bdt": 714469.24421032,
@@ -6154,7 +6154,7 @@
     "qty": 10080,
     "record_shared": true,
     "sent": false,
-    "text": "Dear partner, could you please take our kids t shirt subcontract order for styles S02, S04, S05, S07, S08 and S10, totaling 10,080 pcs? Fabric will be provided by us. Each style must be made completely by your factory, and production needs to finish by 22 Jan 2027. Please confirm your interest and quote your rate per piece.",
+    "text": "Dear partner, could you please let us know if your factory can handle our kids t-shirt programme for styles S01, S02, S04, S05, S08 and S10, totaling 10,080 pcs? Each style must be completed by one facility. We will supply the fabric. Production needs to be fully finished by 22 Jan 2027. Kindly confirm your availability and quote your rate per piece.",
     "written_by": "llm"
    },
    {
@@ -6164,7 +6164,7 @@
     "qty": 6720,
     "record_shared": true,
     "sent": false,
-    "text": "Salam bhai. Amader kids t-shirt programme er koyti styles mane styles S01, S03, S06 and S09 er kaj ki apnader factory te korte parben? Total quantity hobe 6,720 pcs. Proti piece er rate koto hobe janaben. Fabric amra supply dibo ebong production obosshoi 22 Jan 2027 er modhye sesh korte hobe. Jodi parben bole mone hoye, tahole rate shob niye confirm korben.",
+    "text": "Salam bhai. Amader kids T-shirt programme er styles S03, S06, S07 and S09 baniye dite parben? Total 6,720 pcs kaj hobe ebong protiti style ekta factory thekei complete korte hobe. Fabric amra supply korbo. Kajti aboshshoi 22 Jan 2027 er modhye sesh korte hobe. Apni ki eta korte parben? Parle please apnar per piece rate ta amake janaben.",
     "written_by": "llm"
    },
    {
@@ -6192,10 +6192,10 @@
     "pieces": 10080,
     "share": 0.6,
     "styles": [
+     "S01",
      "S02",
      "S04",
      "S05",
-     "S07",
      "S08",
      "S10"
     ]
@@ -6206,9 +6206,9 @@
     "pieces": 6720,
     "share": 0.4,
     "styles": [
-     "S01",
      "S03",
      "S06",
+     "S07",
      "S09"
     ]
    }
@@ -6321,7 +6321,7 @@
    "kind": "rescue_chosen",
    "role": "Production manager",
    "source": "platform",
-   "summary": "Rescue chosen: Move an unstarted style to another factory (S03, S09 to F2829 (+2,880 pcs))"
+   "summary": "Rescue chosen: Move an unstarted style to another factory (S07, S09 to F2829 (+3,300 pcs))"
   },
   {
    "date": "2027-01-15",
@@ -6337,7 +6337,7 @@
    "kind": "plan_approved",
    "role": "Production manager",
    "source": "platform",
-   "summary": "Rescue: move the shortfall approved (3 factories, 16,800 pcs, P 0.918, 1,795,102 BDT)"
+   "summary": "Rescue: move the shortfall approved (3 factories, 16,800 pcs, P 0.918, 1,796,550 BDT)"
   },
   {
    "date": "2027-01-15",
@@ -6385,7 +6385,7 @@
    "kind": "qc_recorded",
    "role": "Quality inspector",
    "source": "platform",
-   "summary": "QC F1558 (delivered day 26): 3,840 received, 3,686 good"
+   "summary": "QC F1558 (delivered day 26): 3,420 received, 3,283 good"
   },
   {
    "date": "2027-01-29",
@@ -6393,7 +6393,7 @@
    "kind": "qc_recorded",
    "role": "Quality inspector",
    "source": "platform",
-   "summary": "QC F2829 (delivered day 24): 2,880 received, 2,794 good"
+   "summary": "QC F2829 (delivered day 24): 3,300 received, 3,201 good"
   }
  ],
  "GET /orders/{id}/updates": {

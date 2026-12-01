@@ -160,7 +160,7 @@ def test_plan_numbers_match_the_published_demo(walk):
     assert p["chance"] == pytest.approx(0.9212, abs=0.0005) and p["naive_chance"] == pytest.approx(0.900, abs=0.0005)
     assert round(p["cost_total_bdt"]) == 1_765_173 and round(p["short_cost_bdt"]) == 233_571
     assert {ln["factory_id"]: (ln["pieces"], ln["styles"]) for ln in p["lines"]} == {
-        "F0288": (10_080, ["S02", "S04", "S05", "S07", "S08", "S10"]), "F1558": (6_720, ["S01", "S03", "S06", "S09"])}
+        "F0288": (10_080, ["S01", "S02", "S04", "S05", "S08", "S10"]), "F1558": (6_720, ["S03", "S06", "S07", "S09"])}
     assert walk["memo"]["source"] in ("cache", "template") and walk["memo"]["markdown"]
     t = walk["new"][0]
     assert t["factory_id"] == "F0882" and t["trial_style"] == "S10" and t["simulated"]
@@ -185,9 +185,9 @@ def test_day12_forecast_and_rescue_match_the_published_demo(walk):
     assert f["chance_after"] == pytest.approx(0.9555, abs=0.0005) and f["level"] == "watch"
     assert (f["last_rescue_day"], f["last_rescue_by"]) == (12, "F2829")
     o = {x["kind"]: x for x in walk["rescue"]["options"]}
-    assert o["move"]["note"] == "S03, S09 to F2829 (+2,880 pcs)" and o["move"]["chance"] == pytest.approx(0.9182, abs=5e-4)
-    assert round(o["move"]["cash_cost_bdt"]) == 29_928 and round(o["move"]["short_cost_bdt"]) == 191_070
-    assert round(o["move"]["total_cost_bdt"]) == 29_928 + 191_070
+    assert o["move"]["note"] == "S07, S09 to F2829 (+3,300 pcs)" and o["move"]["chance"] == pytest.approx(0.9182, abs=5e-4)
+    assert round(o["move"]["cash_cost_bdt"]) == 31_376 and round(o["move"]["short_cost_bdt"]) == 196_816
+    assert round(o["move"]["total_cost_bdt"]) == 31_376 + 196_816
     assert round(o["accept_shortfall"]["short_cost_bdt"]) == 541_303 and not o["split_running"]["allowed"]
 
 
@@ -214,7 +214,7 @@ def test_a_floor_count_keeps_the_factorys_stated_delay_for_attribution(walk):
 
 def test_rescue_messages_need_a_person_and_the_reply_is_read(walk):
     m = walk["drafts"]["messages"]
-    assert [(x["factory_id"], x["styles"], x["extra_pcs"], x["sent"]) for x in m] == [("F2829", ["S03", "S09"], 2_880, False)]
+    assert [(x["factory_id"], x["styles"], x["extra_pcs"], x["sent"]) for x in m] == [("F2829", ["S07", "S09"], 3_300, False)]
     rep = walk["replies"]
     assert rep["messages"][0]["sent"] and rep["replies"][0]["decision"] == "accept"
     assert rep["replies"][0]["simulated"].startswith("simulated")
@@ -222,7 +222,7 @@ def test_rescue_messages_need_a_person_and_the_reply_is_read(walk):
 
 def test_qc_record_and_payments(walk):
     pre = {r["factory_id"]: r for r in walk["qc"]["prefill"]}
-    assert set(pre) == {"F0288", "F1558", "F2829"} and pre["F2829"]["expected"] == 2_880
+    assert set(pre) == {"F0288", "F1558", "F2829"} and pre["F2829"]["expected"] == 3_300
     rec = {r["factory_id"]: r for r in walk["record"]["factories"]}
     assert rec["F0288"]["delivered_on_time"] is True and rec["F2314"]["decision"] == "accept"
     assert rec["F2829"]["decision"] == "took rescue work" and rec["F2829"]["answered"]  # the rescue's new factory

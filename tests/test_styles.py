@@ -193,16 +193,16 @@ def test_published_demo_numbers():
     pt = res.recommended
     assert pt.risk.p_meet_qty == pytest.approx(0.9212, abs=0.0005)
     assert {ln.factory_id: (ln.qty, [s for s, _ in ln.styles]) for ln in pt.plan.lines} == {
-        "F0288": (10_080, ["S02", "S04", "S05", "S07", "S08", "S10"]), "F1558": (6_720, ["S01", "S03", "S06", "S09"])}
+        "F0288": (10_080, ["S01", "S02", "S04", "S05", "S08", "S10"]), "F1558": (6_720, ["S03", "S06", "S07", "S09"])}
     fc = lp.forecast_from_updates(world, b, pt, cands, [lp.Update("F1558", 1_800, 1, lp.UPDATE_DAY, 42, 60)])[0]
     assert (fc.projected, fc.shortfall) == (5_400, 1_320) and round(fc.output_ratio, 2) == 0.64
     assert fc.p_after == pytest.approx(0.9555, abs=0.0005) and lp.warning_level(fc, b.settings.target) == "watch"
     excl = {ln.factory_id for ln in pt.plan.lines}
     assert lp.last_style_rescue_day(world, b, pt, fc, excl, today=lp.UPDATE_DAY) == (12, "F2829")
     opts = {o.kind: o for o in lp.rescue_options(world, b, pt, cands, fc, [], lp.UPDATE_DAY)}
-    assert opts["move"].note == "S03, S09 to F2829 (+2,880 pcs)"
-    assert opts["move"].p_after == pytest.approx(0.9182, abs=0.0005) and round(opts["move"].cost_delta_bdt) == 29_928
-    assert round(opts["move"].quality_cost_bdt) == 191_070
+    assert opts["move"].note == "S07, S09 to F2829 (+3,300 pcs)"
+    assert opts["move"].p_after == pytest.approx(0.9182, abs=0.0005) and round(opts["move"].cost_delta_bdt) == 31_376
+    assert round(opts["move"].quality_cost_bdt) == 196_816
     assert round(opts["accept_shortfall"].quality_cost_bdt) == 541_303 and opts["accept_shortfall"].allowed
     assert opts["surge"].note.startswith("F1558 +540") and round(opts["surge"].quality_cost_bdt) == 385_453
     assert "4 more days" in opts["renegotiate_date"].note

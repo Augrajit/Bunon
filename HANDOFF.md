@@ -9,7 +9,7 @@ Written 26 Nov 2026 on branch `v2`, brought up to date on 30 Nov 2026 (after D36
 - **The story:**
   - **Plan:** F0288 six styles, F1558 four, 92.1%, plus a new entrant F0882 with a priced trial style.
   - **Day 12:** F1558 at 64% of its daily target (42 of 60 workers), and the floor representative's count flagged.
-  - **Rescue:** move S03 and S09 to F2829.
+  - **Rescue:** move S07 and S09 to F2829.
   - **Then:** QC, the track record and the timeline.
 - **Cache:** everything replays offline from the LLM cache.
 - **Persona text:** written by the developer and labelled so in the app (D33).

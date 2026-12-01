@@ -16,10 +16,10 @@ this one.
 
 | Factory | Persona | Styles asked | Pieces asked |
 |---|---|---|---|
-| F0288 | `slow_en` (English) | S02, S04, S05, S07, S08, S10 | 10,080 |
-| F1558 | `quick_banglish` (Banglish): says yes, then falls behind | S01, S03, S06, S09 | 6,720 |
+| F0288 | `slow_en` (English) | S01, S02, S04, S05, S08, S10 | 10,080 |
+| F1558 | `quick_banglish` (Banglish): says yes, then falls behind | S03, S06, S07, S09 | 6,720 |
 | F2314 | `standby_en` (English): standby, asked for its spare capacity | none at first | 15,300 |
-| F2829 | `rescue_en` (English): takes the rescue | S03 and S09 on day 12 | 2,880 |
+| F2829 | `rescue_en` (English): takes the rescue | S07 and S09 on day 12 | 3,300 |
 
 - **Day 2:** F0288 and F1558 accept. F2314 says it can stand by. Please don't name a rate unless it is the factory's real asking rate: a rate more than 2% from the plan's reads as a counter.
 - **Day 12, F1558's update:** the cause is **worker absence and low productivity** (interview), with attendance. For example "1,800 ready, 42 of 60 operators came, productivity low, 1 day late".

@@ -21,9 +21,9 @@
   "workers_present": 42,
   "workers_planned": 60,
   "styles": [
-   "S01",
    "S03",
    "S06",
+   "S07",
    "S09"
   ]
  },
@@ -62,13 +62,13 @@
  },
  "warning": {
   "headline": "**F1558** is behind.",
-  "text": "**F1558** has finished 1,600 of 6,720 pieces (320 a day so far against 560 planned) and reports 1 day lost. At this rate it makes about 4,800 pieces by its ship-by day, 1,920 short. The chance the order succeeds moves from 92.1% to 95.5%. Projected short: S06 at F1558 (1,380 of 1,920); S09 at F1558 (0 of 1,380). Shipping short on the date would cost about 714,469 BDT in short pieces and rejects. A rescue is still possible until 15 Jan 2027.",
+  "text": "**F1558** has finished 1,600 of 6,720 pieces (320 a day so far against 560 planned) and reports 1 day lost. At this rate it makes about 4,800 pieces by its ship-by day, 1,920 short. The chance the order succeeds moves from 92.1% to 95.5%. Projected short: S07 at F1558 (1,380 of 1,920); S09 at F1558 (0 of 1,380). Shipping short on the date would cost about 714,469 BDT in short pieces and rejects. A rescue is still possible until 15 Jan 2027.",
   "source": "template"
  },
  "short_by_style": [
   {
    "factory": "F1558",
-   "style": "S06",
+   "style": "S07",
    "projected": 1380,
    "ordered": 1920
   },
@@ -85,10 +85,10 @@
    "title": "Move an unstarted style to another factory",
    "allowed": true,
    "chance": 0.9182,
-   "cash_cost": 29928.30406945385,
-   "short_cost": 191069.80802626113,
-   "total_cost": 220998.11209571498,
-   "note": "S03, S09 to F2829 (+2,880 pcs)"
+   "cash_cost": 31376.18174624932,
+   "short_cost": 196816.24539505792,
+   "total_cost": 228192.42714130724,
+   "note": "S07, S09 to F2829 (+3,300 pcs)"
   },
   {
    "kind": "surge",
@@ -108,7 +108,7 @@
    "cash_cost": 0.0,
    "short_cost": 714469.24421032,
    "total_cost": 714469.24421032,
-   "note": "S06 at F1558: 1,380 of 1,920 projected; S09 at F1558: 0 of 1,380 projected"
+   "note": "S07 at F1558: 1,380 of 1,920 projected; S09 at F1558: 0 of 1,380 projected"
   },
   {
    "kind": "renegotiate_date",

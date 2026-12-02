@@ -294,8 +294,12 @@ def order_message(order: OrderConstraints, kind: str, extra: int, total: int, la
     return ag.write_message(kind, fs, language, template, client)
 
 
-def suggest_cause(delay, events: list, client=None):
-    return ag.suggest_attribution(delay, list(events), client)
+def suggest_cause(delay, events: list, client=None, fabric=None):
+    """The AI's suggestion under the code rules; with `fabric` (attribution.FabricEvidence, D45) a stated fabric cause
+    is checked against the challans: 'our side (exporter)' only if one shows the fabric late."""
+    res = ag.suggest_attribution(delay, list(events), client)
+    res.category, res.notes = at.apply_fabric_rule(res.category, res.notes, fabric)
+    return res
 
 
 def factory_record(history: pd.DataFrame, factory_id: str) -> dict:
@@ -622,7 +626,8 @@ class OrderBook:
         return uid
 
     def record_fabric_receipt(self, order_id: str, factory_id: str, received_date: date, challan_no: str,
-                              rows: list[dict], role: str, photo_sha256: str | None = None) -> int:
+                              rows: list[dict], role: str, photo_sha256: str | None = None,
+                              date_as_written: str | None = None) -> int:
         """Fabric the exporter delivered to a factory, from a challan (typed, or read from a photo and confirmed field
         by field). One row per style and colour line. Exporter roles only."""
         _require_exporter(role, "record fabric received")
@@ -643,7 +648,7 @@ class OrderBook:
                 "received_date": received_date.isoformat(), "story_day": day, "challan_no": challan_no.strip() or None,
                 "style": str(r["style"]).upper(), "colour": (r.get("colour") or "").strip() or None, "rolls": rolls,
                 "kg": kg, "source": "photo, confirmed" if photo_sha256 else "typed", "photo_sha256": photo_sha256,
-                "confirmed_by_role": role})
+                "confirmed_by_role": role, "date_as_written": (date_as_written or "").strip() or None})
         total = sum(float(r["kg"]) for r in rows)
         self._event(order_id, "fabric_received", f"Fabric to {factory_id}: {total:,.1f} kg in {len(rows)} line(s)"
                     + (f", challan {challan_no.strip()}" if challan_no.strip() else ""), role, subject=factory_id,
@@ -1196,6 +1201,12 @@ class OrderBook:
         return [at.Delay(f"{order_id}:delay-{f}-day{u['story_day']}", f, districts.get(f, "unknown"), u["story_day"],
                          u["delay_days"], u["text"], u["cause_text"])
                 for f, u in sorted(latest.items()) if u["delay_days"]]
+
+    def fabric_evidence(self, order_id: str, delay: at.Delay) -> at.FabricEvidence | None:
+        """D45: when the factory names fabric, its challans against the planned handover (fabric needed when
+        production starts, loop.REPLY_DAY; the demo delivery orders state no handover date)."""
+        return at.fabric_evidence(delay, self.store.rows("fabric_receipts", order_id), lp.REPLY_DAY,
+                                  self.date_of(lp.REPLY_DAY).isoformat())
 
     def matching_events(self, order_id: str, delay: at.Delay) -> list[at.NewsEvent]:
         return at.matching_events(self.news_events(order_id), delay.district, lp.REPLY_DAY, delay.day)

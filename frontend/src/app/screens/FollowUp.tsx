@@ -259,6 +259,29 @@ function ToQc({order}: {order: S['OrderOut']}) {
   );
 }
 
+// D45: the factory names fabric as the cause; the code sets its words beside the challans and the planned handover.
+// "Our side (exporter)" is suggested only when a challan shows the fabric late; a person still decides.
+function FabricCheck({f}: {f: S['FabricCheck']}) {
+  const date = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
+  return (
+    <div className={f.late ? 'msg attention' : 'msg'}>
+      <b>Fabric: the factory's words against the challans</b>
+      <div className="finding-sides">
+        <div><div className="note">The factory says</div><span className="quote">“{f.stated_quote}”</span>
+          <div className="note" style={{marginTop: 6}}>Planned handover: day {f.needed_day}, {date(f.needed_date)}</div>
+          <div className="note">Source: {f.needed_source}</div></div>
+        <div><div className="note">Challans recorded for this factory</div>
+          {f.challans.length === 0 ? <div>none</div> : f.challans.map((c, i) => (
+            <div key={i}>{c.challan_no ?? 'no number'}: received day {c.day}, {date(c.received_date)}
+              {c.date_as_written ? <> · as written <span className="quote">“{c.date_as_written}”</span></> : <span className="note"> · {c.source}</span>}
+              <span className="note"> · {c.kg.toLocaleString('en-US', {maximumFractionDigits: 1})} kg</span></div>
+          ))}</div>
+      </div>
+      <div className={f.late ? 'warnt' : 'note'}>{f.summary}</div>
+    </div>
+  );
+}
+
 function Attribution({id}: {id: string}) {
   const {role, exporterRoles} = useApp();
   const a = useLoad(() => api.attribution(id), [id]);
@@ -277,6 +300,8 @@ function Attribution({id}: {id: string}) {
               <div key={d.delay_id} className="stack">
                 <div><b>{d.factory_id}</b> reports {d.delay_days} days late{d.cause_quote ? <>, in its words: <span className="quote">“{d.cause_quote}”</span></> : ', with no reason given'}.</div>
                 {d.suggested_label && <Banner>AI suggests: <b>{d.suggested_label}</b>.{d.explanation ? ` ${d.explanation}` : ''}</Banner>}
+                {d.fabric && <FabricCheck f={d.fabric} />}
+                {d.notes.map((n) => <div key={n} className="note">{n}</div>)}
                 <Source source={d.source} />
                 {d.decided ? <div className="okt">Recorded: {d.decided_label} (decided by the {d.decided_by?.toLowerCase()}){d.disputed && <span className="flag"> · the factory disputes this</span>}</div>
                   : exporterRoles.includes(role) && (

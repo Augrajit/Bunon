@@ -105,6 +105,7 @@ export function PhotoReader({orderId, kind, factories, defaultFactory, readingEn
         line: vals.line ?? '', notes: vals.notes ?? '', photo_sha256: sha});
     } else {
       await api.fabricReceipt(orderId, {factory_id: factory, date: vals.date, challan_no: vals.challan_no ?? '', photo_sha256: sha,
+        date_as_written: sha ? meta.date?.as_written ?? null : null,
         rows: rows.filter((r) => r.style.trim() && r.kg.trim()).map((r) => ({style: r.style.trim(), colour: r.colour,
           rolls: num(r.rolls) as number | null, kg: Number(r.kg)}))});
     }

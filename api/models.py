@@ -518,6 +518,26 @@ class RescueMsgsOut(_M):
     replies: list[RescueReply]
 
 
+class ChallanSeen(_M):
+    challan_no: str | None
+    received_date: str
+    day: int
+    date_as_written: str | None = Field(description="The date as written on the challan (photo), else None (typed)")
+    source: str
+    kg: float
+
+
+class FabricCheck(_M):
+    """D45: the factory names fabric as the cause; the code compares its challans with the planned handover."""
+    stated_quote: str
+    needed_day: int
+    needed_date: str
+    needed_source: str
+    challans: list[ChallanSeen]
+    late: bool | None = Field(description="True: a challan shows fabric after the planned handover; None: no challan")
+    summary: str
+
+
 class Delay(_M):
     delay_id: str
     factory_id: str
@@ -533,6 +553,7 @@ class Delay(_M):
     decided_label: str | None
     decided_by: str | None
     disputed: bool
+    fabric: FabricCheck | None = None
 
 
 class AttributionOut(_M):
@@ -891,6 +912,7 @@ class ChallanIn(_M):
     challan_no: str = ""
     rows: list[ChallanRowIn] = Field(min_length=1)
     photo_sha256: str | None = None
+    date_as_written: str | None = Field(None, description="The challan's date as written (from a photo reading)")
 
 
 class FabricRow(_M):

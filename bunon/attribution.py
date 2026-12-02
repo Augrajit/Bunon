@@ -46,3 +46,63 @@ def matching_events(events: list[NewsEvent], district: str, from_day: int, to_da
     [from_day, to_day] (production start to the update)."""
     return [e for e in events if (e.area == district or e.area == "national")
             and e.start_day <= to_day and e.end_day >= from_day]
+
+
+# --- D45: a stated fabric cause against the challans (code; the person still decides) ---------------------------------
+import re  # noqa: E402
+
+# "fabric", "kapor" / "kapod" (Banglish), "কাপড়" (Bangla), "cloth"; a factory's own words, matched in code
+FABRIC_WORDS = re.compile(r"\b(fabric|fabrics|febric|kapor|kapod|cloth)\b|কাপড়|কাপড়", re.IGNORECASE)
+
+
+def mentions_fabric(text: str | None) -> bool:
+    return bool(text and FABRIC_WORDS.search(text))
+
+
+@dataclass(frozen=True)
+class FabricEvidence:
+    """The factory says fabric came late: what the challans recorded on this order show."""
+    stated_quote: str                 # the factory's words that name fabric
+    needed_day: int                   # planned handover: fabric needed when production starts (the plan)
+    needed_date: str                  # ISO
+    challans: tuple[dict, ...]        # this factory's receipts: challan_no, received_date, story_day, date_as_written, source, kg
+    late: bool | None                 # True: the last challan is after the planned handover; None: no challan recorded
+
+    @property
+    def summary(self) -> str:
+        if self.late is None:
+            return "No challan is recorded for this factory, so the code cannot confirm late fabric."
+        last = max(self.challans, key=lambda r: r["story_day"])
+        if self.late:
+            return (f"The last challan ({last['challan_no'] or 'no number'}) was received on day {last['story_day']}, "
+                    f"after the planned handover on day {self.needed_day}.")
+        return (f"Every challan was received by day {last['story_day']}, on or before the planned handover on day "
+                f"{self.needed_day}: the challans do not show fabric late.")
+
+
+def fabric_evidence(delay: Delay, receipts: list[dict], needed_day: int, needed_date: str) -> FabricEvidence | None:
+    """Only when the factory's stated cause names fabric. `receipts`: this order's fabric_receipts rows."""
+    text = delay.cause_quote or delay.update_text
+    if not mentions_fabric(text):
+        return None
+    mine = tuple(sorted((r for r in receipts if r["factory_id"] == delay.factory_id), key=lambda r: r["story_day"]))
+    late = None if not mine else max(r["story_day"] for r in mine) > needed_day
+    return FabricEvidence(text, needed_day, needed_date, mine, late)
+
+
+def apply_fabric_rule(category: str | None, notes: list[str], ev: FabricEvidence | None) -> tuple[str | None, list[str]]:
+    """When the stated cause is fabric, 'our side (exporter)' is suggested only if a challan shows the fabric late, and
+    is suggested when one does. A person still decides."""
+    if ev is None:
+        return category, notes
+    notes = list(notes)
+    if ev.late:
+        if category != "exporter_side":
+            notes.append("The factory names fabric and the challan shows it arrived after the planned handover: "
+                         "suggested 'our side (exporter)'.")
+        return "exporter_side", notes
+    if category == "exporter_side":
+        notes.append("The factory names fabric, but " + ("no challan is recorded" if ev.late is None else
+                     "the challans show it on time") + ": 'our side (exporter)' is not suggested; cut to unclear.")
+        return "unclear", notes
+    return category, notes

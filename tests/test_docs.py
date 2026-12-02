@@ -3,6 +3,7 @@ gate for uploads, text-layer PDFs only, the code's cross-checks (S01's 0.1 kg/dz
 from __future__ import annotations
 
 import base64
+import json
 import os
 
 import pytest
@@ -178,3 +179,22 @@ def test_read_check_and_confirm_styles_through_the_api(api):
     assert o["styles"] == 2 and o["subcontract_qty"] == sum(s["qty"] for s in styles)
     v("post", "/orders", EXPORTER, json={"email": email, "total_qty": p["total_qty"], "own_capacity_qty": 0,
                                          "deadline": p["deadline"], "styles": styles + styles[:1]}, ok=422)
+
+
+def test_accuracy_harness_scores_against_a_typed_key(tmp_path):
+    from bunon import doc_eval as de
+    key = {"S01.txt": {"type": "delivery_order",
+                       "fields": {"style": "S01", "qty": 1920, "ship_date": None, "factory": "FACTORY B"},  # 1 wrong
+                       "rows": [{"po": "7000000001", "colour": "PINK", "size": "5/6", "range": "4/6X", "qty": 120},
+                                {"po": "7000000009", "colour": "PINK", "size": "4", "qty": 120}],          # not on the doc
+                       "fabric": [{"colour": "PINK", "range": "4/6X", "rate_kg_per_dozen": 0.1, "net_kg": 3}]}}
+    res = de.evaluate(key)
+    assert res["per_doc"]["S01.txt"] == (17 - 1 - 4, 17)   # the factory, and all four values of the line not on the doc
+    assert res["per_field"]["header.factory"] == [0, 1] and res["per_field"]["fabric.rate_kg_per_dozen"] == [1, 1]
+    assert res["per_type"]["rate"] == [1, 1] and res["per_kind"]["delivery_order"][1] == 17
+    assert 0 < res["recall"] < res["precision"] <= 1
+    q = de.quote_report()
+    assert q["emptied"].get("rows.qty", 0) == 0 and sum(q["emptied"].values()) > 0
+    path = tmp_path / "key.json"
+    path.write_text(json.dumps(key), encoding="utf-8")
+    assert de.main(["--key", str(path)]) == 0

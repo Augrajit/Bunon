@@ -359,6 +359,18 @@
       "title": "Date",
       "type": "string"
      },
+     "date_as_written": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The challan's date as written (from a photo reading)",
+      "title": "Date As Written"
+     },
      "factory_id": {
       "title": "Factory Id",
       "type": "string"
@@ -426,6 +438,60 @@
      "kg"
     ],
     "title": "ChallanRowIn",
+    "type": "object"
+   },
+   "ChallanSeen": {
+    "additionalProperties": false,
+    "properties": {
+     "challan_no": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Challan No"
+     },
+     "date_as_written": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The date as written on the challan (photo), else None (typed)",
+      "title": "Date As Written"
+     },
+     "day": {
+      "title": "Day",
+      "type": "integer"
+     },
+     "kg": {
+      "title": "Kg",
+      "type": "number"
+     },
+     "received_date": {
+      "title": "Received Date",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "challan_no",
+     "received_date",
+     "day",
+     "date_as_written",
+     "source",
+     "kg"
+    ],
+    "title": "ChallanSeen",
     "type": "object"
    },
    "ChoiceIn": {
@@ -663,6 +729,16 @@
        }
       ],
       "title": "Explanation"
+     },
+     "fabric": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FabricCheck"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "factory_id": {
       "title": "Factory Id",
@@ -1489,6 +1565,62 @@
      "avg_days_late"
     ],
     "title": "ExporterRecord",
+    "type": "object"
+   },
+   "FabricCheck": {
+    "additionalProperties": false,
+    "description": "D45: the factory names fabric as the cause; the code compares its challans with the planned handover.",
+    "properties": {
+     "challans": {
+      "items": {
+       "$ref": "#/components/schemas/ChallanSeen"
+      },
+      "title": "Challans",
+      "type": "array"
+     },
+     "late": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "True: a challan shows fabric after the planned handover; None: no challan",
+      "title": "Late"
+     },
+     "needed_date": {
+      "title": "Needed Date",
+      "type": "string"
+     },
+     "needed_day": {
+      "title": "Needed Day",
+      "type": "integer"
+     },
+     "needed_source": {
+      "title": "Needed Source",
+      "type": "string"
+     },
+     "stated_quote": {
+      "title": "Stated Quote",
+      "type": "string"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     }
+    },
+    "required": [
+     "stated_quote",
+     "needed_day",
+     "needed_date",
+     "needed_source",
+     "challans",
+     "late",
+     "summary"
+    ],
+    "title": "FabricCheck",
     "type": "object"
    },
    "FabricOut": {

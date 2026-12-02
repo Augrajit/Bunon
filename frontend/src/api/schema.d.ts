@@ -1090,6 +1090,11 @@ export interface components {
             challan_no: string;
             /** Date */
             date: string;
+            /**
+             * Date As Written
+             * @description The challan's date as written (from a photo reading)
+             */
+            date_as_written?: string | null;
             /** Factory Id */
             factory_id: string;
             /** Photo Sha256 */
@@ -1110,6 +1115,24 @@ export interface components {
             rolls?: number | null;
             /** Style */
             style: string;
+        };
+        /** ChallanSeen */
+        ChallanSeen: {
+            /** Challan No */
+            challan_no: string | null;
+            /**
+             * Date As Written
+             * @description The date as written on the challan (photo), else None (typed)
+             */
+            date_as_written: string | null;
+            /** Day */
+            day: number;
+            /** Kg */
+            kg: number;
+            /** Received Date */
+            received_date: string;
+            /** Source */
+            source: string;
         };
         /** ChoiceIn */
         ChoiceIn: {
@@ -1197,6 +1220,7 @@ export interface components {
             evidence: string[];
             /** Explanation */
             explanation: string | null;
+            fabric?: components["schemas"]["FabricCheck"] | null;
             /** Factory Id */
             factory_id: string;
             /** Notes */
@@ -1470,6 +1494,29 @@ export interface components {
             on_time_rate: number | null;
             /** Payments */
             payments: number;
+        };
+        /**
+         * FabricCheck
+         * @description D45: the factory names fabric as the cause; the code compares its challans with the planned handover.
+         */
+        FabricCheck: {
+            /** Challans */
+            challans: components["schemas"]["ChallanSeen"][];
+            /**
+             * Late
+             * @description True: a challan shows fabric after the planned handover; None: no challan
+             */
+            late: boolean | null;
+            /** Needed Date */
+            needed_date: string;
+            /** Needed Day */
+            needed_day: number;
+            /** Needed Source */
+            needed_source: string;
+            /** Stated Quote */
+            stated_quote: string;
+            /** Summary */
+            summary: string;
         };
         /** FabricOut */
         FabricOut: {

@@ -591,7 +591,8 @@ def attribution(order_id: str, c: Ctx = Depends(ctx)):
     oid, out = _order(c, order_id), []
     for d in _delays(c, oid):
         match = c.book.matching_events(oid, d)
-        res = sv.suggest_cause(d, list(match), c.client())
+        fab = c.book.fabric_evidence(oid, d)
+        res = sv.suggest_cause(d, list(match), c.client(), fabric=fab)
         c.book.record_suggestion(oid, d, res)
         row = c.book.attribution(oid, d.delay_id) or {}
         decided = row.get("category") if row.get("human_decision") else None
@@ -601,8 +602,21 @@ def attribution(order_id: str, c: Ctx = Depends(ctx)):
                            explanation=res.explanation, evidence=list(res.evidence_event_ids), notes=list(res.notes),
                            source=res.meta.source if res.meta else None, decided=decided,
                            decided_label=at.LABELS.get(decided) if decided else None,
-                           decided_by=row.get("human_decision"), disputed=bool(row.get("disputed_by_factory"))))
+                           decided_by=row.get("human_decision"), disputed=bool(row.get("disputed_by_factory")),
+                           fabric=_fabric_check(fab)))
     return M.AttributionOut(delays=out, categories=dict(at.LABELS))
+
+
+def _fabric_check(fab) -> M.FabricCheck | None:
+    if fab is None:
+        return None
+    return M.FabricCheck(stated_quote=fab.stated_quote, needed_day=fab.needed_day, needed_date=fab.needed_date,
+                         needed_source="the plan: fabric is needed when production starts (the demo delivery orders "
+                                       "state no handover date)",
+                         challans=[M.ChallanSeen(challan_no=r["challan_no"], received_date=r["received_date"],
+                                                 day=r["story_day"], date_as_written=r.get("date_as_written"),
+                                                 source=r["source"], kg=r["kg"]) for r in fab.challans],
+                         late=fab.late, summary=fab.summary)
 
 
 @app.post("/orders/{order_id}/attribution", response_model=M.Ok)
@@ -766,7 +780,7 @@ def fabric_receipt(order_id: str, body: M.ChallanIn, c: Ctx = Depends(ctx)):
     """Save a fabric challan the person confirmed (from a photo or typed)."""
     n = c.book.record_fabric_receipt(_order(c, order_id), body.factory_id, date.fromisoformat(body.date),
                                      body.challan_no, [r.model_dump() for r in body.rows], c.need_role(),
-                                     body.photo_sha256)
+                                     body.photo_sha256, body.date_as_written)
     return M.Ok(detail=f"{n} line(s) of fabric received")
 
 

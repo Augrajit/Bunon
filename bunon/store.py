@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS attributions (
 CREATE TABLE IF NOT EXISTS fabric_receipts (
     receipt_id TEXT PRIMARY KEY, order_id TEXT NOT NULL, factory_id TEXT NOT NULL, received_date TEXT,
     story_day INTEGER NOT NULL, challan_no TEXT, style TEXT NOT NULL, colour TEXT, rolls INTEGER, kg REAL NOT NULL,
-    source TEXT NOT NULL, photo_sha256 TEXT, confirmed_by_role TEXT NOT NULL);
+    source TEXT NOT NULL, photo_sha256 TEXT, confirmed_by_role TEXT NOT NULL, date_as_written TEXT);
 CREATE TABLE IF NOT EXISTS ratings (
     rating_id TEXT PRIMARY KEY, order_id TEXT NOT NULL, factory_id TEXT NOT NULL,
     side TEXT NOT NULL CHECK (side IN ('exporter', 'factory')), rater_role TEXT, scores TEXT NOT NULL,
@@ -139,6 +139,8 @@ class Store:
                 con.execute("ALTER TABLE messages ADD COLUMN kind TEXT")
             if "projected" not in {r["name"] for r in con.execute("PRAGMA table_info(forecasts)")}:
                 con.execute("ALTER TABLE forecasts ADD COLUMN projected INTEGER")
+            if "date_as_written" not in {r["name"] for r in con.execute("PRAGMA table_info(fabric_receipts)")}:
+                con.execute("ALTER TABLE fabric_receipts ADD COLUMN date_as_written TEXT")  # D45
 
     @contextmanager
     def _con(self) -> Iterator[sqlite3.Connection]:

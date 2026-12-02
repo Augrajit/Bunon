@@ -157,3 +157,79 @@ def test_a_late_delivery_counts_against_on_time_whatever_its_cause(book):
     assert before[0]["delivered_on_time"] is False and after[0]["delivered_on_time"] is False
     assert after[1]["on_time_rate"] == before[1]["on_time_rate"] == 0.0
     assert after[0]["delay_causes"] == {"outside_event": 1}  # the cause is shown next to it, as context
+
+
+# --- D45: a stated fabric cause against the challans -------------------------------------------------------------------
+
+FAB_UPDATE = "Sorry for the late update. 2,600 pcs sewn till today. Our fabric from the dyeing unit came late, so we are 2 days behind."
+FAB = at.Delay("O:delay-F1558-day12", "F1558", "gazipur", 12, 2, FAB_UPDATE, "Our fabric from the dyeing unit came late")
+
+
+def challan(day, fid="F1558", written="05/01/27"):
+    return {"factory_id": fid, "story_day": day, "challan_no": "CH-118", "received_date": "2027-01-05",
+            "date_as_written": written, "source": "photo, confirmed", "kg": 150.5}
+
+
+@pytest.mark.parametrize("text,yes", [("fabric came late", True), ("Kapor ashe nai", True), ("কাপড় দেরিতে এসেছে", True),
+                                      ("Line e current nai", False), ("prefabricated", False)])
+def test_fabric_is_named_in_the_factorys_words(text, yes):
+    assert at.mentions_fabric(text) is yes
+
+
+def test_exporter_side_only_when_a_challan_shows_the_fabric_late():
+    late = at.fabric_evidence(FAB, [challan(4), challan(1, fid="F0288")], 2, "2027-01-03")
+    assert late.late is True and [c["story_day"] for c in late.challans] == [4] and "after the planned handover" in late.summary
+    assert at.apply_fabric_rule("factory", [], late)[0] == "exporter_side"
+    assert at.apply_fabric_rule(None, [], late)[0] == "exporter_side"   # no AI: the code's evidence still suggests it
+    on_time = at.fabric_evidence(FAB, [challan(2)], 2, "2027-01-03")
+    cat, notes = at.apply_fabric_rule("exporter_side", [], on_time)
+    assert on_time.late is False and cat == "unclear" and "on time" in notes[0]
+    none = at.fabric_evidence(FAB, [challan(9, fid="F0288")], 2, "2027-01-03")
+    assert none.late is None and at.apply_fabric_rule("exporter_side", [], none)[0] == "unclear"
+    assert at.apply_fabric_rule("factory", [], none)[0] == "factory"
+    assert at.fabric_evidence(DELAY, [challan(9)], 2, "2027-01-03") is None   # the cause is not fabric
+
+
+def test_a_late_challan_shows_beside_the_delay_and_a_person_still_decides(tmp_path):
+    from tests.test_api import EXPORTER, Visitor  # noqa: F401
+    from fastapi.testclient import TestClient
+    import os
+    keys = ("BUNON_STORE_DIR", dl.LOG_DB_ENV, "BUNON_API_WARM", C.LLM_MODE_ENV, "BUNON_API_WAIT")
+    old = {k: os.environ.get(k) for k in keys}
+    os.environ.update({"BUNON_STORE_DIR": str(tmp_path / "s"), dl.LOG_DB_ENV: str(tmp_path / "d.db"),
+                       "BUNON_API_WARM": "0", C.LLM_MODE_ENV: "offline", "BUNON_API_WAIT": "900"})
+    try:
+        from api.main import ENGINE, app
+        ENGINE.wait_s = 900.0
+        with TestClient(app) as api:
+            v = Visitor(api)
+            oid = v.confirm()
+            v("get", f"/orders/{oid}/plan")
+            v("post", f"/orders/{oid}/decisions", EXPORTER, json={"step": "plan", "decision": "approved"})
+            v("get", f"/orders/{oid}/round")
+            v("post", f"/orders/{oid}/round/approve", EXPORTER)
+            v("post", f"/orders/{oid}/advance", EXPORTER, json={"to": "replies"})
+            v("get", f"/orders/{oid}/split")
+            v("post", f"/orders/{oid}/decisions", EXPORTER, json={"step": "split", "decision": "approved"})
+            before = v("get", f"/orders/{oid}/attribution")["delays"]   # day 2: no delay yet
+            assert before == []
+            v("post", f"/orders/{oid}/fabric-receipts", EXPORTER, json={
+                "factory_id": "F0288", "date": str(C.AS_OF.fromordinal(C.AS_OF.toordinal() + 2)), "challan_no": "CH-9",
+                "date_as_written": "03/01/27", "rows": [{"style": "S01", "kg": 100}]})
+            v("post", f"/orders/{oid}/advance", "Production manager", json={"to": "update"})
+            v("get", f"/orders/{oid}/updates")   # the day's updates are read when the follow-up opens
+            # F0288 posts its update in the app and names fabric (the demo's day-12 delay at F1558 does not)
+            v("post", "/factory/F0288/update", "Factory owner", json={"order_id": oid, "pieces_done": 2600, "delay_days": 2,
+                                                                     "cause_text": "Our fabric came late"})
+            ds = v("get", f"/orders/{oid}/attribution")["delays"]
+            assert next(x for x in ds if x["factory_id"] == "F1558")["fabric"] is None
+            d = next(x for x in ds if x["factory_id"] == "F0288")
+            f = d["fabric"]
+            assert f and "fabric" in f["stated_quote"].lower()
+            assert f["needed_day"] == lp.REPLY_DAY and f["late"] is False and f["challans"][0]["date_as_written"] == "03/01/27"
+            assert d["suggested"] != "exporter_side"   # the challan shows the fabric on time
+            v("post", f"/orders/{oid}/attribution", EXPORTER, json={"delay_id": d["delay_id"], "category": "exporter_side"})
+            assert v("get", f"/orders/{oid}/attribution")["delays"][0]["decided"] == "exporter_side"   # the person decides
+    finally:
+        for k, val in old.items():
+            os.environ.pop(k, None) if val is None else os.environ.__setitem__(k, val)

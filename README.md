@@ -126,7 +126,7 @@ python -m bunon.data_gen
 7. **Next: day 26** → switch to **Exporter · Quality inspector** → **Record QC** → the **Track record** and the **Timeline**.
 
 Other paths:
-- **Wait: day 14.** F0288's late fabric (the exporter's side) adds a second shortfall. By then no outside factory can take whole styles.
+- **Wait: day 14.** F0288 says its fabric came late, which adds a second shortfall. By then no outside factory can take whole styles. "Our side (exporter)" is suggested as the cause only if a challan recorded in Fabric & handover shows the fabric after the planned handover (D45).
 - **Factory · Floor supervisor:** a factory's phone. Pick F0882 to see its profile.
 - **Show the maths:** the ranked candidates (capacity, workers, capability, quality), the plan comparison, steering and the what-ifs.
 - **Jump ahead** buttons (Day 2, Day 12, Day 14, Day 26) press the buttons for you with the default choices.
@@ -139,7 +139,9 @@ Design decisions and their before/after numbers are logged in [SPEC.md](SPEC.md)
 
 ## Roadmap (not built)
 
-- **Reading a photo of a handwritten production register** (the floor's own count), so a floor report needs no typing.
+- **Trims-waste check** on delivery orders (2% against 3%; waits for research ask 31).
+- **The Excel-made delivery-order layout** (a second layout seen in the team's files; today only the generator's layout is read).
+- **Style sheet against delivery order** (totals per style): built only if the team's hand-typed style-sheet values arrive by 10 Dec 2026.
 - **WhatsApp channel** for requests, replies and daily updates.
 - **Factories posting their free capacity**, so exporters see who can take work before asking.
 - **Site-visit checklist, and a record of who vouches for a factory**, as structured fields. Today a simulated profile holds free text.

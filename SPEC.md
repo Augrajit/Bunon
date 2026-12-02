@@ -916,3 +916,26 @@ At 95% the remaining failures come mostly from correlated shocks, which the opti
 
 **Tests:** 7 Python tests (`tests/test_docs.py`: the quote rule on document text, the textnum cases, every demo order replays from the cache with the S01 finding, within-document checks with both values and the typed case, no upload reaches the AI without a paid key, text-layer PDFs only, read-check-confirm through the API) and 1 front-end test (`frontend/src/test/docs.test.tsx`, replaying the API's cached readings).
 
+### D45: 2 Dec 2026: fabric in delay attribution, the accuracy harness, and layout-aware text
+
+**1. A stated fabric cause against the challans (`attribution.fabric_evidence`, `apply_fabric_rule`).** When a factory's stated cause names fabric (in code: "fabric", "kapor", "kapod", "cloth", "কাপড়"), the code sets its words beside this factory's challans and the planned handover. "Our side (exporter)" is suggested only if the last challan was received after the planned handover, and is suggested whenever one was (also with no AI). With no challan recorded, or with challans on time, an AI suggestion of "our side" is cut to unclear. A person still decides. The challan's date as written (from a photo reading) is kept with the receipt (`fabric_receipts.date_as_written`) and shown as its quote.
+- **Planned handover:** the demo delivery orders state no handover date ("Order date —", "Ship on —"), so it is the plan's: fabric is needed when production starts (day 2, `loop.REPLY_DAY`). The screen says so. When delivery orders carry a date, that date should replace it.
+- **Demo path:** the day-12 delay (F1558, attendance) does not name fabric: unchanged. The day-14 path (F0288, "Our fabric from the dyeing unit came late") now suggests "our side" only after a late challan is recorded.
+
+**2. Accuracy harness (`bunon.doc_eval`, DOCS_PROPOSAL §d).** Reads each document from the cache, matches table lines by their key columns (not by position), and prints fields correct / total per document, document type, field type (quantity, rate, waste, size, date, factory, text) and field, with precision and recall. Runs as soon as the teammate's `data/demo/docs/answer_key.json` exists. Until then `--quote-report` shows what the quote check kept and emptied.
+
+**3. Layout-aware text (`bunon/pdftext.py`).** `pdftotext -layout` had merged some rows one line off: S06 and S08 had each trims name beside the next row's values, and in S04 the fabric range and rate sat on other lines. The new extractor places every piece of text by its own coordinates (pypdf): pieces at the same height form one line, ordered by x. Ligatures are normalised (NFKC), so "ﬁ" matches "fi". The anonymiser now writes this text. It finds the sensitive values on the `pdftotext` text as before, then replaces every known real value in the new text, and the privacy scan runs on both. `programme.json` is still parsed from the `pdftotext` text and came out byte-identical, so the engine's numbers are unchanged. Uploads use the same extractor. The ten demo readings were re-read live (10 calls plus 1 retry after a timeout) and the old cached readings removed.
+
+| Quote check on the ten demo orders | Before (D44) | After |
+|---|---|---|
+| Values emptied | 82 of 1,418 (5.8%) | **0 of 1,445** |
+| Trims lines with a value emptied | 32 of 91 | 0 of 90 |
+| Fabric lines with a value emptied (S04) | 2 of 31 | 0 of 31 |
+| S01's ".1 KG" flagged against "1 KG" | yes | yes |
+
+This took about 30 minutes of the 3-hour cap. The trims values themselves are what the documents print (several rows say "1 PCS/unit" for a hand tag or polybag). They are not checked (trims-waste check: README roadmap).
+
+**4-5.** The style-sheet check waits for the team's answer key (built only if it arrives by 10 Dec). The trims-waste check and the Excel-made layout are on the README roadmap.
+
+**Tests:** fabric rule (`tests/test_attribution.py`: words, late / on time / no challan, through the API with a person deciding), harness and layout extractor (`tests/test_docs.py`).
+

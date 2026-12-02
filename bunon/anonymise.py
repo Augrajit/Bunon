@@ -144,6 +144,29 @@ def anonymise(text: str, mapping: Mapping) -> str:
     return re.sub(r"\b\d+\.(S\d{2})\.png\b", r"\1.png", out)
 
 
+def anonymise_layout(layout: str, flat: str, mapping: Mapping) -> str:
+    """D45: the same replacements on the coordinate-based text (`pdftext.layout_text`). The sensitive values are found
+    on the `pdftotext -layout` text of the same file (`flat`, whose header layout `find_sensitive` reads), then every
+    real value the mapping knows is replaced too (longest first); the privacy scan still runs on the result."""
+    pairs = {real: mapping.fake(kind, real) for kind, real in find_sensitive(flat) + find_sensitive(layout)
+             if kind not in ("graphic", "style") or kind == "style"}
+    item = header(flat).get("Item", "")
+    graphic = {w: mapping.fake("graphic", w) for w in item.split() if w not in ITEM_WORDS}
+    if item:
+        layout = layout.replace(item, " ".join(graphic.get(w, w) for w in item.split()))
+    known = {r: f for t in mapping.kinds.values() for r, f in t.items()}
+    for kind in ("graphic",):   # graphic words only inside the item line (done above), never elsewhere
+        for r_ in mapping.kinds.get(kind, {}):
+            known.pop(r_, None)
+    known.update({k: v for k, v in pairs.items() if k not in graphic})
+    out = layout
+    for real in sorted(known, key=len, reverse=True):
+        out = out.replace(real, known[real])
+    fakes = set(mapping.kinds.get("path", {}).values())
+    out = FILE_URL.sub(lambda m: m.group(0) if m.group(0) in fakes else mapping.fake("path", m.group(0)), out)
+    return re.sub(r"\d+\.(S\d{2})\.png", r".png", out)
+
+
 def _traces(mapping: Mapping) -> list[str]:
     """Strings that must not appear in any output: every real value, and each distinctive word of a real name."""
     t = set(mapping.real_values())
@@ -189,29 +212,35 @@ def parse(text: str) -> dict:
             "factory": h.get("Factory"), "rows": rows}
 
 
-def run(folder: Path, out_dir: Path = OUT_DIR, mapping_path: Path = MAPPING_PATH) -> list[str]:
+def run(folder: Path, out_dir: Path = OUT_DIR, mapping_path: Path = MAPPING_PATH, layout: bool = True) -> list[str]:
+    """`layout`: write the coordinate-based text (D45, `pdftext.layout_text`); programme.json is parsed from the
+    `pdftotext -layout` text either way (its rows parse there)."""
+    from bunon import pdftext
     pdfs = sorted(p for p in folder.iterdir() if p.suffix.lower() == ".pdf")
-    texts = {}
+    texts, layouts = {}, {}
     for p in pdfs:
         t = pdf_text(p)
         if "DELIVERY ORDER" in t:  # the scanned style sheet has no text layer and stays out of scope
             texts[p.name] = t
+            layouts[p.name] = pdftext.layout_text(p.read_bytes())
     mapping = Mapping.load(mapping_path)
     # Styles numbered in sorted order of the real codes, so S01… are stable.
     for t in sorted(texts.values(), key=lambda s: header(s).get("Style", "")):
         mapping.fake("style", header(t)["Style"])
-    outs = {}
-    for t in texts.values():
+    outs, flats = {}, {}
+    for name, t in texts.items():
         a = anonymise(t, mapping)
-        outs[header(a)["Style"]] = a
-    problems = privacy_scan(outs, mapping)
+        style = header(a)["Style"]
+        flats[style] = a
+        outs[style] = anonymise_layout(layouts[name], t, mapping) if layout else a
+    problems = privacy_scan({**outs, **{f"{k} (flat)": v for k, v in flats.items()}}, mapping)
     if problems:
         raise SystemExit("Privacy scan failed, nothing written:\n" + "\n".join(problems))
     mapping.save(mapping_path)
     out_dir.mkdir(parents=True, exist_ok=True)
     for style, a in sorted(outs.items()):
         (out_dir / f"{style}.txt").write_text(a + "\n", encoding="utf-8")
-    programme = [parse(outs[s]) for s in sorted(outs)]
+    programme = [parse(flats[s]) for s in sorted(flats)]
     (out_dir / "programme.json").write_text(json.dumps(programme, indent=1), encoding="utf-8")
     return sorted(outs)
 

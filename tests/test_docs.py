@@ -194,7 +194,18 @@ def test_accuracy_harness_scores_against_a_typed_key(tmp_path):
     assert res["per_type"]["rate"] == [1, 1] and res["per_kind"]["delivery_order"][1] == 17
     assert 0 < res["recall"] < res["precision"] <= 1
     q = de.quote_report()
-    assert q["emptied"].get("rows.qty", 0) == 0 and sum(q["emptied"].values()) > 0
+    assert sum(q["emptied"].values()) == 0 and sum(q["kept"].values()) > 1400   # D45: the coordinate-based text
     path = tmp_path / "key.json"
     path.write_text(json.dumps(key), encoding="utf-8")
     assert de.main(["--key", str(path)]) == 0
+
+
+def test_layout_text_keeps_each_row_on_its_own_line():
+    from bunon import pdftext
+    # a name drawn a fraction of a point off its values stays with them; the next row stays apart
+    lines = pdftext.page_lines([(421.7, 31, "SEWING THREAD"), (421.9, 251, "— M / PC"), (421.7, 525, "— CONE"),
+                                (407.5, 31, "CARE LABEL"), (407.5, 251, "1 PCS/unit"), (436.0, 31, "ITEM")])
+    assert lines[0].split() == ["ITEM"]
+    assert lines[1].split()[:2] == ["SEWING", "THREAD"] and "— CONE" in lines[1] and "PCS/unit" not in lines[1]
+    assert lines[2].split() == ["CARE", "LABEL", "1", "PCS/unit"]
+    assert "ﬁ" not in pdftext.layout_text(_pdf("DELIVERY ORDER " * 20 + "proﬁle"))

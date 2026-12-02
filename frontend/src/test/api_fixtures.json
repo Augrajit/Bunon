@@ -2576,6 +2576,7 @@
     "disputed": false,
     "evidence": [],
     "explanation": "The factory experienced low attendance and reduced worker productivity, which caused the delay.",
+    "fabric": null,
     "factory_id": "F1558",
     "notes": [],
     "source": "cache",
@@ -7023,17 +7024,17 @@
    }
   ],
   "issues": [],
-  "job_id": "2e76c692889be0a8",
+  "job_id": "255b05f17e71bdcc",
   "limit_s": 60.0,
   "message": null,
   "name": "S01.txt",
-  "sha256": "9e75b61be9535d8185842ca9054a09e2fe430f480d1254e9ca3e86b630b5c212",
+  "sha256": "8156385d58bcddaf1eef9ce1f464d88d271a8aa5a09082abfa324e0467777c95",
   "source": "cache",
   "status": "done",
   "tables": {
    "fabric": [
     {
-     "quote": "TOP FABRIC         PINK                                       4/6X          .1 KG                  2%                      3 KG   3.06 KG",
+     "quote": "TOP FABRIC                      PINK                               4/6X               .1 KG                      2%                 3 KG           3.06 KG",
      "quotes": {
       "rate_kg_per_dozen": ".1 KG"
      },
@@ -7051,7 +7052,7 @@
      }
     },
     {
-     "quote": "TOP FABRIC         WHITE                                      4/6X          .1 KG                  2%                      3 KG   3.06 KG",
+     "quote": "TOP FABRIC                      WHITE                              4/6X               .1 KG                      2%                 3 KG           3.06 KG",
      "quotes": {
       "rate_kg_per_dozen": ".1 KG"
      },
@@ -7069,7 +7070,7 @@
      }
     },
     {
-     "quote": "TOP FABRIC         PINK                                       7/16          1.40 KG                2%                      70 KG  71.4 KG",
+     "quote": "TOP FABRIC                      PINK                               7/16               1.40 KG                    2%                 70 KG          71.4 KG",
      "quotes": {
       "rate_kg_per_dozen": "1.40 KG"
      },
@@ -7087,7 +7088,7 @@
      }
     },
     {
-     "quote": "TOP FABRIC         WHITE                                      7/16          1.40 KG                2%                      70 KG  71.4 KG",
+     "quote": "TOP FABRIC                      WHITE                              7/16               1.40 KG                    2%                 70 KG          71.4 KG",
      "quotes": {
       "rate_kg_per_dozen": "1.40 KG"
      },
@@ -7165,7 +7166,7 @@
    ],
    "rows": [
     {
-     "quote": "7000000001                 PACK 4                            4/6X   PINK                 4                                                 8000000001  120",
+     "quote": "7000000001                             PACK 4                     4/6X                       PINK                       4                   8000000001                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7181,7 +7182,7 @@
      }
     },
     {
-     "quote": "7000000001                 PACK 4                            4/6X   PINK                 5/6                                               8000000001  120",
+     "quote": "7000000001                             PACK 4                     4/6X                       PINK                       5/6                 8000000001                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7197,7 +7198,7 @@
      }
     },
     {
-     "quote": "7000000001                 PACK 4                            4/6X   PINK                 6X                                                8000000001  120",
+     "quote": "7000000001                             PACK 4                     4/6X                       PINK                       6X                  8000000001                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7213,7 +7214,7 @@
      }
     },
     {
-     "quote": "7000000001                 PACK 5                            4/6X   WHITE                4                                                 8000000002  120",
+     "quote": "7000000001                             PACK 5                     4/6X                       WHITE                      4                   8000000002                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7229,7 +7230,7 @@
      }
     },
     {
-     "quote": "7000000001                 PACK 5                            4/6X   WHITE                5/6                                               8000000002  120",
+     "quote": "7000000001                             PACK 5                     4/6X                       WHITE                      5/6                 8000000002                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7245,7 +7246,7 @@
      }
     },
     {
-     "quote": "7000000001                 PACK 5                            4/6X   WHITE                6X                                                8000000002  120",
+     "quote": "7000000001                             PACK 5                     4/6X                       WHITE                      6X                  8000000002                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7261,7 +7262,7 @@
      }
     },
     {
-     "quote": "7000000002                 PACK 4                            7/16   PINK                 7/8                                               8000000003  200",
+     "quote": "7000000002                             PACK 4                     7/16                       PINK                       7/8                 8000000003                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7277,7 +7278,7 @@
      }
     },
     {
-     "quote": "7000000002                 PACK 4                            7/16   PINK                 10/12                                             8000000003  200",
+     "quote": "7000000002                             PACK 4                     7/16                       PINK                       10/12               8000000003                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7293,7 +7294,7 @@
      }
     },
     {
-     "quote": "7000000002                 PACK 4                            7/16   PINK                 14/16                                             8000000003  200",
+     "quote": "7000000002                             PACK 4                     7/16                       PINK                       14/16               8000000003                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7309,7 +7310,7 @@
      }
     },
     {
-     "quote": "7000000002                 PACK 5                            7/16   WHITE                7/8                                               8000000004  200",
+     "quote": "7000000002                             PACK 5                     7/16                       WHITE                      7/8                 8000000004                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7325,7 +7326,7 @@
      }
     },
     {
-     "quote": "7000000002                 PACK 5                            7/16   WHITE                10/12                                             8000000004  200",
+     "quote": "7000000002                             PACK 5                     7/16                       WHITE                      10/12               8000000004                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7341,7 +7342,7 @@
      }
     },
     {
-     "quote": "7000000002                 PACK 5                            7/16   WHITE                14/16                                             8000000004  200",
+     "quote": "7000000002                             PACK 5                     7/16                       WHITE                      14/16               8000000004                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7359,35 +7360,21 @@
    ],
    "trims": [
     {
-     "quote": "ITEM                                              1 PCS/unit         2%                 1,920 PCS         1,959 PCS",
+     "quote": "SEWING THREAD                                          — M / PC                 0%                 — M                      — CONE                   CHECK WITH STORE",
      "quotes": {},
      "rejected": [],
      "status": "ok",
      "typed": [],
      "values": {
-      "basis": "1 PCS/unit",
-      "booking": 1959,
-      "name": "ITEM",
-      "net": 1920,
-      "waste_pct": 2
-     }
-    },
-    {
-     "quote": "SEWING THREAD                                     1 PCS/unit         2%                 1,920 PCS         1,959 PCS               326 PCS",
-     "quotes": {},
-     "rejected": [],
-     "status": "ok",
-     "typed": [],
-     "values": {
-      "basis": "1 PCS/unit",
-      "booking": 1959,
+      "basis": "— M / PC",
+      "booking": null,
       "name": "SEWING THREAD",
-      "net": 1920,
-      "waste_pct": 2
+      "net": null,
+      "waste_pct": 0
      }
     },
     {
-     "quote": "CARE LABEL                                        1 PCS/unit         2%                 1,920 PCS         1,959 PCS               163 CTN",
+     "quote": "CARE LABEL                                             1 PCS/unit               2%                 1,920 PCS                1,959 PCS",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7401,7 +7388,7 @@
      }
     },
     {
-     "quote": "HEAT TRANSFER LABEL                               1 PCS/unit         2%                 1,920 PCS         1,959 PCS               CHECK WITH STORE",
+     "quote": "HEAT TRANSFER LABEL                                    1 PCS/unit               2%                 1,920 PCS                1,959 PCS",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7415,35 +7402,35 @@
      }
     },
     {
-     "quote": "HANDTAG                                           — / PC             0%                 —                 — PCS                   65 MM",
+     "quote": "HANDTAG                                                1 PCS/unit               2%                 1,920 PCS                1,959 PCS",
      "quotes": {},
      "rejected": [],
      "status": "ok",
      "typed": [],
      "values": {
-      "basis": "— / PC",
-      "booking": null,
+      "basis": "1 PCS/unit",
+      "booking": 1959,
       "name": "HANDTAG",
-      "net": null,
-      "waste_pct": 0
+      "net": 1920,
+      "waste_pct": 2
      }
     },
     {
-     "quote": "POLYBAG                                           — / PC             0%                 —                 — PCS",
+     "quote": "POLYBAG                                                1 PCS/unit               2%                 1,920 PCS                1,959 PCS",
      "quotes": {},
      "rejected": [],
      "status": "ok",
      "typed": [],
      "values": {
-      "basis": "— / PC",
-      "booking": null,
+      "basis": "1 PCS/unit",
+      "booking": 1959,
       "name": "POLYBAG",
-      "net": null,
-      "waste_pct": 0
+      "net": 1920,
+      "waste_pct": 2
      }
     },
     {
-     "quote": "BLISTER POLY                                      — / PC             0%                 —                 — PCS",
+     "quote": "BLISTER POLY                                           — / PC                   0%                 —                        — PCS                    326 PCS",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7457,7 +7444,35 @@
      }
     },
     {
-     "quote": "CARTON                                            1 PCS/unit         2%                 1,920 PCS         1,959 PCS",
+     "quote": "CARTON                                                 — / PC                   0%                 —                        — PCS                    163 CTN",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "CARTON",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "GUM TAPE                                               — / PC                   0%                 —                        — PCS                    CHECK WITH STORE",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "GUM TAPE",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "TAG PIN                                                1 PCS/unit               2%                 1,920 PCS                1,959 PCS                65 MM",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7465,7 +7480,7 @@
      "values": {
       "basis": "1 PCS/unit",
       "booking": 1959,
-      "name": "CARTON",
+      "name": "TAG PIN",
       "net": 1920,
       "waste_pct": 2
      }
@@ -7558,20 +7573,18 @@
     "value": null
    }
   ],
-  "issues": [
-   "3 trims line(s) have values that failed the quote check; they are left empty for you."
-  ],
-  "job_id": "0c5f9801da36dbe1",
+  "issues": [],
+  "job_id": "ce857c353edfa1ee",
   "limit_s": 60.0,
   "message": null,
   "name": "S02.txt",
-  "sha256": "6c70dd8d0108687c4dc2b63a9ea5ce8d8e9d1bd035f1862bb9bb52ad88f3f753",
+  "sha256": "f62e378674f6f6b0fe65ff9533929c74a927418b15df9482dbd97608ce0cf017",
   "source": "cache",
   "status": "done",
   "tables": {
    "fabric": [
     {
-     "quote": "TOP FABRIC         WHITE                                      7/16          1.40 KG                2%                      70 KG  71.4 KG",
+     "quote": "TOP FABRIC                      WHITE                              7/16               1.40 KG                    2%                 70 KG          71.4 KG",
      "quotes": {
       "rate_kg_per_dozen": "1.40 KG"
      },
@@ -7589,7 +7602,7 @@
      }
     },
     {
-     "quote": "TOP FABRIC         PINK                                       7/16          1.40 KG                2%                      42 KG  42.84 KG",
+     "quote": "TOP FABRIC                      PINK                               7/16               1.40 KG                    2%                 42 KG          42.84 KG",
      "quotes": {
       "rate_kg_per_dozen": "1.40 KG"
      },
@@ -7607,7 +7620,7 @@
      }
     },
     {
-     "quote": "TOP FABRIC         WHITE                                      4/6X          1 KG                   2%                      40 KG  40.8 KG",
+     "quote": "TOP FABRIC                      WHITE                              4/6X               1 KG                       2%                 40 KG          40.8 KG",
      "quotes": {
       "rate_kg_per_dozen": "1 KG"
      },
@@ -7625,7 +7638,7 @@
      }
     },
     {
-     "quote": "TOP FABRIC         PINK                                       4/6X          1 KG                   2%                      30 KG  30.6 KG",
+     "quote": "TOP FABRIC                      PINK                               4/6X               1 KG                       2%                 30 KG          30.6 KG",
      "quotes": {
       "rate_kg_per_dozen": "1 KG"
      },
@@ -7703,7 +7716,7 @@
    ],
    "rows": [
     {
-     "quote": "7000000003                   PACK 1                          7/16   WHITE                7/8                                               8000000005  200",
+     "quote": "7000000003                             PACK 1                     7/16                       WHITE                      7/8                 8000000005                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7719,7 +7732,7 @@
      }
     },
     {
-     "quote": "7000000003                   PACK 1                          7/16   WHITE                10/12                                             8000000005  200",
+     "quote": "7000000003                             PACK 1                     7/16                       WHITE                      10/12               8000000005                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7735,7 +7748,7 @@
      }
     },
     {
-     "quote": "7000000003                   PACK 1                          7/16   WHITE                14/16                                             8000000005  200",
+     "quote": "7000000003                             PACK 1                     7/16                       WHITE                      14/16               8000000005                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7751,7 +7764,7 @@
      }
     },
     {
-     "quote": "7000000003                   PACK 2                          7/16   PINK                 7/8                                               8000000006  120",
+     "quote": "7000000003                             PACK 2                     7/16                       PINK                       7/8                 8000000006                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7767,7 +7780,7 @@
      }
     },
     {
-     "quote": "7000000003                   PACK 2                          7/16   PINK                 10/12                                             8000000006  120",
+     "quote": "7000000003                             PACK 2                     7/16                       PINK                       10/12               8000000006                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7783,7 +7796,7 @@
      }
     },
     {
-     "quote": "7000000003                   PACK 2                          7/16   PINK                 14/16                                             8000000006  120",
+     "quote": "7000000003                             PACK 2                     7/16                       PINK                       14/16               8000000006                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7799,7 +7812,7 @@
      }
     },
     {
-     "quote": "7000000004                   PACK 1                          4/6X   WHITE                4                                                 8000000007  160",
+     "quote": "7000000004                             PACK 1                     4/6X                       WHITE                      4                   8000000007                             160",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7815,7 +7828,7 @@
      }
     },
     {
-     "quote": "7000000004                   PACK 1                          4/6X   WHITE                5/6                                               8000000007  160",
+     "quote": "7000000004                             PACK 1                     4/6X                       WHITE                      5/6                 8000000007                             160",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7831,7 +7844,7 @@
      }
     },
     {
-     "quote": "7000000004                   PACK 1                          4/6X   WHITE                6X                                                8000000007  160",
+     "quote": "7000000004                             PACK 1                     4/6X                       WHITE                      6X                  8000000007                             160",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7847,7 +7860,7 @@
      }
     },
     {
-     "quote": "7000000004                   PACK 2                          4/6X   PINK                 4                                                 8000000008  120",
+     "quote": "7000000004                             PACK 2                     4/6X                       PINK                       4                   8000000008                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7863,7 +7876,7 @@
      }
     },
     {
-     "quote": "7000000004                   PACK 2                          4/6X   PINK                 5/6                                               8000000008  120",
+     "quote": "7000000004                             PACK 2                     4/6X                       PINK                       5/6                 8000000008                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7879,7 +7892,7 @@
      }
     },
     {
-     "quote": "7000000004                   PACK 2                          4/6X   PINK                 6X                                                8000000008  120",
+     "quote": "7000000004                             PACK 2                     4/6X                       PINK                       6X                  8000000008                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7897,21 +7910,21 @@
    ],
    "trims": [
     {
-     "quote": "SEWING THREAD                                     1 PCS/unit         2%                 1,800 PCS         1,836 PCS",
+     "quote": "SEWING THREAD                                          — M / PC                 0%                 — M                      — CONE                   CHECK WITH STORE",
      "quotes": {},
      "rejected": [],
      "status": "ok",
      "typed": [],
      "values": {
-      "basis": "1 PCS/unit",
-      "booking": 1836,
+      "basis": "— M / PC",
+      "booking": null,
       "name": "SEWING THREAD",
-      "net": 1800,
-      "waste_pct": 2
+      "net": null,
+      "waste_pct": 0
      }
     },
     {
-     "quote": "CARE LABEL                                        1 PCS/unit         2%                 1,800 PCS         1,836 PCS",
+     "quote": "CARE LABEL                                             1 PCS/unit               2%                 1,800 PCS                1,836 PCS",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7925,7 +7938,7 @@
      }
     },
     {
-     "quote": "HEAT TRANSFER LABEL                               1 PCS/unit         2%                 1,800 PCS         1,836 PCS",
+     "quote": "HEAT TRANSFER LABEL                                    1 PCS/unit               2%                 1,800 PCS                1,836 PCS",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -7939,67 +7952,7 @@
      }
     },
     {
-     "quote": "HANDTAG                                           1 PCS/unit         2%                 1,800 PCS         1,836 PCS",
-     "quotes": {},
-     "rejected": [
-      "name",
-      "basis",
-      "waste_pct",
-      "net",
-      "booking"
-     ],
-     "status": "rejected",
-     "typed": [],
-     "values": {
-      "basis": null,
-      "booking": null,
-      "name": null,
-      "net": null,
-      "waste_pct": null
-     }
-    },
-    {
-     "quote": "POLYBAG                                           1 PCS/unit         2%                 1,800 PCS         1,836 PCS",
-     "quotes": {},
-     "rejected": [
-      "name",
-      "basis",
-      "waste_pct",
-      "net",
-      "booking"
-     ],
-     "status": "rejected",
-     "typed": [],
-     "values": {
-      "basis": null,
-      "booking": null,
-      "name": null,
-      "net": null,
-      "waste_pct": null
-     }
-    },
-    {
-     "quote": "BLISTER POLY                                      1 PCS/unit         2%                 1,800 PCS         1,836 PCS",
-     "quotes": {},
-     "rejected": [
-      "name",
-      "basis",
-      "waste_pct",
-      "net",
-      "booking"
-     ],
-     "status": "rejected",
-     "typed": [],
-     "values": {
-      "basis": null,
-      "booking": null,
-      "name": null,
-      "net": null,
-      "waste_pct": null
-     }
-    },
-    {
-     "quote": "CARTON                                            1 PCS/unit         2%                 1,800 PCS         1,836 PCS",
+     "quote": "HANDTAG                                                1 PCS/unit               2%                 1,800 PCS                1,836 PCS",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8007,7 +7960,77 @@
      "values": {
       "basis": "1 PCS/unit",
       "booking": 1836,
+      "name": "HANDTAG",
+      "net": 1800,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "POLYBAG                                                1 PCS/unit               2%                 1,800 PCS                1,836 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1836,
+      "name": "POLYBAG",
+      "net": 1800,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "BLISTER POLY                                           — / PC                   0%                 —                        — PCS                    306 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "BLISTER POLY",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "CARTON                                                 — / PC                   0%                 —                        — PCS                    153 CTN",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
       "name": "CARTON",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "GUM TAPE                                               — / PC                   0%                 —                        — PCS                    CHECK WITH STORE",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "GUM TAPE",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "TAG PIN                                                1 PCS/unit               2%                 1,800 PCS                1,836 PCS                65 MM",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1836,
+      "name": "TAG PIN",
       "net": 1800,
       "waste_pct": 2
      }
@@ -8100,20 +8123,18 @@
     "value": null
    }
   ],
-  "issues": [
-   "10 trims line(s) have values that failed the quote check; they are left empty for you."
-  ],
-  "job_id": "69bcae1257655170",
+  "issues": [],
+  "job_id": "044f2a268a3945e5",
   "limit_s": 60.0,
   "message": null,
   "name": "S06.txt",
-  "sha256": "c432da4a0a9cc49b9f644810625a4800396a0c6a61ef453b10928d8b1a86e0fe",
+  "sha256": "9e92768841ea68790d69ed717bacf7bca9c90488be07456bfb8c4357b9bd3285",
   "source": "cache",
   "status": "done",
   "tables": {
    "fabric": [
     {
-     "quote": "TOP FABRIC         WHITE                                      4/6X          1 KG                   2%                      30 KG  30.6 KG",
+     "quote": "TOP FABRIC                      WHITE                              4/6X               1 KG                       2%                 30 KG          30.6 KG",
      "quotes": {
       "rate_kg_per_dozen": "1 KG"
      },
@@ -8131,7 +8152,7 @@
      }
     },
     {
-     "quote": "TOP FABRIC         SAND                                       4/6X          1 KG                   2%                      30 KG  30.6 KG",
+     "quote": "TOP FABRIC                      SAND                               4/6X               1 KG                       2%                 30 KG          30.6 KG",
      "quotes": {
       "rate_kg_per_dozen": "1 KG"
      },
@@ -8149,7 +8170,7 @@
      }
     },
     {
-     "quote": "TOP FABRIC         WHITE                                      7/16          1.40 KG                2%                      70 KG  71.4 KG",
+     "quote": "TOP FABRIC                      WHITE                              7/16               1.40 KG                    2%                 70 KG          71.4 KG",
      "quotes": {
       "rate_kg_per_dozen": "1.40 KG"
      },
@@ -8167,7 +8188,7 @@
      }
     },
     {
-     "quote": "TOP FABRIC         SAND                                       7/16          1.40 KG                2%                      70 KG  71.4 KG",
+     "quote": "TOP FABRIC                      SAND                               7/16               1.40 KG                    2%                 70 KG          71.4 KG",
      "quotes": {
       "rate_kg_per_dozen": "1.40 KG"
      },
@@ -8245,7 +8266,7 @@
    ],
    "rows": [
     {
-     "quote": "7000000009                   PACK 1                          4/6X   WHITE                4                                                 8000000014  120",
+     "quote": "7000000009                             PACK 1                     4/6X                       WHITE                      4                   8000000014                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8261,7 +8282,7 @@
      }
     },
     {
-     "quote": "7000000009                   PACK 1                          4/6X   WHITE                5/6                                               8000000014  120",
+     "quote": "7000000009                             PACK 1                     4/6X                       WHITE                      5/6                 8000000014                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8277,7 +8298,7 @@
      }
     },
     {
-     "quote": "7000000009                   PACK 1                          4/6X   WHITE                6X                                                8000000014  120",
+     "quote": "7000000009                             PACK 1                     4/6X                       WHITE                      6X                  8000000014                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8293,7 +8314,7 @@
      }
     },
     {
-     "quote": "7000000009                   PACK 2                          4/6X   SAND                 4                                                 8000000015  120",
+     "quote": "7000000009                             PACK 2                     4/6X                       SAND                       4                   8000000015                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8309,7 +8330,7 @@
      }
     },
     {
-     "quote": "7000000009                   PACK 2                          4/6X   SAND                 5/6                                               8000000015  120",
+     "quote": "7000000009                             PACK 2                     4/6X                       SAND                       5/6                 8000000015                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8325,7 +8346,7 @@
      }
     },
     {
-     "quote": "7000000009                   PACK 2                          4/6X   SAND                 6X                                                8000000015  120",
+     "quote": "7000000009                             PACK 2                     4/6X                       SAND                       6X                  8000000015                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8341,7 +8362,7 @@
      }
     },
     {
-     "quote": "7000000010                   PACK 1                          7/16   WHITE                7/8                                               8000000016  200",
+     "quote": "7000000010                             PACK 1                     7/16                       WHITE                      7/8                 8000000016                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8357,7 +8378,7 @@
      }
     },
     {
-     "quote": "7000000010                   PACK 1                          7/16   WHITE                10/12                                             8000000016  200",
+     "quote": "7000000010                             PACK 1                     7/16                       WHITE                      10/12               8000000016                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8373,7 +8394,7 @@
      }
     },
     {
-     "quote": "7000000010                   PACK 1                          7/16   WHITE                14/16                                             8000000016  200",
+     "quote": "7000000010                             PACK 1                     7/16                       WHITE                      14/16               8000000016                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8389,7 +8410,7 @@
      }
     },
     {
-     "quote": "7000000010                   PACK 2                          7/16   SAND                 7/8                                               8000000017  200",
+     "quote": "7000000010                             PACK 2                     7/16                       SAND                       7/8                 8000000017                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8405,7 +8426,7 @@
      }
     },
     {
-     "quote": "7000000010                   PACK 2                          7/16   SAND                 10/12                                             8000000017  200",
+     "quote": "7000000010                             PACK 2                     7/16                       SAND                       10/12               8000000017                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8421,7 +8442,7 @@
      }
     },
     {
-     "quote": "7000000010                   PACK 2                          7/16   SAND                 14/16                                             8000000017  200",
+     "quote": "7000000010                             PACK 2                     7/16                       SAND                       14/16               8000000017                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8439,177 +8460,129 @@
    ],
    "trims": [
     {
-     "quote": "                                                  — M / PC           0%                 —M                — CONE                  CHECK WITH STORE",
-     "quotes": {},
-     "rejected": [
-      "name"
-     ],
-     "status": "rejected",
-     "typed": [],
-     "values": {
-      "basis": "— M / PC",
-      "booking": null,
-      "name": null,
-      "net": null,
-      "waste_pct": 0
-     }
-    },
-    {
-     "quote": "ITEM                                              1 PCS/unit         2%                 1,920 PCS         1,959 PCS",
-     "quotes": {},
-     "rejected": [
-      "name"
-     ],
-     "status": "rejected",
-     "typed": [],
-     "values": {
-      "basis": "1 PCS/unit",
-      "booking": 1959,
-      "name": null,
-      "net": 1920,
-      "waste_pct": 2
-     }
-    },
-    {
-     "quote": "SEWING THREAD                                     1 PCS/unit         2%                 1,920 PCS         1,959 PCS               320 PCS",
-     "quotes": {},
-     "rejected": [
-      "name"
-     ],
-     "status": "rejected",
-     "typed": [],
-     "values": {
-      "basis": "1 PCS/unit",
-      "booking": 1959,
-      "name": null,
-      "net": 1920,
-      "waste_pct": 2
-     }
-    },
-    {
-     "quote": "CARE LABEL                                        1 PCS/unit         2%                 1,920 PCS         1,959 PCS               163 CTN",
-     "quotes": {},
-     "rejected": [
-      "name"
-     ],
-     "status": "rejected",
-     "typed": [],
-     "values": {
-      "basis": "1 PCS/unit",
-      "booking": 1959,
-      "name": null,
-      "net": 1920,
-      "waste_pct": 2
-     }
-    },
-    {
-     "quote": "HEAT TRANSFER LABEL                               1 PCS/unit         2%                 1,920 PCS         1,959 PCS               CHECK WITH STORE",
-     "quotes": {},
-     "rejected": [
-      "name"
-     ],
-     "status": "rejected",
-     "typed": [],
-     "values": {
-      "basis": "1 PCS/unit",
-      "booking": 1959,
-      "name": null,
-      "net": 1920,
-      "waste_pct": 2
-     }
-    },
-    {
-     "quote": "HANDTAG                                           — / PC             0%                 —                 — PCS                   65 MM",
-     "quotes": {},
-     "rejected": [
-      "name"
-     ],
-     "status": "rejected",
-     "typed": [],
-     "values": {
-      "basis": "— / PC",
-      "booking": null,
-      "name": null,
-      "net": null,
-      "waste_pct": 0
-     }
-    },
-    {
-     "quote": "POLYBAG                                           — / PC             0%                 —                 — PCS",
-     "quotes": {},
-     "rejected": [
-      "name"
-     ],
-     "status": "rejected",
-     "typed": [],
-     "values": {
-      "basis": "— / PC",
-      "booking": null,
-      "name": null,
-      "net": null,
-      "waste_pct": 0
-     }
-    },
-    {
-     "quote": "BLISTER POLY                                      — / PC             0%                 —                 — PCS",
-     "quotes": {},
-     "rejected": [
-      "name"
-     ],
-     "status": "rejected",
-     "typed": [],
-     "values": {
-      "basis": "— / PC",
-      "booking": null,
-      "name": null,
-      "net": null,
-      "waste_pct": 0
-     }
-    },
-    {
-     "quote": "CARTON                                            1 PCS/unit         2%                 1,920 PCS         1,959 PCS",
-     "quotes": {},
-     "rejected": [
-      "name"
-     ],
-     "status": "rejected",
-     "typed": [],
-     "values": {
-      "basis": "1 PCS/unit",
-      "booking": 1959,
-      "name": null,
-      "net": 1920,
-      "waste_pct": 2
-     }
-    },
-    {
-     "quote": "GUM TAPE",
-     "quotes": {},
-     "rejected": [
-      "name"
-     ],
-     "status": "rejected",
-     "typed": [],
-     "values": {
-      "basis": null,
-      "booking": null,
-      "name": null,
-      "net": null,
-      "waste_pct": null
-     }
-    },
-    {
-     "quote": "TAG PIN",
+     "quote": "SEWING THREAD                                          — M / PC                 0%                 — M                      — CONE                   CHECK WITH STORE",
      "quotes": {},
      "rejected": [],
      "status": "ok",
      "typed": [],
      "values": {
-      "basis": null,
+      "basis": "— M / PC",
       "booking": null,
-      "name": null,
+      "name": "SEWING THREAD",
       "net": null,
-      "waste_pct": null
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "CARE LABEL                                             1 PCS/unit               2%                 1,920 PCS                1,959 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "CARE LABEL",
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "HEAT TRANSFER LABEL                                    1 PCS/unit               2%                 1,920 PCS                1,959 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "HEAT TRANSFER LABEL",
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "HANDTAG                                                1 PCS/unit               2%                 1,920 PCS                1,959 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "HANDTAG",
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "POLYBAG                                                1 PCS/unit               2%                 1,920 PCS                1,959 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "POLYBAG",
+      "net": 1920,
+      "waste_pct": 2
+     }
+    },
+    {
+     "quote": "BLISTER POLY                                           — / PC                   0%                 —                        — PCS                    320 PCS",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "BLISTER POLY",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "CARTON                                                 — / PC                   0%                 —                        — PCS                    163 CTN",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "CARTON",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "GUM TAPE                                               — / PC                   0%                 —                        — PCS                    CHECK WITH STORE",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "GUM TAPE",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "TAG PIN                                                1 PCS/unit               2%                 1,920 PCS                1,959 PCS                65 MM",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "1 PCS/unit",
+      "booking": 1959,
+      "name": "TAG PIN",
+      "net": 1920,
+      "waste_pct": 2
      }
     }
    ]
@@ -8701,17 +8674,17 @@
    }
   ],
   "issues": [],
-  "job_id": "ff056405b5fa3ca4",
+  "job_id": "dfa514e083545525",
   "limit_s": 60.0,
   "message": null,
   "name": "S07.txt",
-  "sha256": "1eaf961a54eafcad670fc410102b442138f3cc16f16688bbf4d35af33495b5e3",
+  "sha256": "05c867177e2b192690f7b83a4c77275d286d69db4c4f8b62916f3436f856aad6",
   "source": "cache",
   "status": "done",
   "tables": {
    "fabric": [
     {
-     "quote": "TOP FABRIC         WHITE                                      4/6X          1 KG                   2%                      30 KG  30.6 KG",
+     "quote": "TOP FABRIC                      WHITE                              4/6X               1 KG                       2%                 30 KG          30.6 KG",
      "quotes": {
       "rate_kg_per_dozen": "1 KG"
      },
@@ -8729,7 +8702,7 @@
      }
     },
     {
-     "quote": "TOP FABRIC         PINK                                       4/6X          1 KG                   2%                      30 KG  30.6 KG",
+     "quote": "TOP FABRIC                      PINK                               4/6X               1 KG                       2%                 30 KG          30.6 KG",
      "quotes": {
       "rate_kg_per_dozen": "1 KG"
      },
@@ -8747,7 +8720,7 @@
      }
     },
     {
-     "quote": "TOP FABRIC         WHITE                                      7/16          1.40 KG                2%                      70 KG  71.4 KG",
+     "quote": "TOP FABRIC                      WHITE                              7/16               1.40 KG                    2%                 70 KG          71.4 KG",
      "quotes": {
       "rate_kg_per_dozen": "1.40 KG"
      },
@@ -8765,7 +8738,7 @@
      }
     },
     {
-     "quote": "TOP FABRIC         PINK                                       7/16          1.40 KG                2%                      70 KG  71.4 KG",
+     "quote": "TOP FABRIC                      PINK                               7/16               1.40 KG                    2%                 70 KG          71.4 KG",
      "quotes": {
       "rate_kg_per_dozen": "1.40 KG"
      },
@@ -8843,7 +8816,7 @@
    ],
    "rows": [
     {
-     "quote": "7000000011                   PACK 1                          4/6X   WHITE                4                                                 8000000018  120",
+     "quote": "7000000011                             PACK 1                     4/6X                       WHITE                      4                   8000000018                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8859,7 +8832,7 @@
      }
     },
     {
-     "quote": "7000000011                   PACK 1                          4/6X   WHITE                5/6                                               8000000018  120",
+     "quote": "7000000011                             PACK 1                     4/6X                       WHITE                      5/6                 8000000018                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8875,7 +8848,7 @@
      }
     },
     {
-     "quote": "7000000011                   PACK 1                          4/6X   WHITE                6X                                                8000000018  120",
+     "quote": "7000000011                             PACK 1                     4/6X                       WHITE                      6X                  8000000018                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8891,7 +8864,7 @@
      }
     },
     {
-     "quote": "7000000011                   PACK 2                          4/6X   PINK                 4                                                 8000000019  120",
+     "quote": "7000000011                             PACK 2                     4/6X                       PINK                       4                   8000000019                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8907,7 +8880,7 @@
      }
     },
     {
-     "quote": "7000000011                   PACK 2                          4/6X   PINK                 5/6                                               8000000019  120",
+     "quote": "7000000011                             PACK 2                     4/6X                       PINK                       5/6                 8000000019                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8923,7 +8896,7 @@
      }
     },
     {
-     "quote": "7000000011                   PACK 2                          4/6X   PINK                 6X                                                8000000019  120",
+     "quote": "7000000011                             PACK 2                     4/6X                       PINK                       6X                  8000000019                             120",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8939,7 +8912,7 @@
      }
     },
     {
-     "quote": "7000000012                   PACK 1                          7/16   WHITE                7/8                                               8000000020  200",
+     "quote": "7000000012                             PACK 1                     7/16                       WHITE                      7/8                 8000000020                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8955,7 +8928,7 @@
      }
     },
     {
-     "quote": "7000000012                   PACK 1                          7/16   WHITE                10/12                                             8000000020  200",
+     "quote": "7000000012                             PACK 1                     7/16                       WHITE                      10/12               8000000020                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8971,7 +8944,7 @@
      }
     },
     {
-     "quote": "7000000012                   PACK 1                          7/16   WHITE                14/16                                             8000000020  200",
+     "quote": "7000000012                             PACK 1                     7/16                       WHITE                      14/16               8000000020                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -8987,7 +8960,7 @@
      }
     },
     {
-     "quote": "7000000012                   PACK 2                          7/16   PINK                 7/8                                               8000000021  200",
+     "quote": "7000000012                             PACK 2                     7/16                       PINK                       7/8                 8000000021                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -9003,7 +8976,7 @@
      }
     },
     {
-     "quote": "7000000012                   PACK 2                          7/16   PINK                 10/12                                             8000000021  200",
+     "quote": "7000000012                             PACK 2                     7/16                       PINK                       10/12               8000000021                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -9019,7 +8992,7 @@
      }
     },
     {
-     "quote": "7000000012                   PACK 2                          7/16   PINK                 14/16                                             8000000021  200",
+     "quote": "7000000012                             PACK 2                     7/16                       PINK                       14/16               8000000021                             200",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -9037,35 +9010,21 @@
    ],
    "trims": [
     {
-     "quote": "ITEM                                              1 PCS/unit         2%                 1,920 PCS         1,959 PCS",
+     "quote": "SEWING THREAD                                          — M / PC                 0%                 — M                      — CONE                   CHECK WITH STORE",
      "quotes": {},
      "rejected": [],
      "status": "ok",
      "typed": [],
      "values": {
-      "basis": "1 PCS/unit",
-      "booking": 1959,
-      "name": "ITEM",
-      "net": 1920,
-      "waste_pct": 2
-     }
-    },
-    {
-     "quote": "SEWING THREAD                                     1 PCS/unit         2%                 1,920 PCS         1,959 PCS               324 PCS",
-     "quotes": {},
-     "rejected": [],
-     "status": "ok",
-     "typed": [],
-     "values": {
-      "basis": "1 PCS/unit",
-      "booking": 1959,
+      "basis": "— M / PC",
+      "booking": null,
       "name": "SEWING THREAD",
-      "net": 1920,
-      "waste_pct": 2
+      "net": null,
+      "waste_pct": 0
      }
     },
     {
-     "quote": "CARE LABEL                                        1 PCS/unit         2%                 1,920 PCS         1,959 PCS               122 CTN",
+     "quote": "CARE LABEL                                             1 PCS/unit               2%                 1,920 PCS                1,959 PCS",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -9079,7 +9038,7 @@
      }
     },
     {
-     "quote": "HEAT TRANSFER LABEL                               1 PCS/unit         2%                 1,920 PCS         1,959 PCS               CHECK WITH STORE",
+     "quote": "HEAT TRANSFER LABEL                                    1 PCS/unit               2%                 1,920 PCS                1,959 PCS",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -9093,35 +9052,35 @@
      }
     },
     {
-     "quote": "HANDTAG                                           — / PC             0%                 —                 — PCS                   65 MM",
+     "quote": "HANDTAG                                                1 PCS/unit               2%                 1,920 PCS                1,959 PCS",
      "quotes": {},
      "rejected": [],
      "status": "ok",
      "typed": [],
      "values": {
-      "basis": "— / PC",
-      "booking": null,
+      "basis": "1 PCS/unit",
+      "booking": 1959,
       "name": "HANDTAG",
-      "net": null,
-      "waste_pct": 0
+      "net": 1920,
+      "waste_pct": 2
      }
     },
     {
-     "quote": "POLYBAG                                           — / PC             0%                 —                 — PCS",
+     "quote": "POLYBAG                                                1 PCS/unit               2%                 1,920 PCS                1,959 PCS",
      "quotes": {},
      "rejected": [],
      "status": "ok",
      "typed": [],
      "values": {
-      "basis": "— / PC",
-      "booking": null,
+      "basis": "1 PCS/unit",
+      "booking": 1959,
       "name": "POLYBAG",
-      "net": null,
-      "waste_pct": 0
+      "net": 1920,
+      "waste_pct": 2
      }
     },
     {
-     "quote": "BLISTER POLY                                      — / PC             0%                 —                 — PCS",
+     "quote": "BLISTER POLY                                           — / PC                   0%                 —                        — PCS                    324 PCS",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -9135,7 +9094,35 @@
      }
     },
     {
-     "quote": "CARTON                                            1 PCS/unit         2%                 1,920 PCS         1,959 PCS",
+     "quote": "CARTON                                                 — / PC                   0%                 —                        — PCS                    122 CTN",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "CARTON",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "GUM TAPE                                               — / PC                   0%                 —                        — PCS                    CHECK WITH STORE",
+     "quotes": {},
+     "rejected": [],
+     "status": "ok",
+     "typed": [],
+     "values": {
+      "basis": "— / PC",
+      "booking": null,
+      "name": "GUM TAPE",
+      "net": null,
+      "waste_pct": 0
+     }
+    },
+    {
+     "quote": "TAG PIN                                                1 PCS/unit               2%                 1,920 PCS                1,959 PCS                65 MM",
      "quotes": {},
      "rejected": [],
      "status": "ok",
@@ -9143,7 +9130,7 @@
      "values": {
       "basis": "1 PCS/unit",
       "booking": 1959,
-      "name": "CARTON",
+      "name": "TAG PIN",
       "net": 1920,
       "waste_pct": 2
      }

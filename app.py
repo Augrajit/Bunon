@@ -1638,6 +1638,11 @@ def section_attribution(oid: str) -> None:
     for d in delays:
         match = tuple(book().matching_events(oid, d))
         res = llm_once("Suggesting a cause…", _suggest_cause, d, match)
+        fab = book().fabric_evidence(oid, d)   # D45: a stated fabric cause against the challans (code)
+        if fab is not None:
+            import dataclasses
+            cat, notes = at.apply_fabric_rule(res.category, res.notes, fab)
+            res = dataclasses.replace(res, category=cat, notes=notes)
         book().record_suggestion(oid, d, res)
         row = book().attribution(oid, d.delay_id)
         st.markdown(f"**{d.factory_id}** reports {d.delay_days} days late" +
@@ -1646,6 +1651,11 @@ def section_attribution(oid: str) -> None:
             ev = f" Evidence: {', '.join(i.split(':')[-1] for i in res.evidence_event_ids)}." if res.evidence_event_ids else ""
             st.info(f"AI suggests: **{at.LABELS[res.category]}**." + ev + (f" {res.explanation}" if res.explanation
                                                                             else ""))
+        if fab is not None:
+            st.caption(f"Fabric: the factory says “{fab.stated_quote}”. Planned handover: day {fab.needed_day}. "
+                       + "; ".join(f"challan {r['challan_no'] or 'no number'} received day {r['story_day']}"
+                                   + (f" (as written “{r['date_as_written']}”)" if r.get("date_as_written") else "")
+                                   for r in fab.challans) + (". " if fab.challans else "") + fab.summary)
         for n in res.notes:
             st.caption(n)
         if res.meta:

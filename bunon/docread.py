@@ -284,21 +284,15 @@ def pdf_text(data: bytes) -> str:
     if not data.startswith(b"%PDF"):
         raise ValueError("this is not a PDF")
     from pypdf import PdfReader
+    from bunon import pdftext
     try:
-        reader = PdfReader(io.BytesIO(data))
-        if len(reader.pages) > C.DOC_MAX_PAGES:
+        if len(PdfReader(io.BytesIO(data)).pages) > C.DOC_MAX_PAGES:
             raise ValueError(f"the PDF has more than {C.DOC_MAX_PAGES} pages")
-        pages = []
-        for p in reader.pages:
-            try:
-                pages.append(p.extract_text(extraction_mode="layout"))
-            except Exception:  # some PDFs only support the plain mode
-                pages.append(p.extract_text() or "")
+        text = pdftext.layout_text(data)   # D45: lines rebuilt from each piece's coordinates
     except ValueError:
         raise
     except Exception as e:
         raise ValueError(f"the PDF could not be opened ({type(e).__name__})") from e
-    text = "\n\n".join(pages)
     if len(re.sub(r"\s", "", text)) < C.DOC_MIN_TEXT_CHARS:
         raise NoTextLayer("this PDF has no text layer (a scan or a photo). This prototype reads only PDFs with text; "
                           "type the styles instead.")

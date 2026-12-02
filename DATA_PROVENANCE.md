@@ -240,6 +240,6 @@ The material cost is the same at every factory (the exporter supplies it), so it
 
 ## 12. Delivery orders read at intake (D44)
 
-- **Demo:** only the anonymised delivery orders in `data/demo/docs/` (S01-S10, §a / D29) are read, on the free tier. Their readings are cached in `data/llm_cache/` (the prompt holds the anonymised text only).
+- **Demo:** only the anonymised delivery orders in `data/demo/docs/` (S01-S10, §a / D29) are read, on the free tier. Since D45 their text is laid out from each piece's coordinates (`bunon/pdftext.py`, pypdf), anonymised with the same mapping and privacy scan; `programme.json` is unchanged. Their readings are cached in `data/llm_cache/` (the prompt holds the anonymised text only).
 - **Uploads:** a PDF's text layer is extracted on the server (`pypdf`, BSD-3-Clause) and goes to the AI only on a declared paid key (`BUNON_GEMINI_PAID=1`). Nothing is stored apart from the cached reading; the real documents in `data/Documents/` are never uploaded, committed or sent.
 

@@ -929,7 +929,7 @@ At 95% the remaining failures come mostly from correlated shocks, which the opti
 | Quote check on the ten demo orders | Before (D44) | After |
 |---|---|---|
 | Values emptied | 82 of 1,418 (5.8%) | **0 of 1,445** |
-| Trims lines with a value emptied | 32 of 91 | 0 of 90 |
+| Trims lines with a value emptied | 32 of 91 | 0 of 92 |
 | Fabric lines with a value emptied (S04) | 2 of 31 | 0 of 31 |
 | S01's ".1 KG" flagged against "1 KG" | yes | yes |
 

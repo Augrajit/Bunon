@@ -1880,6 +1880,67 @@
     "title": "FactoryForecast",
     "type": "object"
    },
+   "FactoryFormOut": {
+    "additionalProperties": false,
+    "description": "D46: the daily-update form's starting values (from the factory's own latest update, never invented).",
+    "properties": {
+     "day": {
+      "title": "Day",
+      "type": "integer"
+     },
+     "last_day": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Day"
+     },
+     "last_pieces": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Pieces"
+     },
+     "pieces_planned": {
+      "title": "Pieces Planned",
+      "type": "integer"
+     },
+     "posted_today": {
+      "title": "Posted Today",
+      "type": "boolean"
+     },
+     "workers_planned": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workers Planned"
+     }
+    },
+    "required": [
+     "day",
+     "pieces_planned",
+     "posted_today",
+     "last_day",
+     "last_pieces",
+     "workers_planned"
+    ],
+    "title": "FactoryFormOut",
+    "type": "object"
+   },
    "FactoryRecordOut": {
     "additionalProperties": false,
     "properties": {
@@ -6087,6 +6148,93 @@
      }
     },
     "summary": "Factory Update"
+   }
+  },
+  "/factory/{factory_id}/update-form": {
+   "get": {
+    "operationId": "factory_form_factory__factory_id__update_form_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "factory_id",
+      "required": true,
+      "schema": {
+       "title": "Factory Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": true,
+      "schema": {
+       "description": "32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Demo role (GET /meta lists them)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Demo role (GET /meta lists them)",
+       "title": "X-Bunon-Role"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FactoryFormOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Factory Form"
    }
   },
   "/health": {

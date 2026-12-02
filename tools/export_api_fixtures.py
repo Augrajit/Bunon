@@ -90,6 +90,7 @@ def main() -> None:
     go("get", f"/factories?order_id={oid}")
     go("get", "/factories/F0882/profile")
     go("get", f"/factory/F1558/inbox?order_id={oid}")
+    go("get", f"/factory/F1558/update-form?order_id={oid}")   # D46: the daily-update form's defaults
     go("get", "/factory/F1558/record")
     snaps["_source"] = ("API responses on the demo path (tools/export_api_fixtures.py, offline cache); the order id is "
                         "replaced by {id} in the keys")

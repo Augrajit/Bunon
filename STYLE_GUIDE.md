@@ -116,7 +116,7 @@ The prototype's look (olive and terracotta, watercolour backgrounds, serif headi
 |---|---|---|
 | Page | cream #F4EDE0 | navy #14213D |
 | Cards | lighter cream #FFFCF6 | lighter navy #1C2C4F |
-| Text / secondary text | navy #14213D / #4F5872 | cream #F4EDE0 / #C5C9D6 |
+| Text / secondary text | navy #14213D / #434B63 (7.4:1 on the background; projector pass, D46) | cream #F4EDE0 / #C5C9D6 |
 | Primary button and selected nav item | navy #14213D, cream text | cream #F4EDE0, navy text |
 | Status green / amber / red (brick) | #2F6B4A / #8A5300 / #A8381B | #86D3A6 / #F0C36A / #F59C7E |
 

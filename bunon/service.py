@@ -688,6 +688,24 @@ class OrderBook:
                         "last_day": max(r["story_day"] for r in got[style]), "status": "not on the plan"})
         return out
 
+    def factory_form(self, order_id: str, factory_id: str) -> dict:
+        """D46: what the factory's daily-update form starts from: its pieces on this order, its latest update (its own
+        or one the exporter recorded; never the floor representative's count), and whether today's is already posted."""
+        req = self.requests(order_id).get(factory_id)
+        if req is None:
+            raise ValueError(f"{factory_id} has no work on this order")
+        d = self.day(order_id)
+        ups = sorted((u for u in self.store.rows("progress_updates", order_id)
+                      if u["factory_id"] == factory_id and u["reporter"] != "floor_rep"
+                      and u["parse_status"] != "from offer"), key=lambda u: u["story_day"])
+        last = ups[-1] if ups else None
+        mid = f"{order_id}:form-update-{factory_id}-day{d}"
+        return {"day": d, "pieces_planned": int(req["qty"]),
+                "posted_today": any(m["msg_id"] == mid for m in self.store.messages(order_id)),
+                "last_day": last["story_day"] if last else None,
+                "last_pieces": last["pieces_done_cum"] if last else None,
+                "workers_planned": last["workers_planned"] if last else None}
+
     def factory_update(self, order_id: str, factory_id: str, pieces_done: int, delay_days: int, cause_text: str,
                        role: str, workers_present: int | None = None, workers_planned: int | None = None) -> None:
         """A factory posts its daily update in the app (once per factory per story day)."""

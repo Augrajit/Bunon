@@ -717,6 +717,16 @@ class FactoryReplyIn(_M):
     text: str = ""
 
 
+class FactoryFormOut(_M):
+    """D46: the daily-update form's starting values (from the factory's own latest update, never invented)."""
+    day: int
+    pieces_planned: int
+    posted_today: bool
+    last_day: int | None
+    last_pieces: int | None
+    workers_planned: int | None
+
+
 class FactoryUpdateIn(_M):
     order_id: str
     pieces_done: int = Field(ge=0)

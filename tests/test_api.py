@@ -404,3 +404,20 @@ def test_ask_shows_a_clear_message_past_the_time_limit(api, monkeypatch):
     j = walk_v("post", f"/orders/{oid}/ask", json={"question": "What if F0288 could only make half of its styles?"})
     assert j["status"] == "timeout" and "too slow on this server" in j["message"]
     assert j["steps"] and j["steps"][0]["kind"] == "prepare"
+
+
+def test_the_factory_form_starts_from_its_own_latest_update(api):
+    """D46: the daily-update form's defaults come from the factory's latest update; a second one the same day is
+    refused by the form, and the floor representative's count is never used."""
+    v = Visitor(api)
+    oid = v.confirm()
+    v.to_day12(oid)
+    v("get", f"/orders/{oid}/updates")
+    f = v("get", f"/factory/F1558/update-form?order_id={oid}")
+    assert (f["day"], f["last_day"], f["last_pieces"], f["workers_planned"], f["posted_today"]) == (12, 12, 1_800, 60, False)
+    assert f["pieces_planned"] > 0
+    v("post", "/factory/F1558/update", FACTORY, json={"order_id": oid, "pieces_done": 1_850, "workers_present": 44,
+                                                     "workers_planned": 60})
+    f = v("get", f"/factory/F1558/update-form?order_id={oid}")
+    assert f["posted_today"] and f["last_pieces"] == 1_850
+    v("get", f"/factory/F9999/update-form?order_id={oid}", ok=409)

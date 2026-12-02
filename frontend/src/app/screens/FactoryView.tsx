@@ -1,7 +1,7 @@
 // The factory's side, in a phone frame: its inbox, answering a request, the daily update (typed by the factory, so no
 // AI reads it), its own record (platform rows, plus the synthetic history labelled so), the sharing choice, ratings and
 // disputing a delay cause.
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {api, type S} from '../api';
 import {Banner, Card, ErrorLine, Loaded, Loading, n, pct, useAction, useApp, useLoad} from '../ui';
 import {Ratings} from './Record';
@@ -36,10 +36,10 @@ function Phone({order}: {order: S['OrderOut']}) {
   return (
     <div className="grid2">
       <div className="phone">
-        <label className="note">Factory <select value={f} onChange={(e) => setFid(e.target.value)}>{ids.map((x) => <option key={x}>{x}</option>)}</select></label>
+        <label className="note">Factory <select aria-label="Factory" value={f} onChange={(e) => setFid(e.target.value)}>{ids.map((x) => <option key={x}>{x}</option>)}</select></label>
         <Sharing fid={f} />
         <Inbox order={order} fid={f} />
-        <UpdateForm order={order} fid={f} />
+        <UpdateForm key={f} order={order} fid={f} />
       </div>
       <div className="stack">
         <OwnRecord fid={f} />
@@ -112,22 +112,34 @@ function Inbox({order, fid}: {order: S['OrderOut']; fid: string}) {
   );
 }
 
+// D46: the form starts from the factory's own latest update (workers planned; the last count as a hint), says when
+// today's update is already posted, and asks for a reason only when the factory says it is late.
 function UpdateForm({order, fid}: {order: S['OrderOut']; fid: string}) {
   const {role, factoryRoles} = useApp();
+  const form = useLoad(() => api.factoryForm(fid, order.order_id), [fid, order.order_id, order.day]);
   const [v, setV] = useState({done: '', late: '0', why: '', present: '', planned: ''});
   const act = useAction();
+  const f = form.data;
+  useEffect(() => {
+    if (f?.workers_planned != null) setV((x) => (x.planned ? x : {...x, planned: String(f.workers_planned)}));
+  }, [f?.workers_planned]);
   if (order.day < 2) return null;
+  if (f?.posted_today) return <div className="msg okt">Today's update (day {f.day}) is posted. The next one is due tomorrow.</div>;
+  const below = f?.last_pieces != null && v.done !== '' && Number(v.done) < f.last_pieces;
   return (
     <div className="msg stack">
       <b>Daily update for day {order.day}</b>
-      <label className="note">Pieces finished so far<input type="number" min={0} value={v.done} onChange={(e) => setV({...v, done: e.target.value})} /></label>
+      {f && <div className="note">Your pieces on this order: {n(f.pieces_planned)}.{f.last_pieces != null
+        ? ` Your last update (day ${f.last_day}): ${n(f.last_pieces)} finished.` : ' No update posted yet.'}</div>}
+      <label className="note">Pieces finished so far<input type="number" min={f?.last_pieces ?? 0} value={v.done} onChange={(e) => setV({...v, done: e.target.value})} /></label>
+      {below && <div className="warnt">That is fewer than your last update ({n(f!.last_pieces)}). Check the count.</div>}
       <label className="note">Workers present<input type="number" min={0} value={v.present} onChange={(e) => setV({...v, present: e.target.value})} /></label>
       <label className="note">Workers planned<input type="number" min={0} value={v.planned} onChange={(e) => setV({...v, planned: e.target.value})} /></label>
       <label className="note">Days late (0 if on time)<input type="number" min={0} value={v.late} onChange={(e) => setV({...v, late: e.target.value})} /></label>
-      <label className="note">Reason<input value={v.why} onChange={(e) => setV({...v, why: e.target.value})} /></label>
+      {Number(v.late) > 0 && <label className="note">Why late? (in your own words)<input value={v.why} onChange={(e) => setV({...v, why: e.target.value})} /></label>}
       <button className="primary" type="button" disabled={act.busy || !factoryRoles.includes(role) || !v.done}
               onClick={() => act.run(() => api.factoryUpdate(fid, {order_id: order.order_id, pieces_done: Number(v.done), delay_days: Number(v.late) || 0,
-                cause_text: v.why, workers_present: v.present ? Number(v.present) : null, workers_planned: v.planned ? Number(v.planned) : null}))}>Post update</button>
+                cause_text: Number(v.late) > 0 ? v.why : '', workers_present: v.present ? Number(v.present) : null, workers_planned: v.planned ? Number(v.planned) : null}))}>Post update</button>
       <ErrorLine error={act.error} />
     </div>
   );

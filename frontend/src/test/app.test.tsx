@@ -91,6 +91,8 @@ describe('the other views', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Factory'}));
     expect(await screen.findByText("The factory's app")).toBeTruthy();
     expect(await screen.findByText('Your record for new exporters')).toBeTruthy();
+    // D46: the daily-update form starts from the factory's own last update (the API's answer)
+    expect(await screen.findByText(/Your last update \(day 12\): 1,800 finished/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'Marketplace'}));
     expect(await screen.findByText(/Ranked by capacity/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'Show the maths'}));

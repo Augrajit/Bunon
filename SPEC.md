@@ -939,3 +939,9 @@ This took about 30 minutes of the 3-hour cap. The trims values themselves are wh
 
 **Tests:** fabric rule (`tests/test_attribution.py`: words, late / on time / no challan, through the API with a person deciding), harness and layout extractor (`tests/test_docs.py`).
 
+### D46: 2 Dec 2026: polish before the pitch (HANDOFF item 4)
+
+- **Projector pass:** no text below 14 px any more. Table headers, source lines, metric labels, step labels, the role picker and badges were 12-13 px; notes go from 14 to 15 px. The light theme's secondary text is darker (#4F5872 → #434B63, contrast on the background 6.1:1 → 7.4:1; the dark theme is already 7.7-9.7:1). Checked at 1280×720.
+- **The factory's daily-update form** (`OrderBook.factory_form`, `GET /factory/{id}/update-form`): it starts from the factory's own latest update. Workers planned are filled in, and the last count shows as a hint, with a warning when the new count is lower. The floor representative's count is never used. It says when today's update is already posted (before, a second post was silently ignored), asks for a reason only when the factory says it is late, resets when another factory is picked, and the factory picker has a label.
+- **Not done:** the steering what-ifs (cut item 3, "only if time allows").
+

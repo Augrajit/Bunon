@@ -927,6 +927,14 @@ def factory_reply(factory_id: str, body: M.FactoryReplyIn, c: Ctx = Depends(ctx)
     return M.Ok(detail=f"recorded as {d}")
 
 
+@app.get("/factory/{factory_id}/update-form", response_model=M.FactoryFormOut)
+def factory_form(factory_id: str, order_id: str, c: Ctx = Depends(ctx)):
+    try:
+        return M.FactoryFormOut(**c.book.factory_form(_order(c, order_id), factory_id))
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+
+
 @app.post("/factory/{factory_id}/update", response_model=M.Ok)
 def factory_update(factory_id: str, body: M.FactoryUpdateIn, c: Ctx = Depends(ctx)):
     c.book.factory_update(_order(c, body.order_id), factory_id, body.pieces_done, body.delay_days, body.cause_text,

@@ -142,6 +142,7 @@ export const api = {
     call<S['InboxMsg'][]>('GET', `/factory/${enc(fid)}/inbox${id ? `?order_id=${enc(id)}` : ''}`),
   factoryReply: (fid: string, b: S['FactoryReplyIn']) => call<S['Ok']>('POST', `/factory/${enc(fid)}/reply`, b),
   factoryUpdate: (fid: string, b: S['FactoryUpdateIn']) => call<S['Ok']>('POST', `/factory/${enc(fid)}/update`, b),
+  factoryForm: (fid: string, id: string) => call<S['FactoryFormOut']>('GET', `/factory/${enc(fid)}/update-form?order_id=${enc(id)}`),
   factoryRecord: (fid: string) => call<S['FactoryRecordOut']>('GET', `/factory/${enc(fid)}/record`),
   sharing: (fid: string, share: boolean) =>
     call<S['Ok']>('POST', `/factory/${enc(fid)}/sharing`, {share_with_new_exporters: share}),

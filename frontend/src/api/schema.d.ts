@@ -208,6 +208,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/factory/{factory_id}/update-form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Factory Form */
+        get: operations["factory_form_factory__factory_id__update_form_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1606,6 +1623,24 @@ export interface components {
             workers_planned: number | null;
             /** Workers Present */
             workers_present: number | null;
+        };
+        /**
+         * FactoryFormOut
+         * @description D46: the daily-update form's starting values (from the factory's own latest update, never invented).
+         */
+        FactoryFormOut: {
+            /** Day */
+            day: number;
+            /** Last Day */
+            last_day: number | null;
+            /** Last Pieces */
+            last_pieces: number | null;
+            /** Pieces Planned */
+            pieces_planned: number;
+            /** Posted Today */
+            posted_today: boolean;
+            /** Workers Planned */
+            workers_planned: number | null;
         };
         /** FactoryRecordOut */
         FactoryRecordOut: {
@@ -3211,6 +3246,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    factory_form_factory__factory_id__update_form_get: {
+        parameters: {
+            query: {
+                order_id: string;
+            };
+            header: {
+                /** @description 32-hex visitor id from POST /session */
+                "x-bunon-session": string;
+                /** @description Demo role (GET /meta lists them) */
+                "x-bunon-role"?: string | null;
+            };
+            path: {
+                factory_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactoryFormOut"];
                 };
             };
             /** @description Still computing: ask again (D41) */

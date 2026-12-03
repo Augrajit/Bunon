@@ -128,7 +128,7 @@ def walk(api):
 # --- sessions, meta --------------------------------------------------------------------------------------------------
 
 def test_sessions_are_required_and_validated(api):
-    assert api.get("/orders").status_code == 422  # no header
+    assert api.get("/orders").status_code == 401  # no account cookie and no visitor id (D47: log in or POST /session)
     assert api.get("/orders", headers={"X-Bunon-Session": "../../etc"}).status_code == 401
     sid = api.post("/session").json()["session_id"]
     assert re.fullmatch(r"[0-9a-f]{32}", sid)

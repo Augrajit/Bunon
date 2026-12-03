@@ -987,3 +987,21 @@ This took about 30 minutes of the 3-hour cap. The trims values themselves are wh
 - **Timing from the UK:** a round trip to Singapore is 199 ms. A store transaction took 330 ms, and 274 ms once schemas are created only once per process. The walk took 138 s, almost all of it distance. On Render, in the same AWS Singapore region as the database, a round trip should be a millisecond or two; this is not yet measured.
 - `frontend/src/test/accounts.test.tsx` (3).
 
+### D48: 4 Dec 2026: a browser click-through of the new web app
+
+**Why:** the sweep (`tests/test_app_sweep.py`, 31 cases) clicks only the Streamlit backup. The new web app (React front end + FastAPI, one service) had API tests and front-end tests against a mocked API, but nothing clicked its real screens end to end. A manual run on 3 Dec found everything working, and two wording slips ("1 days late", "Use these 1 styles").
+
+**What:** `tests/test_web_sweep.py` (Playwright 1.65.3, headless Chromium). It starts `api.serve` as `run_local.bat` does, but with local SQLite in a temporary folder (never `data/runtime`, never a database), the demo snapshot and the offline AI cache. The front end is rebuilt first if `frontend/src` is newer than the build. Every test fails on a browser console error, an uncaught page error or an HTTP 5xx.
+- `test_web_default_demo_path`: the one-click exporter's whole path, checking the pinned numbers on screen:
+  - the plan: 92.1% and ৳1,765,173, with the memo naming F0288 and F1558;
+  - day 12: 64%, 5,400, 1,320 short, 95.5%, "1 day late";
+  - after the floor count: 57%, and the counts differ by 11%;
+  - the move: 91.8%, S07 and S09 to F2829 (+3,300), ৳31,376;
+  - QC, then the record ("took rescue work") and the timeline;
+  - a refresh keeps the visitor, the role and the order.
+- `test_web_factory_account_sees_only_its_request`: the demo exporter logs in, resets, confirms and sends the requests, and stays logged in across a refresh. The demo factory owner then logs in and sees only F1558's request, with only the Factory view and only its own role.
+- `test_web_documents_marketplace_plans`: all ten delivery orders read, with S01's rate flagged. The Marketplace page and its new-entrants filter. Plans: "Demo, no payment taken", three proposed prices, no input fields.
+- `test_web_phone_width_has_no_sideways_scroll`: intake and negotiation fit 375 px.
+
+**Runs:** the two tests named `default` and `factory` are picked up by the pre-merge click-through (`pytest -m sweep -k "default or factory"`); all four run with the full sweep (`pytest -m sweep`), or alone with `-k web`. They take about 11 s and passed three runs in a row. The wording slips are fixed.
+

@@ -15,7 +15,8 @@ Windows, Python 3.11, venv in `.venv`.
 .venv/Scripts/python.exe -m pytest -q                      # unit tests (~5 min); the sweep is excluded by pytest.ini
 .venv/Scripts/python.exe -m pytest tests/test_engine.py::test_mip_respects_all_constraints -q   # one test
 .venv/Scripts/python.exe -m pytest -m sweep -q             # full click-through at 24 settings (40+ min; daily and before release)
-.venv/Scripts/python.exe -m pytest -m sweep -k "default or factory" -q   # pre-merge click-through (~2 min)
+.venv/Scripts/python.exe -m pytest -m sweep -k "default or factory" -q   # pre-merge click-through (~2 min; Streamlit and the new web app)
+.venv/Scripts/python.exe -m pytest -m sweep -k web -q        # D48: the new web app in headless Chromium (~11 s; needs `python -m playwright install chromium` once)
 .venv/Scripts/python.exe -m streamlit run app.py           # local app (or the "bunon" config in .claude/launch.json, port 8501)
 .venv/Scripts/python.exe -m bunon.data_gen                 # rebuild data/processed/bunon.db (needs local-only data/raw/factories.csv)
 .venv/Scripts/python.exe -m bunon.warm_cache               # refill cached LLM answers for the scripted demo (needs GEMINI_API_KEY)

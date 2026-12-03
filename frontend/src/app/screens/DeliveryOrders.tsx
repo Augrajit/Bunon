@@ -216,7 +216,7 @@ export function DeliveryOrders({readingEnabled, canConfirm, onStyles}: {
         <div className="actions">
           <button className="primary" type="button" disabled={!canConfirm || !styles.length || dupes}
                   onClick={() => { onStyles(styles); setUsed(styles.map((s) => s.style_id)); }}>
-            Use these {styles.length} styles for the order</button>
+            {styles.length === 1 ? 'Use this style for the order' : `Use these ${styles.length} styles for the order`}</button>
           {dupes && <span className="flag">A style appears twice; remove or correct one.</span>}
           {used && <span className="okt">Using {used.join(', ')}. Confirm the order below.</span>}
           {!canConfirm && <span className="note">Switch to an exporter role to use them.</span>}

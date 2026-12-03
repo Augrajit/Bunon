@@ -298,7 +298,7 @@ function Attribution({id}: {id: string}) {
               the factory can dispute. A delay counts against on-time whatever its cause.</p>
             {x.delays.map((d) => (
               <div key={d.delay_id} className="stack">
-                <div><b>{d.factory_id}</b> reports {d.delay_days} days late{d.cause_quote ? <>, in its words: <span className="quote">“{d.cause_quote}”</span></> : ', with no reason given'}.</div>
+                <div><b>{d.factory_id}</b> reports {d.delay_days} {d.delay_days === 1 ? 'day' : 'days'} late{d.cause_quote ? <>, in its words: <span className="quote">“{d.cause_quote}”</span></> : ', with no reason given'}.</div>
                 {d.suggested_label && <Banner>AI suggests: <b>{d.suggested_label}</b>.{d.explanation ? ` ${d.explanation}` : ''}</Banner>}
                 {d.fabric && <FabricCheck f={d.fabric} />}
                 {d.notes.map((n) => <div key={n} className="note">{n}</div>)}

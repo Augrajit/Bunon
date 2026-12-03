@@ -126,12 +126,38 @@ def cleanup_sessions(max_age_hours: float = 24.0, now: float | None = None) -> i
     return removed
 
 
-class Store:
-    """Thin wrapper over one SQLite file. Every write is a short transaction."""
+def open_store(workspace: str) -> "Store":
+    """A workspace's store (D47): a Postgres schema when DATABASE_URL is set (the host), else a SQLite file."""
+    from bunon import db
+    if db.using_postgres():
+        return Store(schema=db.schema_for(workspace))
+    return Store(session_db_path(workspace))
 
-    def __init__(self, path: Path):
-        self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+
+def drop_store(workspace: str) -> None:
+    """Delete a workspace's orders and timeline (the demo's reset)."""
+    from bunon import db
+    if db.using_postgres():
+        db.drop_schema(db.schema_for(workspace))
+        Store._ready.discard(db.schema_for(workspace))
+    else:
+        session_db_path(workspace).unlink(missing_ok=True)
+
+
+class Store:
+    """Thin wrapper over one SQLite file, or one Postgres schema (D47, `db.py`). Every write is a short transaction."""
+
+    _ready: set[str] = set()   # Postgres schemas already created and migrated in this process
+
+    def __init__(self, path: Path | None = None, *, schema: str | None = None):
+        if (path is None) == (schema is None):
+            raise ValueError("give a SQLite path or a Postgres schema")
+        self.schema = schema
+        self.path = Path(path) if path is not None else None
+        if self.path is not None:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        elif schema in Store._ready:
+            return
         with self._con() as con:
             con.executescript(SCHEMA)
             cols = {r["name"] for r in con.execute("PRAGMA table_info(messages)")}
@@ -141,9 +167,16 @@ class Store:
                 con.execute("ALTER TABLE forecasts ADD COLUMN projected INTEGER")
             if "date_as_written" not in {r["name"] for r in con.execute("PRAGMA table_info(fabric_receipts)")}:
                 con.execute("ALTER TABLE fabric_receipts ADD COLUMN date_as_written TEXT")  # D45
+        if schema is not None:
+            Store._ready.add(schema)
 
     @contextmanager
     def _con(self) -> Iterator[sqlite3.Connection]:
+        if self.schema is not None:
+            from bunon import db
+            with db.connect(self.schema) as pc:
+                yield pc
+            return
         con = sqlite3.connect(self.path)
         con.row_factory = sqlite3.Row
         try:

@@ -29,6 +29,75 @@ class Roles(_M):
     factory: list[str]
 
 
+class SignUpIn(_M):
+    email: str = Field(max_length=254)
+    password: str = Field(min_length=10, max_length=200)
+    kind: Literal["exporter", "factory_owner", "floor_rep"]
+    join_code: str | None = Field(None, description="floor_rep: the exporter's join code")
+    factory_id: str | None = Field(None, description="factory_owner: the factory's Bunon id (F followed by four digits)")
+    org_name: str | None = Field(None, max_length=80)
+
+
+class LogInIn(_M):
+    email: str = Field(max_length=254)
+    password: str = Field(max_length=200)
+
+
+class Account(_M):
+    email: str
+    kind: Literal["exporter", "factory_owner", "floor_rep"]
+    factory_id: str | None
+    is_demo: bool
+    roles: list[str] = Field(description="The roles this account may act in")
+
+
+class WorkspaceOut(_M):
+    workspace_id: str
+    kind: Literal["visitor", "org"]
+    name: str | None
+    is_demo: bool
+    join_code: str | None = Field(description="Shown to exporter accounts: floor representatives join with it")
+    plan_id: str | None
+    trial_until: str | None
+
+
+class MeOut(_M):
+    account: Account | None
+    workspace: WorkspaceOut | None
+    storage: Literal["postgres", "local"]
+
+
+class FactoryRequest(_M):
+    workspace_id: str
+    order_id: str
+    exporter: str | None
+
+
+class Plan(_M):
+    plan_id: str
+    name: str
+    price_bdt_month: int
+    audience: str
+    features: list[str]
+
+
+class PlansOut(_M):
+    plans: list[Plan]
+    trial_days: int
+    note: str
+
+
+class TrialIn(_M):
+    plan_id: str
+
+
+class DemoLogin(_M):
+    email: str
+    password: str
+    kind: str
+    note: str
+
+
 class SessionOut(_M):
     session_id: str = Field(description="Send it back as the X-Bunon-Session header")
     roles: Roles

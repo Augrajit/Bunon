@@ -4,6 +4,80 @@
  */
 
 export interface paths {
+    "/account/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Trial
+         * @description Start a free trial of a plan on this workspace (demo only: no payment, no card).
+         */
+        post: operations["start_trial_account_trial_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log In */
+        post: operations["log_in_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log Out */
+        post: operations["log_out_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign Up
+         * @description Create an account (email and password; the password is stored only as a scrypt hash) and sign in.
+         */
+        post: operations["sign_up_auth_signup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/demo/docs": {
         parameters: {
             query?: never;
@@ -30,6 +104,26 @@ export interface paths {
         };
         /** Demo Email */
         get: operations["demo_email_demo_email_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/demo/logins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Demo Logins
+         * @description The published demo accounts (fictional; "Reset demo" restores their data).
+         */
+        get: operations["demo_logins_demo_logins_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -66,6 +160,26 @@ export interface paths {
         get: operations["demo_photo_demo_photos__name__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/demo/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset Demo
+         * @description Restore a demo workspace to the start of the demo (its orders, timeline and trial are cleared).
+         */
+        post: operations["reset_demo_demo_reset_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -312,6 +426,43 @@ export interface paths {
         put?: never;
         /** Intake Parse */
         post: operations["intake_parse_intake_parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Me
+         * @description Who is signed in (an account, or a one-click demo visitor), its roles, workspace and demo plan.
+         */
+        get: operations["me_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/factory-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Factory Requests */
+        get: operations["factory_requests_me_factory_requests_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -931,6 +1082,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plans */
+        get: operations["plans_plans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/programme": {
         parameters: {
             query?: never;
@@ -969,6 +1137,25 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Account */
+        Account: {
+            /** Email */
+            email: string;
+            /** Factory Id */
+            factory_id: string | null;
+            /** Is Demo */
+            is_demo: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "exporter" | "factory_owner" | "floor_rep";
+            /**
+             * Roles
+             * @description The roles this account may act in
+             */
+            roles: string[];
+        };
         /** AdvanceIn */
         AdvanceIn: {
             /**
@@ -1257,6 +1444,17 @@ export interface components {
             name: string;
             /** Style */
             style: string;
+        };
+        /** DemoLogin */
+        DemoLogin: {
+            /** Email */
+            email: string;
+            /** Kind */
+            kind: string;
+            /** Note */
+            note: string;
+            /** Password */
+            password: string;
         };
         /** DemoPhoto */
         DemoPhoto: {
@@ -1676,6 +1874,15 @@ export interface components {
              */
             text: string;
         };
+        /** FactoryRequest */
+        FactoryRequest: {
+            /** Exporter */
+            exporter: string | null;
+            /** Order Id */
+            order_id: string;
+            /** Workspace Id */
+            workspace_id: string;
+        };
         /** FactoryUpdateIn */
         FactoryUpdateIn: {
             /**
@@ -1858,6 +2065,13 @@ export interface components {
              */
             source: ("cache" | "live" | "template") | null;
         };
+        /** LogInIn */
+        LogInIn: {
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
+        };
         /** MathsOut */
         MathsOut: {
             calibration: components["schemas"]["Calibration"];
@@ -1871,6 +2085,16 @@ export interface components {
             funnel: {
                 [key: string]: number | string;
             };
+        };
+        /** MeOut */
+        MeOut: {
+            account: components["schemas"]["Account"] | null;
+            /**
+             * Storage
+             * @enum {string}
+             */
+            storage: "postgres" | "local";
+            workspace: components["schemas"]["WorkspaceOut"] | null;
         };
         /** Memo */
         Memo: {
@@ -2123,6 +2347,19 @@ export interface components {
              */
             status: "running" | "done" | "timeout" | "error" | "disabled" | "unavailable";
         };
+        /** Plan */
+        Plan: {
+            /** Audience */
+            audience: string;
+            /** Features */
+            features: string[];
+            /** Name */
+            name: string;
+            /** Plan Id */
+            plan_id: string;
+            /** Price Bdt Month */
+            price_bdt_month: number;
+        };
         /** PlanCompare */
         PlanCompare: {
             /** Buffer Pcs */
@@ -2213,6 +2450,15 @@ export interface components {
             target_met: boolean;
             /** Whole Styles */
             whole_styles: boolean;
+        };
+        /** PlansOut */
+        PlansOut: {
+            /** Note */
+            note: string;
+            /** Plans */
+            plans: components["schemas"]["Plan"][];
+            /** Trial Days */
+            trial_days: number;
         };
         /** ProfileOut */
         ProfileOut: {
@@ -2531,6 +2777,30 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** SignUpIn */
+        SignUpIn: {
+            /** Email */
+            email: string;
+            /**
+             * Factory Id
+             * @description factory_owner: the factory's Bunon id (F followed by four digits)
+             */
+            factory_id?: string | null;
+            /**
+             * Join Code
+             * @description floor_rep: the exporter's join code
+             */
+            join_code?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "exporter" | "factory_owner" | "floor_rep";
+            /** Org Name */
+            org_name?: string | null;
+            /** Password */
+            password: string;
+        };
         /** SplitLine */
         SplitLine: {
             /** Factory Id */
@@ -2683,6 +2953,11 @@ export interface components {
             /** Qc Pass Rate */
             qc_pass_rate: number | null;
         };
+        /** TrialIn */
+        TrialIn: {
+            /** Plan Id */
+            plan_id: string;
+        };
         /** UpdateMsg */
         UpdateMsg: {
             /** Day */
@@ -2759,6 +3034,29 @@ export interface components {
             /** @description None when the factories are on track */
             explanation: components["schemas"]["Explanation"] | null;
         };
+        /** WorkspaceOut */
+        WorkspaceOut: {
+            /** Is Demo */
+            is_demo: boolean;
+            /**
+             * Join Code
+             * @description Shown to exporter accounts: floor representatives join with it
+             */
+            join_code: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "visitor" | "org";
+            /** Name */
+            name: string | null;
+            /** Plan Id */
+            plan_id: string | null;
+            /** Trial Until */
+            trial_until: string | null;
+            /** Workspace Id */
+            workspace_id: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -2768,6 +3066,168 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    start_trial_account_trial_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
+                "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrialIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    log_in_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogInIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    log_out_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+        };
+    };
+    sign_up_auth_signup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUpIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     demo_docs_demo_docs_get: {
         parameters: {
             query?: never;
@@ -2813,6 +3273,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Text"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+        };
+    };
+    demo_logins_demo_logins_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoLogin"][];
                 };
             };
             /** @description Still computing: ask again (D41) */
@@ -2895,16 +3384,63 @@ export interface operations {
             };
         };
     };
+    reset_demo_demo_reset_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
+                "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     factories_factories_get: {
         parameters: {
             query?: {
                 order_id?: string | null;
             };
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2983,11 +3519,13 @@ export interface operations {
     dispute_factory__factory_id__dispute_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 factory_id: string;
@@ -3034,11 +3572,13 @@ export interface operations {
             query?: {
                 order_id?: string | null;
             };
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 factory_id: string;
@@ -3079,11 +3619,13 @@ export interface operations {
     factory_record_factory__factory_id__record_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 factory_id: string;
@@ -3124,11 +3666,13 @@ export interface operations {
     factory_reply_factory__factory_id__reply_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 factory_id: string;
@@ -3173,11 +3717,13 @@ export interface operations {
     sharing_factory__factory_id__sharing_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 factory_id: string;
@@ -3222,11 +3768,13 @@ export interface operations {
     factory_update_factory__factory_id__update_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 factory_id: string;
@@ -3273,11 +3821,13 @@ export interface operations {
             query: {
                 order_id: string;
             };
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 factory_id: string;
@@ -3347,11 +3897,13 @@ export interface operations {
     read_document_intake_documents_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3436,11 +3988,13 @@ export interface operations {
     document_status_intake_documents__job_id__get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 job_id: string;
@@ -3481,11 +4035,13 @@ export interface operations {
     intake_parse_intake_parse_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3525,6 +4081,75 @@ export interface operations {
             };
         };
     };
+    me_me_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-bunon-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    factory_requests_me_factory_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactoryRequest"][];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+        };
+    };
     meta_meta_get: {
         parameters: {
             query?: never;
@@ -3557,11 +4182,13 @@ export interface operations {
     orders_orders_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3600,11 +4227,13 @@ export interface operations {
     confirm_order_orders_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3647,11 +4276,13 @@ export interface operations {
     order_orders__order_id__get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -3692,11 +4323,13 @@ export interface operations {
     advance_orders__order_id__advance_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -3741,11 +4374,13 @@ export interface operations {
     ask_orders__order_id__ask_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -3790,11 +4425,13 @@ export interface operations {
     ask_status_orders__order_id__ask__job_id__get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -3836,11 +4473,13 @@ export interface operations {
     attribution_orders__order_id__attribution_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -3881,11 +4520,13 @@ export interface operations {
     decide_attribution_orders__order_id__attribution_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -3930,11 +4571,13 @@ export interface operations {
     decide_orders__order_id__decisions_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -3979,11 +4622,13 @@ export interface operations {
     fabric_orders__order_id__fabric_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4024,11 +4669,13 @@ export interface operations {
     fabric_receipt_orders__order_id__fabric_receipts_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4073,11 +4720,13 @@ export interface operations {
     floor_report_orders__order_id__floor_report_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4122,11 +4771,13 @@ export interface operations {
     forecast_orders__order_id__forecast_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4167,11 +4818,13 @@ export interface operations {
     maths_orders__order_id__maths_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4212,11 +4865,13 @@ export interface operations {
     memo_orders__order_id__memo_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4257,11 +4912,13 @@ export interface operations {
     new_entrants_orders__order_id__new_entrants_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4302,11 +4959,13 @@ export interface operations {
     offers_orders__order_id__offers_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4347,11 +5006,13 @@ export interface operations {
     payments_orders__order_id__payments_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4392,11 +5053,13 @@ export interface operations {
     read_photo_orders__order_id__photos_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4441,11 +5104,13 @@ export interface operations {
     photo_status_orders__order_id__photos__job_id__get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4487,11 +5152,13 @@ export interface operations {
     plan_orders__order_id__plan_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4532,11 +5199,13 @@ export interface operations {
     qc_orders__order_id__qc_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4577,11 +5246,13 @@ export interface operations {
     record_qc_orders__order_id__qc_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4626,11 +5297,13 @@ export interface operations {
     ratings_orders__order_id__ratings_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4671,11 +5344,13 @@ export interface operations {
     rate_orders__order_id__ratings_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4720,11 +5395,13 @@ export interface operations {
     reply_rating_orders__order_id__ratings_reply_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4769,11 +5446,13 @@ export interface operations {
     record_orders__order_id__record_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4814,11 +5493,13 @@ export interface operations {
     register_update_orders__order_id__register_update_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4863,11 +5544,13 @@ export interface operations {
     rescue_orders__order_id__rescue_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4908,11 +5591,13 @@ export interface operations {
     rescue_choice_orders__order_id__rescue_choice_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -4957,11 +5642,13 @@ export interface operations {
     rescue_messages_orders__order_id__rescue_messages_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -5002,11 +5689,13 @@ export interface operations {
     send_rescue_orders__order_id__rescue_messages_send_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -5047,11 +5736,13 @@ export interface operations {
     sourcing_round_orders__order_id__round_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -5092,11 +5783,13 @@ export interface operations {
     approve_round_orders__order_id__round_approve_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -5137,11 +5830,13 @@ export interface operations {
     split_orders__order_id__split_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -5182,11 +5877,13 @@ export interface operations {
     timeline_orders__order_id__timeline_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -5227,11 +5924,13 @@ export interface operations {
     updates_orders__order_id__updates_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -5272,11 +5971,13 @@ export interface operations {
     warning_orders__order_id__warning_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description 32-hex visitor id from POST /session */
-                "x-bunon-session": string;
-                /** @description Demo role (GET /meta lists them) */
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
                 "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
             };
             path: {
                 order_id: string;
@@ -5310,6 +6011,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plans_plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlansOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
                 };
             };
         };

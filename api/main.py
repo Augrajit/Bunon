@@ -37,7 +37,9 @@ from bunon import profiles as fprof
 from bunon import programme as pg
 from bunon import service as sv
 from bunon.llm import LLMClient
-from bunon.store import EXPORTER_ROLES, FACTORY_ROLES, FLOOR_REP_ROLE, ROLES, Store, session_db_path
+from bunon import accounts as ac
+from bunon import db
+from bunon.store import EXPORTER_ROLES, FACTORY_ROLES, FLOOR_REP_ROLE, ROLES, open_store, session_db_path
 
 ENGINE = fl.Engine()
 NOTICE = ("Prototype. Factories are real but pseudonymous (Open Supply Hub, IDs only); capacity, price and delivery "
@@ -53,6 +55,11 @@ WHATIF_EXAMPLES = (
 def boot() -> None:
     """At start: load the engine snapshot built into the image (BUNON_ENGINE_SNAPSHOT, SPEC D40) if it matches this
     code; otherwise precompute the demo plans in the background. /health says when the demo is ready."""
+    try:   # D47: the published demo logins (idempotent); the store is Postgres on the host, SQLite locally
+        ac.ensure_demo_accounts()
+        print(f"bunon: accounts ready ({'postgres' if db.using_postgres() else 'local sqlite'})", flush=True)
+    except Exception as e:  # the demo buttons still work without accounts
+        print(f"bunon: accounts not ready: {type(e).__name__}: {e}", flush=True)
     snap = os.environ.get("BUNON_ENGINE_SNAPSHOT")
     if snap:
         ok = ENGINE.load(snap)
@@ -73,8 +80,8 @@ app = FastAPI(title="Bunon API", version="0.1.0", lifespan=lifespan,
               responses={202: {"model": M.Computing, "description": "Still computing: ask again (D41)"}},
               description="Order flow for the Bunon front end. Numbers from the engine; AI text labelled by source.")
 _origins = [o.strip() for o in os.environ.get("BUNON_API_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["GET", "POST"],
-                   allow_headers=["X-Bunon-Session", "X-Bunon-Role", "Content-Type"])
+app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["GET", "POST"], allow_credentials=True,
+                   allow_headers=["X-Bunon-Session", "X-Bunon-Role", "X-Bunon-Workspace", "Content-Type"])
 
 
 @app.exception_handler(PermissionError)
@@ -96,9 +103,12 @@ async def _conflict(_: Request, e: ValueError):
 # --- session and role ----------------------------------------------------------------------------------------------
 
 class Ctx:
-    def __init__(self, session: str, role: str | None):
-        self.session, self.role = session, role
-        self.book = sv.OrderBook(Store(session_db_path(session)))
+    """`session` is the workspace whose orders this request reads: a one-click demo visitor's, an account's
+    organisation, or (for a factory-owner account) the exporter workspace whose request it is answering."""
+
+    def __init__(self, session: str, role: str | None, user: ac.User | None = None):
+        self.session, self.role, self.user = session, role, user
+        self.book = sv.OrderBook(open_store(session))
 
     def client(self) -> LLMClient:
         llm.set_visitor(self.session)  # per-visitor live-call cap (same thread as the call)
@@ -110,21 +120,79 @@ class Ctx:
         return self.role
 
 
-def ctx(x_bunon_session: str = Header(..., description="32-hex visitor id from POST /session"),
-        x_bunon_role: str | None = Header(None, description="Demo role (GET /meta lists them)")) -> Ctx:
+_seen: dict[str, float] = {}
+
+
+def _touch(ws: str) -> None:
+    """Note a workspace's last use (at most every 10 minutes), so idle demo visitors can be cleared later."""
+    if time.time() - _seen.get(ws, 0) > 600:
+        _seen[ws] = time.time()
+        try:
+            ac.touch(ws)
+        except Exception:
+            pass
+
+
+def _path(request: Request) -> str:
+    p = request.url.path
+    root = request.scope.get("root_path", "")
+    return p[len(root):] if root and p.startswith(root) else p
+
+
+def _factory_owner_may(path: str, fid: str) -> bool:
+    """A factory-owner account sees only its own factory's side of an exporter's order (never the plan, others'
+    requests or the exporter's numbers)."""
+    import re
+    return bool(re.fullmatch(rf"/factory/{fid}/[a-z-]+|/orders|/orders/[^/]+|/orders/[^/]+/ratings(/reply)?", path))
+
+
+def account(request: Request) -> ac.User | None:
     try:
-        session_db_path(x_bunon_session)
-    except ValueError:
-        raise HTTPException(401, "unknown session: POST /session first")
+        return ac.user_for_token(request.cookies.get(ac.COOKIE))
+    except Exception:  # the accounts store is down: treat as signed out
+        return None
+
+
+def ctx(request: Request,
+        x_bunon_session: str | None = Header(None, description="One-click demo: 32-hex visitor id from POST /session"),
+        x_bunon_role: str | None = Header(None, description="Role to act in (GET /me lists an account's roles)"),
+        x_bunon_workspace: str | None = Header(None, description="Factory-owner accounts: the exporter workspace "
+                                                                 "whose request is open (GET /me/factory-requests)")) -> Ctx:
     if x_bunon_role is not None and x_bunon_role not in ROLES:
         raise HTTPException(400, f"unknown role {x_bunon_role!r}")
+    user = account(request)
+    if user is not None:   # D47: an account (cookie); its roles and workspace come from the account
+        if x_bunon_role is not None and x_bunon_role not in user.roles:
+            raise HTTPException(403, f"this account acts only as: {', '.join(user.roles)}")
+        if user.kind == "factory_owner":
+            if not _factory_owner_may(_path(request), user.factory_id):
+                raise HTTPException(403, "a factory account sees only its own requests and record")
+            ws = x_bunon_workspace or ""
+            if not ac.factory_may_see(user.factory_id, ws):
+                raise HTTPException(404, "no request to your factory from that exporter (GET /me/factory-requests)")
+        else:
+            ws = user.workspace_id
+        _touch(ws)
+        return Ctx(ws, x_bunon_role, user)
+    try:
+        session_db_path(x_bunon_session or "")
+    except ValueError:
+        raise HTTPException(401, "log in, or start the one-click demo (POST /session)")
+    _touch(x_bunon_session)
     return Ctx(x_bunon_session, x_bunon_role)
 
 
 def _order(c: Ctx, order_id: str) -> str:
-    if c.book.store.order(order_id) is None:
+    if c.book.store.order(order_id) is None or not _visible(c, order_id):
         raise HTTPException(404, f"no order {order_id} in this session")
     return order_id
+
+
+def _visible(c: Ctx, order_id: str) -> bool:
+    if c.user is None or c.user.kind != "factory_owner":
+        return True
+    return any(r["order_id"] == order_id and r["workspace_id"] == c.session
+               for r in ac.factory_requests(c.user.factory_id))
 
 
 def _iso(d) -> str | None:
@@ -141,10 +209,152 @@ def health():
 @app.post("/session", response_model=M.SessionOut)
 def new_session():
     sid = secrets.token_hex(16)
-    Store(session_db_path(sid))  # creates the visitor's store
+    open_store(sid)  # creates the visitor's store
+    try:
+        ac.ensure_workspace(sid, "visitor")
+    except Exception:
+        pass
     return M.SessionOut(session_id=sid, roles=M.Roles(exporter=list(EXPORTER_ROLES),
                                                       floor_representative=FLOOR_REP_ROLE,
                                                       factory=list(FACTORY_ROLES)))
+
+
+# --- accounts, plans, demo reset (D47) -------------------------------------------------------------------------------
+
+def _secure(request: Request) -> bool:
+    """Secure cookies on HTTPS (Render terminates TLS and says so in X-Forwarded-Proto); BUNON_COOKIE_SECURE=1/0
+    overrides."""
+    force = os.environ.get("BUNON_COOKIE_SECURE")
+    if force in ("0", "1"):
+        return force == "1"
+    return request.url.scheme == "https" or request.headers.get("x-forwarded-proto", "") == "https"
+
+
+def _account_out(u: ac.User) -> M.Account:
+    return M.Account(email=u.email, kind=u.kind, factory_id=u.factory_id, is_demo=u.is_demo, roles=list(u.roles))
+
+
+def _workspace_out(ws: str | None, show_code: bool) -> M.WorkspaceOut | None:
+    w = ac.workspace(ws) if ws else None
+    if w is None:
+        return None
+    return M.WorkspaceOut(workspace_id=w["workspace_id"], kind=w["kind"], name=w["name"], is_demo=bool(w["is_demo"]),
+                          join_code=w["join_code"] if show_code else None, plan_id=w["plan_id"],
+                          trial_until=w["trial_until"])
+
+
+def _me(request: Request, u: ac.User | None, session: str | None) -> M.MeOut:
+    storage = "postgres" if db.using_postgres() else "local"
+    if u is not None:
+        ws = u.workspace_id if u.kind != "factory_owner" else None
+        return M.MeOut(account=_account_out(u), workspace=_workspace_out(ws, u.kind == "exporter"), storage=storage)
+    try:
+        session_db_path(session or "")
+    except ValueError:
+        return M.MeOut(account=None, workspace=None, storage=storage)
+    return M.MeOut(account=None, workspace=_workspace_out(session, False), storage=storage)
+
+
+def _with_cookie(out, token: str, request: Request) -> JSONResponse:
+    r = JSONResponse(out.model_dump(mode="json"))
+    r.set_cookie(ac.COOKIE, token, max_age=ac.SESSION_DAYS * 86400, httponly=True, samesite="lax",
+                 secure=_secure(request), path="/")
+    return r
+
+
+def _known_factory(fid: str) -> bool:
+    return fid in set(ENGINE.world.factories["factory_id"])
+
+
+@app.post("/auth/signup", response_model=M.MeOut)
+def sign_up(body: M.SignUpIn, request: Request):
+    """Create an account (email and password; the password is stored only as a scrypt hash) and sign in."""
+    try:
+        ac.sign_up(body.email, body.password, body.kind, join_code=body.join_code, factory_id=body.factory_id,
+                   org_name=body.org_name, known_factory=_known_factory)
+        u, token = ac.log_in(body.email, body.password)
+    except ac.AccountError as e:
+        raise HTTPException(400, str(e))
+    return _with_cookie(_me(request, u, None), token, request)
+
+
+@app.post("/auth/login", response_model=M.MeOut)
+def log_in(body: M.LogInIn, request: Request):
+    try:
+        u, token = ac.log_in(body.email, body.password)
+    except ac.AccountError as e:
+        raise HTTPException(401, str(e))
+    return _with_cookie(_me(request, u, None), token, request)
+
+
+@app.post("/auth/logout", response_model=M.Ok)
+def log_out(request: Request):
+    ac.log_out(request.cookies.get(ac.COOKIE))
+    r = JSONResponse(M.Ok(detail="logged out").model_dump())
+    r.delete_cookie(ac.COOKIE, path="/")
+    return r
+
+
+@app.get("/me", response_model=M.MeOut)
+def me(request: Request, x_bunon_session: str | None = Header(None)):
+    """Who is signed in (an account, or a one-click demo visitor), its roles, workspace and demo plan."""
+    return _me(request, account(request), x_bunon_session)
+
+
+@app.get("/me/factory-requests", response_model=list[M.FactoryRequest])
+def factory_requests(request: Request):
+    u = account(request)
+    if u is None or u.kind != "factory_owner":
+        raise HTTPException(403, "for factory-owner accounts")
+    return [M.FactoryRequest(workspace_id=r["workspace_id"], order_id=r["order_id"], exporter=r["name"])
+            for r in ac.factory_requests(u.factory_id)]
+
+
+@app.get("/demo/logins", response_model=list[M.DemoLogin])
+def demo_logins():
+    """The published demo accounts (fictional; "Reset demo" restores their data)."""
+    notes = {"exporter": "the exporter's organisation (all exporter roles)",
+             "floor_rep": "the exporter's floor representative (same organisation)",
+             "factory_owner": "the owner of factory F1558 (sees only its own requests)"}
+    return [M.DemoLogin(email=a["email"], password=ac.DEMO_PASSWORD, kind=a["kind"], note=notes[a["kind"]])
+            for a in ac.DEMO_ACCOUNTS]
+
+
+@app.get("/plans", response_model=M.PlansOut)
+def plans():
+    return M.PlansOut(plans=[M.Plan(plan_id=p["plan_id"], name=p["name"], price_bdt_month=p["price_bdt_month"],
+                                    audience=p["for"], features=list(p["features"])) for p in ac.PLANS],
+                      trial_days=ac.TRIAL_DAYS,
+                      note="Proposed prices. Demo only: starting a trial takes no payment and asks for no card details. "
+                           "Factories use Bunon free.")
+
+
+@app.post("/account/trial", response_model=M.WorkspaceOut)
+def start_trial(body: M.TrialIn, c: Ctx = Depends(ctx)):
+    """Start a free trial of a plan on this workspace (demo only: no payment, no card)."""
+    if c.user is not None and c.user.kind != "exporter":
+        raise HTTPException(403, "plans are for exporters; factories use Bunon free")
+    if c.user is None:
+        ac.ensure_workspace(c.session, "visitor")
+    try:
+        ac.start_trial(c.session, body.plan_id)
+    except ac.AccountError as e:
+        raise HTTPException(400, str(e))
+    return _workspace_out(c.session, c.user is not None)
+
+
+@app.post("/demo/reset", response_model=M.Ok)
+def reset_demo(c: Ctx = Depends(ctx)):
+    """Restore a demo workspace to the start of the demo (its orders, timeline and trial are cleared)."""
+    if c.user is not None and c.user.kind == "factory_owner":
+        raise HTTPException(403, "reset the demo from the exporter's demo account")
+    if c.user is None:
+        ac.ensure_workspace(c.session, "visitor")
+    try:
+        ac.reset_workspace(c.session)
+    except ac.AccountError as e:
+        raise HTTPException(403, str(e))
+    return M.Ok(detail="the demo is back at its start")
 
 
 def _calibration() -> M.Calibration:
@@ -319,7 +529,7 @@ def confirm_order(body: M.ConfirmIn, c: Ctx = Depends(ctx)):
 
 @app.get("/orders", response_model=list[M.OrderOut])
 def orders(c: Ctx = Depends(ctx)):
-    return [_order_out(c, oid) for oid in c.book.store.order_ids()]
+    return [_order_out(c, oid) for oid in c.book.store.order_ids() if _visible(c, oid)]
 
 
 @app.get("/orders/{order_id}", response_model=M.OrderOut)
@@ -450,6 +660,7 @@ def approve_round(order_id: str, c: Ctx = Depends(ctx)):
     if not c.book.store.rows("sourcing_rounds", oid):
         raise HTTPException(409, "draft the round first (GET .../round)")
     c.book.approve_round(oid, c.need_role())
+    ac.link_factories(c.session, oid, list(c.book.requests(oid)), c.book.day(oid))   # D47: factory accounts see them
     return M.Ok(detail="requests sent in the app")
 
 
@@ -578,6 +789,8 @@ def rescue_messages(order_id: str, c: Ctx = Depends(ctx)):
 def send_rescue(order_id: str, c: Ctx = Depends(ctx)):
     fu = _follow_up(c, order_id)
     n = fl.send_rescue(ENGINE, c.book, order_id, fu, c.need_role(), c.client())
+    sent = {m["factory_id"] for m in c.book.store.messages(order_id) if m["direction"] == "out" and m["sent_day"] is not None}
+    ac.link_factories(c.session, order_id, sorted(sent), c.book.day(order_id))
     return M.Ok(detail=f"{n} message(s) approved and sent in the app")
 
 

@@ -1,0 +1,206 @@
+"""Where the order stores live (SPEC.md D47): SQLite files on the local disk, or Postgres when `DATABASE_URL` is set.
+
+Render's free disk is wiped when the service sleeps or redeploys, so on the host every workspace (a demo visitor or an
+account's organisation) is a Postgres schema instead of a SQLite file: `w_<id>` with the same tables, plus the shared
+`core` schema (accounts, sign-in sessions, workspaces, the decision log). Local runs and the tests keep SQLite.
+
+The SQL in `store.py` is written for SQLite; `PgConnection` translates the few SQLite-only forms it uses (`?`
+placeholders, `INSERT OR REPLACE`, `PRAGMA table_info`, `rowid`, `AUTOINCREMENT`, `REAL`), so both backends run the
+same code. Connections come from a small pool; each transaction sets its own `search_path` with `SET LOCAL`, which
+also works behind Neon's transaction-mode pooler. Prepared statements are off for the same reason.
+
+Tests: `BUNON_TEST_DATABASE_URL` (Neon's `test` branch) is used only by the tests, only for schemas named
+`bunon_test_*`, and never when it points at the same host as `DATABASE_URL` (`test_url()`).
+"""
+from __future__ import annotations
+
+import os
+import re
+import threading
+from contextlib import contextmanager
+from typing import Iterator
+from urllib.parse import urlparse
+
+URL_ENV = "DATABASE_URL"
+TEST_URL_ENV = "BUNON_TEST_DATABASE_URL"
+PREFIX_ENV = "BUNON_SCHEMA_PREFIX"   # tests: "bunon_test_"; the host: "" (schemas "core" and "w_<id>")
+
+
+def database_url() -> str | None:
+    from bunon.llm import _load_dotenv
+    _load_dotenv()
+    return os.environ.get(URL_ENV) or None
+
+
+def using_postgres() -> bool:
+    return database_url() is not None
+
+
+def prefix() -> str:
+    p = os.environ.get(PREFIX_ENV, "")
+    if p and not re.fullmatch(r"[a-z_][a-z0-9_]{0,30}", p):
+        raise ValueError(f"bad {PREFIX_ENV}")
+    return p
+
+
+def schema_for(workspace: str) -> str:
+    if not re.fullmatch(r"[0-9a-z_]{1,40}", workspace):
+        raise ValueError("bad workspace id")
+    return f"{prefix()}w_{workspace}"
+
+
+def core_schema() -> str:
+    return f"{prefix()}core"
+
+
+def _host(url: str) -> str:
+    return (urlparse(url).hostname or "").lower()
+
+
+def test_url() -> str | None:
+    """The test branch's URL, or None. Refuses one that points at the main database (same host as DATABASE_URL)."""
+    from bunon.llm import _load_dotenv
+    _load_dotenv()
+    url = os.environ.get(TEST_URL_ENV)
+    if not url:
+        return None
+    main = os.environ.get(URL_ENV)
+    main_host = os.environ.get("BUNON_MAIN_DB_HOST", "")   # set by tests/conftest.py before it blanks DATABASE_URL
+    if (main and (url == main or _host(url) == _host(main))) or (main_host and _host(url) == main_host):
+        raise RuntimeError(f"{TEST_URL_ENV} points at the same database host as {URL_ENV}: refusing to run tests on it")
+    return url
+
+
+# --- translation -----------------------------------------------------------------------------------------------------
+
+def translate_ddl(script: str) -> list[str]:
+    """SQLite CREATE TABLE statements -> Postgres. Every table gets `_row BIGSERIAL` (SQLite's rowid order)."""
+    out = []
+    for stmt in (s.strip() for s in script.split(";")):
+        if not stmt:
+            continue
+        s = stmt.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")
+        s = re.sub(r"\bREAL\b", "DOUBLE PRECISION", s)
+        if s.upper().startswith("CREATE TABLE"):
+            s = s[: s.rindex(")")] + ", _row BIGSERIAL)"
+        out.append(s)
+    return out
+
+
+class Row(dict):
+    """A dict row that also answers r[0] (the SQLite code reads both)."""
+
+    def __getitem__(self, k):
+        if isinstance(k, int):
+            return list(self.values())[k]
+        return super().__getitem__(k)
+
+
+class Cursor:
+    def __init__(self, rows: list[Row], lastrowid: int | None = None):
+        self._rows, self.lastrowid = rows, lastrowid
+
+    def fetchone(self):
+        return self._rows[0] if self._rows else None
+
+    def fetchall(self):
+        return list(self._rows)
+
+    def __iter__(self):
+        return iter(self._rows)
+
+
+_INSERT_OR_REPLACE = re.compile(r"^\s*INSERT OR REPLACE INTO (\w+) \(([^)]*)\) VALUES", re.I)
+_PRAGMA = re.compile(r"^\s*PRAGMA table_info\((\w+)\)\s*$", re.I)
+
+
+class PgConnection:
+    """The SQLite-style calls store.py makes, on one psycopg connection inside one transaction."""
+
+    def __init__(self, con, schema: str):
+        self.con, self.schema = con, schema
+        self._pk: dict[str, list[str]] = {}
+
+    def _rows(self, cur) -> list[Row]:
+        if cur.description is None:
+            return []
+        names = [d.name for d in cur.description]
+        return [Row(zip(names, r)) for r in cur.fetchall()]
+
+    def _pkeys(self, table: str) -> list[str]:
+        if table not in self._pk:
+            cur = self.con.execute(
+                "SELECT a.attname FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = "
+                "ANY(i.indkey) WHERE i.indrelid = %s::regclass AND i.indisprimary", (f"{self.schema}.{table}",))
+            self._pk[table] = [r[0] for r in cur.fetchall()]
+        return self._pk[table]
+
+    def execute(self, sql: str, args=()) -> Cursor:
+        m = _PRAGMA.match(sql)
+        if m:
+            cur = self.con.execute("SELECT column_name AS name FROM information_schema.columns WHERE table_schema = %s "
+                                   "AND table_name = %s ORDER BY ordinal_position", (self.schema, m.group(1)))
+            return Cursor(self._rows(cur))
+        m = _INSERT_OR_REPLACE.match(sql)
+        if m:   # SQLite's REPLACE deletes the old row and inserts a new one (new rowid, unset columns at defaults)
+            table, cols = m.group(1), [c.strip() for c in m.group(2).split(",")]
+            vals = dict(zip(cols, args))
+            pk = self._pkeys(table)
+            self.con.execute(f"DELETE FROM {table} WHERE " + " AND ".join(f"{k} = %s" for k in pk),
+                             tuple(vals[k] for k in pk))
+            sql = _INSERT_OR_REPLACE.sub(lambda mm: f"INSERT INTO {mm.group(1)} ({mm.group(2)}) VALUES", sql)
+        sql = re.sub(r"\browid\b", "_row", sql).replace("?", "%s")
+        returning = sql.lstrip().upper().startswith("INSERT INTO EVENTS")
+        cur = self.con.execute(sql + (" RETURNING seq" if returning else ""), tuple(args))
+        if returning:
+            return Cursor([], cur.fetchone()[0])
+        return Cursor(self._rows(cur))
+
+    def executemany(self, sql: str, seq) -> None:
+        for args in seq:
+            self.execute(sql, args)
+
+    def executescript(self, script: str) -> None:
+        for s in translate_ddl(script):
+            self.con.execute(s)
+
+
+_pools: dict[str, object] = {}
+_lock = threading.Lock()
+
+
+def _pool(url: str):
+    with _lock:
+        if url not in _pools:
+            from psycopg_pool import ConnectionPool
+            _pools[url] = ConnectionPool(url, min_size=1, max_size=int(os.environ.get("BUNON_DB_POOL", "5")),
+                                         kwargs={"prepare_threshold": None, "autocommit": False}, open=True,
+                                         timeout=30)
+        return _pools[url]
+
+
+@contextmanager
+def connect(schema: str, url: str | None = None) -> Iterator[PgConnection]:
+    """One transaction on `schema` (created if missing). Commits on success, rolls back on error."""
+    url = url or database_url()
+    if not url:
+        raise RuntimeError("no DATABASE_URL")
+    with _pool(url).connection() as con:
+        with con.transaction():
+            con.execute(f'CREATE SCHEMA IF NOT EXISTS "{schema}"')
+            con.execute(f'SET LOCAL search_path TO "{schema}"')
+            yield PgConnection(con, schema)
+
+
+def drop_schema(schema: str, url: str | None = None) -> None:
+    url = url or database_url()
+    with _pool(url).connection() as con:
+        with con.transaction():
+            con.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
+
+
+def close_pools() -> None:
+    with _lock:
+        for p in _pools.values():
+            p.close()
+        _pools.clear()

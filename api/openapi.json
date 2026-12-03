@@ -1,6 +1,56 @@
 {
  "components": {
   "schemas": {
+   "Account": {
+    "additionalProperties": false,
+    "properties": {
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "factory_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Factory Id"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "kind": {
+      "enum": [
+       "exporter",
+       "factory_owner",
+       "floor_rep"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "roles": {
+      "description": "The roles this account may act in",
+      "items": {
+       "type": "string"
+      },
+      "title": "Roles",
+      "type": "array"
+     }
+    },
+    "required": [
+     "email",
+     "kind",
+     "factory_id",
+     "is_demo",
+     "roles"
+    ],
+    "title": "Account",
+    "type": "object"
+   },
    "AdvanceIn": {
     "additionalProperties": false,
     "properties": {
@@ -826,6 +876,35 @@
      "label"
     ],
     "title": "DemoDoc",
+    "type": "object"
+   },
+   "DemoLogin": {
+    "additionalProperties": false,
+    "properties": {
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "password": {
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password",
+     "kind",
+     "note"
+    ],
+    "title": "DemoLogin",
     "type": "object"
    },
    "DemoPhoto": {
@@ -2031,6 +2110,37 @@
     "title": "FactoryReplyIn",
     "type": "object"
    },
+   "FactoryRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "exporter": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exporter"
+     },
+     "order_id": {
+      "title": "Order Id",
+      "type": "string"
+     },
+     "workspace_id": {
+      "title": "Workspace Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "workspace_id",
+     "order_id",
+     "exporter"
+    ],
+    "title": "FactoryRequest",
+    "type": "object"
+   },
    "FactoryUpdateIn": {
     "additionalProperties": false,
     "properties": {
@@ -2584,6 +2694,27 @@
     "title": "IntakeOut",
     "type": "object"
    },
+   "LogInIn": {
+    "additionalProperties": false,
+    "properties": {
+     "email": {
+      "maxLength": 254,
+      "title": "Email",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 200,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "LogInIn",
+    "type": "object"
+   },
    "MathsOut": {
     "additionalProperties": false,
     "properties": {
@@ -2637,6 +2768,46 @@
      "calibration"
     ],
     "title": "MathsOut",
+    "type": "object"
+   },
+   "MeOut": {
+    "additionalProperties": false,
+    "properties": {
+     "account": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Account"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "storage": {
+      "enum": [
+       "postgres",
+       "local"
+      ],
+      "title": "Storage",
+      "type": "string"
+     },
+     "workspace": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/WorkspaceOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "account",
+     "workspace",
+     "storage"
+    ],
+    "title": "MeOut",
     "type": "object"
    },
    "Memo": {
@@ -3417,6 +3588,43 @@
     "title": "PhotoJobOut",
     "type": "object"
    },
+   "Plan": {
+    "additionalProperties": false,
+    "properties": {
+     "audience": {
+      "title": "Audience",
+      "type": "string"
+     },
+     "features": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Features",
+      "type": "array"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "plan_id": {
+      "title": "Plan Id",
+      "type": "string"
+     },
+     "price_bdt_month": {
+      "title": "Price Bdt Month",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "plan_id",
+     "name",
+     "price_bdt_month",
+     "audience",
+     "features"
+    ],
+    "title": "Plan",
+    "type": "object"
+   },
    "PlanCompare": {
     "additionalProperties": false,
     "properties": {
@@ -3694,6 +3902,33 @@
      "lines"
     ],
     "title": "PlanOut",
+    "type": "object"
+   },
+   "PlansOut": {
+    "additionalProperties": false,
+    "properties": {
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "plans": {
+      "items": {
+       "$ref": "#/components/schemas/Plan"
+      },
+      "title": "Plans",
+      "type": "array"
+     },
+     "trial_days": {
+      "title": "Trial Days",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "plans",
+     "trial_days",
+     "note"
+    ],
+    "title": "PlansOut",
     "type": "object"
    },
    "ProfileOut": {
@@ -4655,6 +4890,74 @@
     "title": "Side",
     "type": "object"
    },
+   "SignUpIn": {
+    "additionalProperties": false,
+    "properties": {
+     "email": {
+      "maxLength": 254,
+      "title": "Email",
+      "type": "string"
+     },
+     "factory_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "factory_owner: the factory's Bunon id (F followed by four digits)",
+      "title": "Factory Id"
+     },
+     "join_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "floor_rep: the exporter's join code",
+      "title": "Join Code"
+     },
+     "kind": {
+      "enum": [
+       "exporter",
+       "factory_owner",
+       "floor_rep"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "org_name": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Org Name"
+     },
+     "password": {
+      "maxLength": 200,
+      "minLength": 10,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password",
+     "kind"
+    ],
+    "title": "SignUpIn",
+    "type": "object"
+   },
    "SplitLine": {
     "additionalProperties": false,
     "properties": {
@@ -5113,6 +5416,20 @@
     "title": "TrackRow",
     "type": "object"
    },
+   "TrialIn": {
+    "additionalProperties": false,
+    "properties": {
+     "plan_id": {
+      "title": "Plan Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "plan_id"
+    ],
+    "title": "TrialIn",
+    "type": "object"
+   },
    "UpdateMsg": {
     "additionalProperties": false,
     "properties": {
@@ -5339,6 +5656,83 @@
     ],
     "title": "WarningOut",
     "type": "object"
+   },
+   "WorkspaceOut": {
+    "additionalProperties": false,
+    "properties": {
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "join_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Shown to exporter accounts: floor representatives join with it",
+      "title": "Join Code"
+     },
+     "kind": {
+      "enum": [
+       "visitor",
+       "org"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "plan_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plan Id"
+     },
+     "trial_until": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trial Until"
+     },
+     "workspace_id": {
+      "title": "Workspace Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "workspace_id",
+     "kind",
+     "name",
+     "is_demo",
+     "join_code",
+     "plan_id",
+     "trial_until"
+    ],
+    "title": "WorkspaceOut",
+    "type": "object"
    }
   }
  },
@@ -5349,6 +5743,236 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/account/trial": {
+   "post": {
+    "description": "Start a free trial of a plan on this workspace (demo only: no payment, no card).",
+    "operationId": "start_trial_account_trial_post",
+    "parameters": [
+     {
+      "description": "One-click demo: 32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
+      }
+     },
+     {
+      "description": "Role to act in (GET /me lists an account's roles)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Role to act in (GET /me lists an account's roles)",
+       "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TrialIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WorkspaceOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Start Trial"
+   }
+  },
+  "/auth/login": {
+   "post": {
+    "operationId": "log_in_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LogInIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Log In"
+   }
+  },
+  "/auth/logout": {
+   "post": {
+    "operationId": "log_out_auth_logout_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     }
+    },
+    "summary": "Log Out"
+   }
+  },
+  "/auth/signup": {
+   "post": {
+    "description": "Create an account (email and password; the password is stored only as a scrypt hash) and sign in.",
+    "operationId": "sign_up_auth_signup_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SignUpIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sign Up"
+   }
+  },
   "/demo/docs": {
    "get": {
     "operationId": "demo_docs_demo_docs_get",
@@ -5407,6 +6031,39 @@
      }
     },
     "summary": "Demo Email"
+   }
+  },
+  "/demo/logins": {
+   "get": {
+    "description": "The published demo accounts (fictional; \"Reset demo\" restores their data).",
+    "operationId": "demo_logins_demo_logins_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DemoLogin"
+         },
+         "title": "Response Demo Logins Demo Logins Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     }
+    },
+    "summary": "Demo Logins"
    }
   },
   "/demo/photos": {
@@ -5488,6 +6145,101 @@
     "summary": "Demo Photo"
    }
   },
+  "/demo/reset": {
+   "post": {
+    "description": "Restore a demo workspace to the start of the demo (its orders, timeline and trial are cleared).",
+    "operationId": "reset_demo_demo_reset_post",
+    "parameters": [
+     {
+      "description": "One-click demo: 32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
+      }
+     },
+     {
+      "description": "Role to act in (GET /me lists an account's roles)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Role to act in (GET /me lists an account's roles)",
+       "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reset Demo"
+   }
+  },
   "/factories": {
    "get": {
     "operationId": "factories_factories_get",
@@ -5509,18 +6261,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -5533,8 +6292,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -5636,18 +6413,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -5660,8 +6444,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -5740,18 +6542,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -5764,8 +6573,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -5822,18 +6649,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -5846,8 +6680,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -5900,18 +6752,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -5924,8 +6783,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -5988,18 +6865,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -6012,8 +6896,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -6076,18 +6978,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -6100,8 +7009,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -6173,18 +7100,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -6197,8 +7131,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -6271,18 +7223,25 @@
     "operationId": "read_document_intake_documents_post",
     "parameters": [
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -6295,8 +7254,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -6412,18 +7389,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -6436,8 +7420,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -6481,18 +7483,25 @@
     "operationId": "intake_parse_intake_parse_post",
     "parameters": [
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -6505,8 +7514,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -6555,6 +7582,95 @@
     "summary": "Intake Parse"
    }
   },
+  "/me": {
+   "get": {
+    "description": "Who is signed in (an account, or a one-click demo visitor), its roles, workspace and demo plan.",
+    "operationId": "me_me_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Bunon-Session"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Me"
+   }
+  },
+  "/me/factory-requests": {
+   "get": {
+    "operationId": "factory_requests_me_factory_requests_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/FactoryRequest"
+         },
+         "title": "Response Factory Requests Me Factory Requests Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     }
+    },
+    "summary": "Factory Requests"
+   }
+  },
   "/meta": {
    "get": {
     "operationId": "meta_meta_get",
@@ -6588,18 +7704,25 @@
     "operationId": "orders_orders_get",
     "parameters": [
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -6612,8 +7735,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -6659,18 +7800,25 @@
     "operationId": "confirm_order_orders_post",
     "parameters": [
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -6683,8 +7831,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -6747,18 +7913,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -6771,8 +7944,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -6825,18 +8016,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -6849,8 +8047,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -6914,18 +8130,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -6938,8 +8161,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -7011,18 +8252,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -7035,8 +8283,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -7089,18 +8355,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -7113,8 +8386,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -7165,18 +8456,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -7189,8 +8487,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -7253,18 +8569,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -7277,8 +8600,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -7341,18 +8682,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -7365,8 +8713,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -7420,18 +8786,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -7444,8 +8817,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -7508,18 +8899,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -7532,8 +8930,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -7596,18 +9012,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -7620,8 +9043,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -7674,18 +9115,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -7698,8 +9146,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -7752,18 +9218,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -7776,8 +9249,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -7830,18 +9321,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -7854,8 +9352,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -7912,18 +9428,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -7936,8 +9459,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -7990,18 +9531,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -8014,8 +9562,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -8069,18 +9635,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -8093,8 +9666,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -8166,18 +9757,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -8190,8 +9788,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -8244,18 +9860,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -8268,8 +9891,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -8322,18 +9963,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -8346,8 +9994,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -8398,18 +10064,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -8422,8 +10095,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -8486,18 +10177,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -8510,8 +10208,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -8562,18 +10278,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -8586,8 +10309,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -8650,18 +10391,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -8674,8 +10422,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -8738,18 +10504,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -8762,8 +10535,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -8817,18 +10608,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -8841,8 +10639,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -8905,18 +10721,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -8929,8 +10752,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -8983,18 +10824,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -9007,8 +10855,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -9071,18 +10937,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -9095,8 +10968,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -9149,18 +11040,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -9173,8 +11071,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -9227,18 +11143,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -9251,8 +11174,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -9305,18 +11246,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -9329,8 +11277,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -9383,18 +11349,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -9407,8 +11380,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -9461,18 +11452,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -9485,8 +11483,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -9543,18 +11559,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -9567,8 +11590,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -9621,18 +11662,25 @@
       }
      },
      {
-      "description": "32-hex visitor id from POST /session",
+      "description": "One-click demo: 32-hex visitor id from POST /session",
       "in": "header",
       "name": "x-bunon-session",
-      "required": true,
+      "required": false,
       "schema": {
-       "description": "32-hex visitor id from POST /session",
-       "title": "X-Bunon-Session",
-       "type": "string"
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
       }
      },
      {
-      "description": "Demo role (GET /meta lists them)",
+      "description": "Role to act in (GET /me lists an account's roles)",
       "in": "header",
       "name": "x-bunon-role",
       "required": false,
@@ -9645,8 +11693,26 @@
          "type": "null"
         }
        ],
-       "description": "Demo role (GET /meta lists them)",
+       "description": "Role to act in (GET /me lists an account's roles)",
        "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
       }
      }
     ],
@@ -9683,6 +11749,34 @@
      }
     },
     "summary": "Warning"
+   }
+  },
+  "/plans": {
+   "get": {
+    "operationId": "plans_plans_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlansOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     }
+    },
+    "summary": "Plans"
    }
   },
   "/programme": {

@@ -27,6 +27,17 @@ def _log_path(path: Path | None) -> Path:
     return path or Path(os.environ.get(LOG_DB_ENV) or LOG_DB)
 
 
+_DECISIONS_DDL = """CREATE TABLE IF NOT EXISTS decisions (
+        ts_utc TEXT NOT NULL, step TEXT NOT NULL, decision TEXT NOT NULL, role TEXT NOT NULL,
+        plan_id TEXT, summary TEXT, payload TEXT)"""
+
+
+def _pg(path: Path | None) -> bool:
+    """D47: on the host (DATABASE_URL set) the log is a table in the core schema; an explicit path keeps SQLite."""
+    from bunon import db
+    return path is None and not os.environ.get(LOG_DB_ENV) and db.using_postgres()
+
+
 def _con(path: Path | None) -> sqlite3.Connection:
     path = _log_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -42,13 +53,27 @@ def log_decision(step: str, decision: Literal["approved", "rejected", "confirmed
                  path: Path | None = None) -> None:
     if role not in ROLES:
         raise ValueError(f"unknown role {role!r}")
+    row = (datetime.now(timezone.utc).isoformat(timespec="seconds"), step, decision, role, plan_id, summary,
+           json.dumps(payload or {}, default=str))
+    if _pg(path):
+        from bunon import db
+        with db.connect(db.core_schema()) as con:
+            con.executescript(_DECISIONS_DDL)
+            con.execute("INSERT INTO decisions (ts_utc, step, decision, role, plan_id, summary, payload) "
+                        "VALUES (?,?,?,?,?,?,?)", row)
+        return
     with _con(path) as con:
-        con.execute("INSERT INTO decisions VALUES (?,?,?,?,?,?,?)", (
-            datetime.now(timezone.utc).isoformat(timespec="seconds"), step, decision, role, plan_id, summary,
-            json.dumps(payload or {}, default=str)))
+        con.execute("INSERT INTO decisions VALUES (?,?,?,?,?,?,?)", row)
 
 
 def read_log(path: Path | None = None, limit: int = 50) -> pd.DataFrame:
+    if _pg(path):
+        from bunon import db
+        with db.connect(db.core_schema()) as con:
+            con.executescript(_DECISIONS_DDL)
+            rows = con.execute("SELECT ts_utc, step, decision, role, plan_id, summary FROM decisions "
+                               "ORDER BY ts_utc DESC LIMIT ?", (limit,)).fetchall()
+        return pd.DataFrame(rows, columns=["ts_utc", "step", "decision", "role", "plan_id", "summary"])
     with _con(path) as con:
         return pd.read_sql("SELECT ts_utc, step, decision, role, plan_id, summary FROM decisions "
                            "ORDER BY ts_utc DESC LIMIT ?", con, params=(limit,))

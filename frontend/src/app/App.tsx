@@ -1,8 +1,8 @@
 // The app shell: login, the engine's wake-up, the sidebar (views, role, theme), order tabs and the six-step bar.
 // Every number on screen comes from the API (./api.ts); this file only routes.
 import {useCallback, useEffect, useState} from 'react';
-import {BarChart3, Briefcase, Factory, Menu, Moon, Store, Sun, X} from 'lucide-react';
-import {api, currentSession, forgetSession, newSession, setRole as setApiRole, STREAMLIT_BACKUP, type S} from './api';
+import {BarChart3, Briefcase, Factory, Menu, Moon, Store, Sun, Tag, X} from 'lucide-react';
+import {api, currentSession, forgetSession, newSession, setRole as setApiRole, setWorkspace, STREAMLIT_BACKUP, type S} from './api';
 import {Banner, Ctx, Loading, Logo, useLoad, type AppState} from './ui';
 import {Login} from './screens/Login';
 import {Intake} from './screens/Intake';
@@ -14,6 +14,7 @@ import {Record} from './screens/Record';
 import {FactoryView} from './screens/FactoryView';
 import {Marketplace} from './screens/Marketplace';
 import {Maths} from './screens/Maths';
+import {Pricing} from './screens/Pricing';
 import {Chat} from './screens/Chat';
 
 export const STEPS: {key: S['OrderOut']['step']; label: string}[] = [
@@ -21,11 +22,21 @@ export const STEPS: {key: S['OrderOut']['step']; label: string}[] = [
   {key: 'fabric_handover', label: 'Fabric & handover'}, {key: 'follow_up', label: 'Follow-up & rescue'},
   {key: 'gate_qc', label: 'Gate QC'}, {key: 'track_record', label: 'Track record'},
 ];
-type View = 'exporter' | 'factory' | 'marketplace' | 'maths';
+type View = 'exporter' | 'factory' | 'marketplace' | 'maths' | 'pricing';
 const NAV: {key: View; label: string; icon: typeof Briefcase}[] = [
   {key: 'exporter', label: 'Exporter', icon: Briefcase}, {key: 'factory', label: 'Factory', icon: Factory},
   {key: 'marketplace', label: 'Marketplace', icon: Store}, {key: 'maths', label: 'Show the maths', icon: BarChart3},
+  {key: 'pricing', label: 'Plans', icon: Tag},
 ];
+const VIEWS: View[] = NAV.map((n) => n.key);
+
+// Kept across a refresh (D47): the role and the view (the visitor id and the sign-in cookie already are).
+function remembered(key: string): string | null {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function remember(key: string, v: string | null) {
+  try { if (v === null) localStorage.removeItem(key); else localStorage.setItem(key, v); } catch { /* storage blocked */ }
+}
 
 function useMode(): ['light' | 'dark', () => void] {
   const initial = (() => {
@@ -69,21 +80,48 @@ export default function App() {
   const engine = useEngine();
   const [mode, toggleMode] = useMode();
   const [roles, setRoles] = useState<S['Roles'] | null>(null);
-  const [role, setRoleState] = useState<string>('Merchandiser');
+  const [role, setRoleState] = useState<string>(() => remembered('bunon.role') ?? 'Merchandiser');
   const [version, setVersion] = useState(0);
-  const [view, setView] = useState<View>('exporter');
+  const [view, setViewState] = useState<View>(() => {
+    const v = remembered('bunon.view') as View | null;
+    return v && VIEWS.includes(v) ? v : 'exporter';
+  });
   const [menu, setMenu] = useState(false);
+  const [me, setMe] = useState<S['MeOut'] | null>(null);
+  const [checked, setChecked] = useState(false);
   const [entered, setEntered] = useState<boolean>(() => currentSession() !== null);
+  const account = me?.account ?? null;
 
-  const setRole = useCallback((r: string) => { setApiRole(r); setRoleState(r); }, []);
+  const setRole = useCallback((r: string) => { setApiRole(r); setRoleState(r); remember('bunon.role', r); }, []);
+  const setView = useCallback((v: View) => { setViewState(v); remember('bunon.view', v); }, []);
   useEffect(() => { setApiRole(role); }, [role]);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
+  const reloadMe = useCallback(() => { api.me().then(setMe).catch(() => {}); }, []);
 
-  // Default roles if the session already existed (the API lists them on POST /session).
-  const exporterRoles = roles?.exporter ?? ['Owner / director', 'Merchandiser', 'Production manager', 'Quality inspector'];
-  const factoryRoles = roles?.factory ?? ['Factory owner', 'Floor supervisor'];
+  // Signed in already (the HttpOnly cookie), or a one-click visitor coming back after a refresh?
+  useEffect(() => {
+    if (engine !== 'ready' || checked) return;
+    api.me().then((m) => {
+      setMe(m);
+      if (m.account) { adoptAccount(m.account); setEntered(true); }
+    }).catch(() => {}).finally(() => setChecked(true));
+  }, [engine, checked]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const adoptAccount = (a: S['Account']) => {
+    forgetSession();
+    if (!a.roles.includes(role)) setRole(a.kind === 'exporter' ? a.roles[1] ?? a.roles[0] : a.roles[0]);
+    if (a.kind === 'factory_owner') setView('factory');
+  };
+
+  // An account acts only in its own roles; a one-click visitor may switch between every demo role.
+  const allExporter = roles?.exporter ?? ['Owner / director', 'Merchandiser', 'Production manager', 'Quality inspector'];
+  const exporterRoles = account ? (account.kind === 'exporter' ? account.roles : []) : allExporter;
+  const factoryRoles = account ? (account.kind === 'factory_owner' ? account.roles : []) : roles?.factory ?? ['Factory owner', 'Floor supervisor'];
   const floorRole = roles?.floor_representative ?? 'Floor representative';
-  const ctx: AppState = {role, setRole, version, refresh, exporterRoles, factoryRoles, floorRole};
+  const ctx: AppState = {role, setRole, version, refresh, exporterRoles, factoryRoles, floorRole, account,
+                         workspace: me?.workspace ?? null, reloadMe};
+  const nav = NAV.filter((n) => !account || (account.kind === 'factory_owner' ? n.key === 'factory'
+    : account.kind === 'floor_rep' ? n.key !== 'pricing' : true));
 
   if (engine !== 'ready') {
     return (
@@ -96,6 +134,8 @@ export default function App() {
     );
   }
 
+  if (!checked) return <div className="login"><div className="card"><div className="body"><Loading what="Opening Bunon…" /></div></div></div>;
+
   if (!entered) {
     return (
       <Ctx.Provider value={ctx}>
@@ -104,11 +144,33 @@ export default function App() {
           setRoles(s.roles);
           setRole(side === 'factory' ? s.roles.factory[0] : s.roles.exporter[1]);
           setView(side === 'factory' ? 'factory' : 'exporter');
+          setMe(await api.me().catch(() => null));
           setEntered(true);
+        }} onAccount={(m) => {
+          setMe(m);
+          if (m.account) adoptAccount(m.account);
+          setEntered(true);
+          refresh();
         }} />
       </Ctx.Provider>
     );
   }
+
+  const leave = async () => {
+    if (account) await api.logOut().catch(() => {});
+    forgetSession();
+    setWorkspace(null);
+    setMe(null);
+    setEntered(false);
+  };
+  const resetDemo = async () => {
+    if (!window.confirm('Reset the demo? Its orders and timeline go back to the start.')) return;
+    await api.resetDemo();
+    reloadMe();
+    refresh();
+  };
+  const shown: View = nav.some((n) => n.key === view) ? view : nav[0].key;
+  const canReset = account ? !!me?.workspace?.is_demo && account.kind !== 'factory_owner' : true;
 
   const side = (
     <aside className={`side ${menu ? 'open' : ''}`} aria-label="Main navigation">
@@ -117,23 +179,31 @@ export default function App() {
         {menu && <button className="secondary" type="button" aria-label="Close menu" onClick={() => setMenu(false)}><X aria-hidden /></button>}
       </div>
       <nav className="nav">
-        {NAV.map(({key, label, icon: Icon}) => (
-          <button key={key} type="button" aria-current={view === key ? 'page' : undefined}
+        {nav.map(({key, label, icon: Icon}) => (
+          <button key={key} type="button" aria-current={shown === key ? 'page' : undefined}
                   onClick={() => { setView(key); setMenu(false); }}><Icon aria-hidden />{label}</button>
         ))}
       </nav>
       <div className="side-foot">
-        <label>Acting as (demo role)
+        {account && <div className="note"><b>{account.email}</b><br />{account.kind === 'factory_owner'
+          ? `Factory owner, ${account.factory_id}` : account.kind === 'floor_rep' ? 'Floor representative' : me?.workspace?.name ?? 'Exporter'}
+          {account.is_demo && ' · demo account'}</div>}
+        <label>{account ? 'Acting as' : 'Acting as (demo role)'}
           <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Demo role">
-            <optgroup label="Exporter">{exporterRoles.map((r) => <option key={r}>{r}</option>)}
-              <option>{floorRole}</option></optgroup>
-            <optgroup label="Factory">{factoryRoles.map((r) => <option key={r}>{r}</option>)}</optgroup>
+            {account ? account.roles.map((r) => <option key={r}>{r}</option>) : (
+              <>
+                <optgroup label="Exporter">{exporterRoles.map((r) => <option key={r}>{r}</option>)}
+                  <option>{floorRole}</option></optgroup>
+                <optgroup label="Factory">{factoryRoles.map((r) => <option key={r}>{r}</option>)}</optgroup>
+              </>
+            )}
           </select>
         </label>
         <button className="toggle" type="button" onClick={toggleMode}>
           {mode === 'light' ? <Moon aria-hidden /> : <Sun aria-hidden />}{mode === 'light' ? 'Dark mode' : 'Light mode'}
         </button>
-        <button className="toggle" type="button" onClick={() => { forgetSession(); setEntered(false); }}>Start over</button>
+        {canReset && <button className="toggle" type="button" onClick={resetDemo}>Reset demo</button>}
+        <button className="toggle" type="button" onClick={leave}>{account ? 'Log out' : 'Start over'}</button>
       </div>
     </aside>
   );
@@ -144,10 +214,11 @@ export default function App() {
         {side}
         <div className="main">
           <div className="topbar"><Logo /><button type="button" aria-label="Open menu" onClick={() => setMenu(true)}><Menu aria-hidden /></button></div>
-          {view === 'exporter' && <Exporter />}
-          {view === 'factory' && <FactoryView />}
-          {view === 'marketplace' && <Marketplace />}
-          {view === 'maths' && <Maths />}
+          {shown === 'exporter' && <Exporter />}
+          {shown === 'factory' && <FactoryView />}
+          {shown === 'marketplace' && <Marketplace />}
+          {shown === 'maths' && <Maths />}
+          {shown === 'pricing' && <Pricing />}
           <Notice />
         </div>
       </div>

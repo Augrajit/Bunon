@@ -243,3 +243,9 @@ The material cost is the same at every factory (the exporter supplies it), so it
 - **Demo:** only the anonymised delivery orders in `data/demo/docs/` (S01-S10, §a / D29) are read, on the free tier. Since D45 their text is laid out from each piece's coordinates (`bunon/pdftext.py`, pypdf), anonymised with the same mapping and privacy scan; `programme.json` is unchanged. Their readings are cached in `data/llm_cache/` (the prompt holds the anonymised text only).
 - **Uploads:** a PDF's text layer is extracted on the server (`pypdf`, BSD-3-Clause) and goes to the AI only on a declared paid key (`BUNON_GEMINI_PAID=1`). Nothing is stored apart from the cached reading; the real documents in `data/Documents/` are never uploaded, committed or sent.
 
+## 13. Accounts (D47)
+
+- **Stored per account:** the email address it signed up with, a scrypt hash of its password (never the password), its kind (exporter, factory owner, floor representative), its organisation, and for a factory owner the pseudonymous factory id it named. Sign-in sessions keep only a SHA-256 of the cookie token. Nothing else about a person is collected; actions are still recorded by role.
+- **Where:** Neon Postgres (AWS Singapore) on the host; `data/runtime/core.db` (gitignored) locally.
+- **Demo accounts** use `@demo.bunon.app` addresses that belong to no one, and a published password. No payment or card data exists anywhere: the plans page records only a plan name and a trial end date.
+

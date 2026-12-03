@@ -48,6 +48,9 @@ export interface AppState {
   exporterRoles: string[];
   factoryRoles: string[];
   floorRole: string;
+  account?: S['Account'] | null;        // D47: the signed-in account (none for a one-click demo visitor)
+  workspace?: S['WorkspaceOut'] | null; // its organisation (plan, join code), or the visitor's demo workspace
+  reloadMe?: () => void;
 }
 export const Ctx = createContext<AppState | null>(null);
 export function useApp(): AppState {

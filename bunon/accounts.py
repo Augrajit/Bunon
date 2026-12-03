@@ -341,3 +341,19 @@ def start_trial(workspace_id: str, plan_id: str) -> dict:
     _run("UPDATE workspaces SET plan_id = ?, trial_started = ?, trial_until = ? WHERE workspace_id = ?",
          (plan_id, _iso(start), _iso(start + timedelta(days=TRIAL_DAYS)), workspace_id))
     return workspace(workspace_id)
+
+
+def cleanup_visitors(days: int = 7) -> int:
+    """Drop one-click demo visitors' workspaces idle for `days` (run at start-up). Accounts are never removed here."""
+    from bunon import store
+    cutoff = _iso(_now() - timedelta(days=days))
+    gone = 0
+    for w in _all("SELECT workspace_id FROM workspaces WHERE kind = 'visitor' AND COALESCE(last_seen_utc, created_utc) < ?",
+                  (cutoff,)):
+        try:
+            store.drop_store(w["workspace_id"])
+        except Exception:
+            continue
+        _run("DELETE FROM workspaces WHERE workspace_id = ?", (w["workspace_id"],))
+        gone += 1
+    return gone

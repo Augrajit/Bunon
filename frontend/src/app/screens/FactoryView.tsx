@@ -2,11 +2,44 @@
 // AI reads it), its own record (platform rows, plus the synthetic history labelled so), the sharing choice, ratings and
 // disputing a delay cause.
 import {useEffect, useState} from 'react';
-import {api, type S} from '../api';
+import {api, setWorkspace, type S} from '../api';
 import {Banner, Card, ErrorLine, Loaded, Loading, n, pct, useAction, useApp, useLoad} from '../ui';
 import {Ratings} from './Record';
 
 export function FactoryView() {
+  const {account} = useApp();
+  if (account?.kind === 'factory_owner' && account.factory_id) return <OwnerView fid={account.factory_id} />;
+  return <DemoFactoryView />;
+}
+
+// D47: a factory-owner account sees the requests exporters sent to its own factory (and nothing else of theirs).
+function OwnerView({fid}: {fid: string}) {
+  const reqs = useLoad(() => api.factoryRequests());
+  const [pick, setPick] = useState(0);
+  const r = reqs.data?.[pick] ?? null;
+  setWorkspace(r?.workspace_id ?? null);   // the exporter workspace this request came from (checked by the API)
+  const order = useLoad(() => (r ? api.order(r.order_id) : Promise.resolve(null)), [r?.workspace_id, r?.order_id]);
+  return (
+    <main className="content">
+      <section>
+        <h1 className="head">{fid}: requests from exporters</h1>
+        <p className="lead">Every request an exporter sent your factory through Bunon. Answer it, post your daily update,
+          and see your record. You see only your own requests, never the exporter's plan or other factories.</p>
+      </section>
+      <Loaded q={reqs} what="Loading your requests…">
+        {(l) => l.length === 0 ? <Banner>No exporter has sent your factory a request yet.</Banner> : (
+          <>
+            {l.length > 1 && <label className="note">Request <select aria-label="Request" value={pick} onChange={(e) => setPick(Number(e.target.value))}>
+              {l.map((x, i) => <option key={x.workspace_id + x.order_id} value={i}>{x.exporter ?? 'Exporter'} · {x.order_id}</option>)}</select></label>}
+            {order.data ? <Phone key={r!.workspace_id + r!.order_id} order={order.data} fixedFid={fid} /> : <Loading what="Loading the request…" />}
+          </>
+        )}
+      </Loaded>
+    </main>
+  );
+}
+
+function DemoFactoryView() {
   const orders = useLoad(() => api.orders());
   const order = orders.data?.[orders.data.length - 1] ?? null;
   return (
@@ -23,20 +56,21 @@ export function FactoryView() {
   );
 }
 
-function Phone({order}: {order: S['OrderOut']}) {
+function Phone({order, fixedFid}: {order: S['OrderOut']; fixedFid?: string}) {
   const id = order.order_id;
-  const round = useLoad(() => api.round(id).catch(() => null), [id]);
-  const extra = useLoad(() => api.rescueMessages(id).catch(() => null), [id]);
-  const ids = [...new Set([...(round.data?.drafts.map((d) => d.factory_id) ?? []),
+  // a factory account knows its own id; the one-click demo picks among the factories this order asked
+  const round = useLoad(() => (fixedFid ? Promise.resolve(null) : api.round(id).catch(() => null)), [id, fixedFid]);
+  const extra = useLoad(() => (fixedFid ? Promise.resolve(null) : api.rescueMessages(id).catch(() => null)), [id, fixedFid]);
+  const ids = fixedFid ? [fixedFid] : [...new Set([...(round.data?.drafts.map((d) => d.factory_id) ?? []),
                           ...(extra.data?.messages.filter((m) => m.sent).map((m) => m.factory_id) ?? [])])];
   const [fid, setFid] = useState<string>('');
-  const f = fid || ids[0] || '';
+  const f = fixedFid ?? (fid || ids[0] || '');
   if (round.loading) return <Loading what="Loading…" />;
   if (!ids.length) return <Banner>No factory has been asked yet: approve the plan and send the sourcing round.</Banner>;
   return (
     <div className="grid2">
       <div className="phone">
-        <label className="note">Factory <select aria-label="Factory" value={f} onChange={(e) => setFid(e.target.value)}>{ids.map((x) => <option key={x}>{x}</option>)}</select></label>
+        {!fixedFid && <label className="note">Factory <select aria-label="Factory" value={f} onChange={(e) => setFid(e.target.value)}>{ids.map((x) => <option key={x}>{x}</option>)}</select></label>}
         <Sharing fid={f} />
         <Inbox order={order} fid={f} />
         <UpdateForm key={f} order={order} fid={f} />

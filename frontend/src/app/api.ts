@@ -23,6 +23,7 @@ export class ComputingError extends ApiError {
 
 let session: string | null = null;
 let role: string | null = null;
+let workspace: string | null = null;   // D47: a factory-owner account's open request (the exporter's workspace)
 
 function store(): Storage | null {
   try {
@@ -34,6 +35,10 @@ function store(): Storage | null {
 
 export function setRole(r: string | null) {
   role = r;
+}
+
+export function setWorkspace(w: string | null) {
+  workspace = w;
 }
 
 export function currentSession(): string | null {
@@ -60,10 +65,12 @@ async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown, aut
     const sid = currentSession();
     if (sid) headers['X-Bunon-Session'] = sid;
     if (role) headers['X-Bunon-Role'] = role;
+    if (workspace) headers['X-Bunon-Workspace'] = workspace;
   }
   let r: Response;
   try {
-    r = await fetch(API_URL + path, {method, headers, body: body === undefined ? undefined : JSON.stringify(body)});
+    // credentials: the sign-in cookie (HttpOnly; the page never reads it) goes with every call
+    r = await fetch(API_URL + path, {method, headers, credentials: 'include', body: body === undefined ? undefined : JSON.stringify(body)});
   } catch {
     throw new ApiError(0, 'The engine cannot be reached.');
   }
@@ -91,6 +98,16 @@ export const api = {
   programme: () => call<S['ProgrammeOut']>('GET', '/programme', undefined, false),
   parseIntake: (text: string) => call<S['IntakeOut']>('POST', '/intake/parse', {text}),
   confirm: (b: S['ConfirmIn']) => call<S['OrderOut']>('POST', '/orders', b),
+  // D47: accounts (cookie), the demo logins and reset, and the demo plans (no payment)
+  me: () => call<S['MeOut']>('GET', '/me'),
+  signUp: (b: S['SignUpIn']) => call<S['MeOut']>('POST', '/auth/signup', b, false),
+  logIn: (b: S['LogInIn']) => call<S['MeOut']>('POST', '/auth/login', b, false),
+  logOut: () => call<S['Ok']>('POST', '/auth/logout', undefined, false),
+  factoryRequests: () => call<S['FactoryRequest'][]>('GET', '/me/factory-requests', undefined, false),
+  demoLogins: () => call<S['DemoLogin'][]>('GET', '/demo/logins', undefined, false),
+  resetDemo: () => call<S['Ok']>('POST', '/demo/reset'),
+  plans: () => call<S['PlansOut']>('GET', '/plans', undefined, false),
+  startTrial: (plan_id: string) => call<S['WorkspaceOut']>('POST', '/account/trial', {plan_id}),
   // D44: delivery orders read at intake (quote rule), then the code's cross-checks
   demoDocs: () => call<S['DemoDoc'][]>('GET', '/demo/docs', undefined, false),
   readDoc: (b: S['DocIn']) => call<S['DocJobOut']>('POST', '/intake/documents', b),

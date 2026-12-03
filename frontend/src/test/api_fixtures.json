@@ -54,6 +54,26 @@
  "GET /demo/email": {
   "text": "From: Merchandising, Halvardine Kids (fictional buyer for this demo)\nSubject: Programme NK-2701 kids' tees - confirmation of terms\n\nDear Team,\n\nFurther to our call, please find below the terms for programme NK-2701. The delivery orders for each style are attached.\n\nProduct: kids' boyfriend and screen-print T-shirts, sizes 4/6X and 7/16, prepacks of 6\nQuantity: 16,800 pcs in total, across 10 styles (see the attached delivery orders)\nFabric: cotton spandex\nQuality: final inspection at AQL 2.5 (major)\nPrice: USD 2.40 per piece, FOB Chattogram\nDelivery: goods must be ready for ex-factory inspection no later than 31 January 2027. This date is fixed for the vessel booking.\nCompliance: all production units, including any subcontractors, must be RSC-covered or hold a valid amfori BSCI audit. Please share the unit list before cutting.\nLate delivery: a penalty of 5% of FOB value per week of delay applies. If delivery is more than 2 weeks late we reserve the right to cancel the order.\n\nKindly confirm by return.\n\nBest regards,\nMerchandising team\nHalvardine Kids\n"
  },
+ "GET /demo/logins": [
+  {
+   "email": "exporter@demo.bunon.app",
+   "kind": "exporter",
+   "note": "the exporter's organisation (all exporter roles)",
+   "password": "bunon-demo-2026"
+  },
+  {
+   "email": "floor@demo.bunon.app",
+   "kind": "floor_rep",
+   "note": "the exporter's floor representative (same organisation)",
+   "password": "bunon-demo-2026"
+  },
+  {
+   "email": "factory@demo.bunon.app",
+   "kind": "factory_owner",
+   "note": "the owner of factory F1558 (sees only its own requests)",
+   "password": "bunon-demo-2026"
+  }
+ ],
  "GET /demo/photos": [],
  "GET /factories/F0882/profile": {
   "eligible_new_entrant": true,
@@ -2534,6 +2554,19 @@
  "GET /health": {
   "ok": true,
   "ready": true
+ },
+ "GET /me": {
+  "account": null,
+  "storage": "local",
+  "workspace": {
+   "is_demo": false,
+   "join_code": null,
+   "kind": "visitor",
+   "name": null,
+   "plan_id": null,
+   "trial_until": null,
+   "workspace_id": "a57db483c5ee84df50f8d63b2c6890b6"
+  }
  },
  "GET /meta": {
   "calibration": {
@@ -6691,6 +6724,49 @@
    "total_qty": 16800
   }
  ],
+ "GET /plans": {
+  "note": "Proposed prices. Demo only: starting a trial takes no payment and asks for no card details. Factories use Bunon free.",
+  "plans": [
+   {
+    "audience": "a small exporter",
+    "features": [
+     "1 active programme at a time",
+     "AI reading of emails, replies and delivery orders",
+     "Daily follow-up, warning and rescue options",
+     "Up to 3 team members"
+    ],
+    "name": "Starter",
+    "plan_id": "starter",
+    "price_bdt_month": 4900
+   },
+   {
+    "audience": "a growing exporter",
+    "features": [
+     "Up to 10 active programmes",
+     "Everything in Starter",
+     "Floor representatives and QC records",
+     "Factory track records across your orders",
+     "Up to 15 team members"
+    ],
+    "name": "Growth",
+    "plan_id": "growth",
+    "price_bdt_month": 14900
+   },
+   {
+    "audience": "a group with several units",
+    "features": [
+     "Unlimited programmes",
+     "Everything in Growth",
+     "Several exporter units in one account",
+     "Priority help with set-up"
+    ],
+    "name": "Group",
+    "plan_id": "group",
+    "price_bdt_month": 39900
+   }
+  ],
+  "trial_days": 14
+ },
  "GET /programme": {
   "pieces": 16800,
   "source": "anonymised delivery orders (data/demo/docs/), read in code; no AI",
@@ -7032,7 +7108,7 @@
    }
   ],
   "issues": [],
-  "job_id": "0b2d689f5732f8e6",
+  "job_id": "a86e78362cfec10c",
   "limit_s": 60.0,
   "message": null,
   "name": "S01.txt",
@@ -7582,7 +7658,7 @@
    }
   ],
   "issues": [],
-  "job_id": "4d0db908553d8c82",
+  "job_id": "8a3a1e26ef6bcbe8",
   "limit_s": 60.0,
   "message": null,
   "name": "S02.txt",
@@ -8132,7 +8208,7 @@
    }
   ],
   "issues": [],
-  "job_id": "0e8e89b30bf22062",
+  "job_id": "c03286cf31ca3e93",
   "limit_s": 60.0,
   "message": null,
   "name": "S06.txt",
@@ -8682,7 +8758,7 @@
    }
   ],
   "issues": [],
-  "job_id": "6d5af13510349a3b",
+  "job_id": "ac34634c263d08ca",
   "limit_s": 60.0,
   "message": null,
   "name": "S07.txt",

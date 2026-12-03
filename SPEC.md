@@ -945,3 +945,36 @@ This took about 30 minutes of the 3-hour cap. The trims values themselves are wh
 - **The factory's daily-update form** (`OrderBook.factory_form`, `GET /factory/{id}/update-form`): it starts from the factory's own latest update. Workers planned are filled in, and the last count shows as a hint, with a warning when the new count is lower. The floor representative's count is never used. It says when today's update is already posted (before, a second post was silently ignored), asks for a reason only when the factory says it is late, resets when another factory is picked, and the factory picker has a label.
 - **Not done:** the steering what-ifs (cut item 3, "only if time allows").
 
+### D47: 3 Dec 2026: storage that survives a restart, accounts, demo plans, the Marketplace page
+
+**Estimate:** about 19 h (cap 20).
+
+**1. Data lost on refresh: found and fixed.**
+- **The browser was not the cause.** It keeps the visitor id in `localStorage` and re-enters with it after a refresh. The role and the view were not kept; now they are.
+- **The cause was the server.** Each visitor's orders were a SQLite file on Render's disk, which is wiped whenever the free service sleeps (after 15 minutes idle) or redeploys.
+- **The fix:** with `DATABASE_URL` set (Render), every workspace is a Postgres schema (`w_<id>`), and accounts, sign-in sessions, workspaces and the decision log live in `core`. Local runs and the tests keep SQLite. `bunon/db.py` translates the few SQLite-only forms in `store.py` (`?`, `INSERT OR REPLACE` as delete plus insert so unset columns reset as before, `PRAGMA table_info`, `rowid` as `_row`, `AUTOINCREMENT`, `REAL` as double precision), so both backends run the same code. Connections come from a pool, each transaction sets `SET LOCAL search_path`, and prepared statements are off, which works behind Neon's transaction pooler.
+- **Host: Neon** (free plan, read 3 Dec 2026). It is permanent, needs no card, gives 100 CU-hours and 1 GB per project, scales to zero after 5 minutes with a cold start of a few hundred milliseconds, and "doesn't pause Free projects for inactivity". It offers AWS Singapore, the same region as the Render service.
+- **Not Supabase:** its free projects "are paused after 1 week of inactivity" and must be resumed by hand, which a judge visiting after a quiet week would hit. It has 500 MB, and pages read on 3 Dec 2026 state no card requirement either way.
+- Idle one-click visitors' workspaces (7 days) are dropped at start-up; accounts never are. The LLM call counter (`data/runtime/llm_budget.json`) still resets when the service restarts.
+
+**2. Accounts (`bunon/accounts.py`).**
+- Sign up and log in with email and password. Passwords are scrypt from Python's standard library (`hashlib.scrypt`, n 2^14, random salt, constant-time check), and a password needs 10 to 200 characters. Sign-in sessions are random tokens in an HttpOnly, SameSite=Lax cookie (Secure on HTTPS, using Render's `X-Forwarded-Proto`). Only the token's SHA-256 is stored, it expires after 14 days, and 8 failed log-ins lock that email for 15 minutes. No Google sign-in.
+- **Exporter:** a new organisation workspace, acting in the exporter roles.
+- **Floor representative:** joins with the exporter's join code (shown to the exporter) and acts only as the floor representative.
+- **Factory owner:** names its factory's Bunon id (checked against the factory list, unverified otherwise) and sees only the requests that organisations' orders sent to that factory (`factory_links`, written when a person approves the requests or the rescue messages). It can open only its own factory's endpoints, the order summary and its own ratings, never the plan, other factories' requests or another factory's inbox. One-click demo visitors' orders are never shown to factory accounts.
+- Each account's orders persist (Postgres on the host). The one-click demo buttons stay and still switch between every demo role.
+- **Demo accounts** are created at start-up, with password `bunon-demo-2026`: `exporter@demo.bunon.app`, `floor@demo.bunon.app` (same organisation), and `factory@demo.bunon.app` (factory F1558).
+- **"Reset demo"** empties a demo organisation or a one-click visitor's workspace (orders, timeline, links, trial). A real account's workspace can never be reset.
+
+**3. Plans (demo only).** Three exporter plans, with prices from `accounts.PLANS` (PLACEHOLDER, proposed): Starter ৳4,900, Growth ৳14,900 and Group ৳39,900 a month. Factories are free. "Start 14-day free trial" records the plan and an end date on the workspace. The page says "Demo, no payment taken". It has no input fields at all, and the API has no payment or card endpoint.
+
+**4. Marketplace** is one full page like the other sections. The ranked table runs the page's full width, with a district filter and a new-entrants filter. A factory's profile opens above the table (with Close) instead of in a narrow side column, and factory ids are compact links.
+
+**Unchanged:** the demo path and its pinned numbers. A plan read through an account shows 92.1% and ৳1,765,173 as before.
+
+**Tests:**
+- `tests/test_accounts.py` (7): hashes, cookie flags, persistence across sessions, roles, join code, factory isolation, demo accounts, reset, trial, the one-click path, visitor clean-up.
+- `tests/test_postgres.py` (3): the store's behaviour on Postgres matched against SQLite, accounts and reset, and the decision log. These run only with `BUNON_TEST_DATABASE_URL` (Neon's `test` branch), in `bunon_test_*` schemas dropped afterwards. They are refused if that URL has the main database's host.
+- `tests/conftest.py`: blanks `DATABASE_URL` for every test.
+- `frontend/src/test/accounts.test.tsx` (3).
+

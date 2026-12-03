@@ -137,6 +137,15 @@ Every step replays from the cache.
 
 Design decisions and their before/after numbers are logged in [SPEC.md](SPEC.md) (D1–D33). The Day 2 calibration checkpoint is in [CHECKPOINT_DAY2.md](CHECKPOINT_DAY2.md).
 
+## Accounts and the demo logins (D47)
+
+Log in, or use the one-click demo. Demo logins (password `bunon-demo-2026` for each):
+- `exporter@demo.bunon.app`: the exporter.
+- `floor@demo.bunon.app`: its floor representative.
+- `factory@demo.bunon.app`: the owner of factory F1558.
+
+**Reset demo** restores the demo. Orders persist in Postgres (Neon) on the hosted site. The Plans page is a demo: the prices are proposed and no payment is taken.
+
 ## Roadmap (not built)
 
 - **Trims-waste check** on delivery orders (2% against 3%; waits for research ask 31).

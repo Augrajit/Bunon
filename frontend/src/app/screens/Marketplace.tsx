@@ -10,44 +10,61 @@ export function Marketplace() {
   const list = useLoad(() => api.factories(last), [last]);
   const [open, setOpen] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [district, setDistrict] = useState('');
+  const [newOnly, setNewOnly] = useState(false);
   return (
     <main className="content">
       <section>
-        <h1 className="head">Factories</h1>
+        <h1 className="head">Marketplace</h1>
         <p className="lead">Every factory that could take this programme, ranked by capacity, then workers, then
           capability, then quality. New factories with a vouch and a recent site visit can earn a trial style.</p>
       </section>
       <Loaded q={list} what="Ranking the factories (the first time takes about 25 seconds)…">
-        {(l) => (
-          <div className="grid2">
-            <Card title={`${l.factories.length} factories`}>
-              <table>
-                <thead><tr><th>Factory</th><th className="hide-xs">District</th><th className="r">Capacity</th><th className="r hide-sm">Workers</th>
-                  <th className="r hide-sm">Capability</th><th className="r">Ships on time</th><th>Record</th></tr></thead>
-                <tbody>{(showAll ? l.factories : l.factories.slice(0, 25)).map((f) => (
-                  <tr key={f.factory_id} className={open === f.factory_id ? 'sel' : ''}>
-                    <td><button className="secondary" type="button" onClick={() => setOpen(f.factory_id)}>{f.factory_id}</button>
-                      {f.new_entrant && <div><span className="badge">New entrant</span></div>}</td>
-                    <td className="hide-xs">{f.district}</td><td className="r">{n(f.capacity_risk_adj)}</td><td className="r hide-sm">{n(f.workers)}</td>
-                    <td className="r hide-sm">{f.capability} of 3</td><td className="r">{pct(f.on_time_share)}</td>
-                    <td>{f.record_shared === false ? 'not shared' : f.proven ? 'proven' : 'no past jobs'}</td></tr>
-                ))}</tbody>
-              </table>
-              {!showAll && l.factories.length > 25 && <div className="actions"><button className="secondary" type="button" onClick={() => setShowAll(true)}>Show all {l.factories.length}</button></div>}
-              <div className="body note">{l.note}</div>
-            </Card>
-            {open && <Profile fid={open} />}
-          </div>
-        )}
+        {(l) => {
+          const districts = [...new Set(l.factories.map((f) => f.district))].sort();
+          const rows = l.factories.filter((f) => (!district || f.district === district) && (!newOnly || f.new_entrant));
+          const shown = showAll ? rows : rows.slice(0, 50);
+          return (
+            <div className="stack">
+              <div className="row toolbar">
+                <label className="note">District <select aria-label="District" value={district} onChange={(e) => setDistrict(e.target.value)}>
+                  <option value="">All districts</option>{districts.map((d) => <option key={d}>{d}</option>)}</select></label>
+                <label className="note check"><input type="checkbox" checked={newOnly} onChange={(e) => setNewOnly(e.target.checked)} /> New entrants only</label>
+                <span className="note">{rows.length} of {l.factories.length} factories</span>
+              </div>
+              {open && <Profile fid={open} onClose={() => setOpen(null)} />}
+              <Card title="Ranked factories">
+                <div className="scroll-x">
+                  <table>
+                    <thead><tr><th>#</th><th>Factory</th><th>District</th><th className="r">Capacity</th><th className="r hide-sm">Workers</th>
+                      <th className="r hide-sm">Capability</th><th className="r">Ships on time</th><th>Record</th></tr></thead>
+                    <tbody>{shown.map((f) => (
+                      <tr key={f.factory_id} className={open === f.factory_id ? 'sel' : ''}>
+                        <td className="note">{l.factories.indexOf(f) + 1}</td>
+                        <td><button className="link" type="button" onClick={() => setOpen(f.factory_id)}>{f.factory_id}</button>
+                          {f.new_entrant && <> <span className="badge">New entrant</span></>}</td>
+                        <td>{f.district}</td><td className="r">{n(f.capacity_risk_adj)}</td><td className="r hide-sm">{n(f.workers)}</td>
+                        <td className="r hide-sm">{f.capability} of 3</td><td className="r">{pct(f.on_time_share)}</td>
+                        <td>{f.record_shared === false ? 'not shared' : f.proven ? 'proven' : 'no past jobs'}</td></tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+                {!showAll && rows.length > 50 && <div className="actions"><button className="secondary" type="button" onClick={() => setShowAll(true)}>Show all {rows.length}</button></div>}
+                <div className="body note">{l.note}</div>
+              </Card>
+            </div>
+          );
+        }}
       </Loaded>
     </main>
   );
 }
 
-function Profile({fid}: {fid: string}) {
+function Profile({fid, onClose}: {fid: string; onClose: () => void}) {
   const p = useLoad(() => api.profile(fid), [fid]);
   return (
     <Card title={`${fid}: profile`}>
+      <div className="actions"><button className="secondary" type="button" onClick={onClose}>Close the profile</button></div>
       <div className="body">
         {p.error?.status === 404 ? <p className="note">No profile yet: this factory has not set one up.</p> : (
           <Loaded q={p} what="Loading…">

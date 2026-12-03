@@ -57,6 +57,7 @@ def boot() -> None:
     code; otherwise precompute the demo plans in the background. /health says when the demo is ready."""
     try:   # D47: the published demo logins (idempotent); the store is Postgres on the host, SQLite locally
         ac.ensure_demo_accounts()
+        ac.cleanup_visitors()
         print(f"bunon: accounts ready ({'postgres' if db.using_postgres() else 'local sqlite'})", flush=True)
     except Exception as e:  # the demo buttons still work without accounts
         print(f"bunon: accounts not ready: {type(e).__name__}: {e}", flush=True)
@@ -1004,6 +1005,9 @@ def ratings(order_id: str, c: Ctx = Depends(ctx)):
     oid = _order(c, order_id)
     rows = c.book.ratings(oid)
     qc = [q["factory_id"] for q in c.book.store.rows("qc_records", oid)]
+    if c.user is not None and c.user.kind == "factory_owner":   # D47: only its own factory's ratings
+        rows = [r for r in rows if r["factory_id"] == c.user.factory_id]
+        qc = [f for f in qc if f == c.user.factory_id]
     done = {(r["side"], r["factory_id"]) for r in rows}
     return M.RatingsOut(
         questions=c.book.RATING_QUESTIONS,

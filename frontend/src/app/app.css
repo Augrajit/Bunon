@@ -198,3 +198,11 @@ tr.attention td:first-child { border-left: 4px solid var(--warn); }
 details > summary { cursor: pointer; padding: 6px 0; }
 .finding-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 640px) { .finding-sides { grid-template-columns: 1fr; } }
+
+/* D47: the Marketplace as a full page; link-style buttons; the login form */
+.toolbar { gap: 16px; align-items: end; flex-wrap: wrap; }
+label.check { display: inline-flex; align-items: center; gap: 6px; }
+label.check input { min-height: 0; }
+button.link { background: none; border: 0; padding: 0; min-height: 0; color: var(--text); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.login form label { display: grid; gap: 4px; }
+.login form input, .login form select { width: 100%; }

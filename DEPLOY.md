@@ -29,6 +29,39 @@ locally; see SPEC D41 for the time on Render) and finishes the memo afterwards, 
 says so plainly after 60 s. During the pitch, open the site a few minutes early (to wake it) and stay on the
 demo path. Cloud Run is the fallback if more CPU is needed and a card is acceptable.
 
+## The database (D47): Neon, free
+
+Render's free disk is wiped when the service sleeps or redeploys, so orders and accounts live in Postgres on Neon.
+Chosen over Supabase because Neon does not pause free projects for inactivity (Supabase pauses them after a week).
+Neon's free plan (read 3 Dec 2026) is permanent and needs no card. It gives 1 GB per project and 100 CU-hours a month, and
+it scales to zero after 5 minutes idle, waking in a few hundred milliseconds.
+
+1. Sign up at https://neon.com (GitHub or email). Choose the **Free** plan.
+2. **Create project:** name `bunon`, Postgres version as offered, region **AWS Asia Pacific (Singapore)** (the same
+   as Render; it cannot be changed later).
+3. **Branches:** keep `main` (production). Create a second branch named **`test`** (Branches → New branch, from
+   `main`, while it is still empty). Tests only ever use `test`.
+4. **Connection strings:** on the project dashboard choose **Connect**, pick the branch, keep **Connection pooling**
+   on, and copy the `postgresql://…` string.
+   - `main` → Render: service → **Environment** → add `DATABASE_URL` = that string. Save; Render redeploys.
+   - `test` → your local `.env` (gitignored): `BUNON_TEST_DATABASE_URL=<the test branch string>`. Never put the main
+     string in `.env`: the tests refuse to run if the test string has the main database's host.
+5. After the redeploy the log shows `bunon: accounts ready (postgres)`. Log in with a demo account (below), confirm an
+   order, wait 15 minutes for the service to sleep, open it again: the order is still there.
+
+Without `DATABASE_URL` (local runs) everything stays in SQLite under `data/runtime/` as before.
+
+## Demo logins (for the submission form)
+
+| Email | Password | What it is |
+|---|---|---|
+| `exporter@demo.bunon.app` | `bunon-demo-2026` | The demo exporter's organisation, all exporter roles |
+| `floor@demo.bunon.app` | `bunon-demo-2026` | The same exporter's floor representative |
+| `factory@demo.bunon.app` | `bunon-demo-2026` | The owner of factory F1558: only its own requests |
+
+They are created at start-up. **Reset demo** (sidebar) restores the exporter organisation to the start of the demo.
+The one-click buttons ("Enter as the exporter / a factory") still need no login.
+
 ## Steps (about 15 minutes, plus a 10-15 minute first build)
 
 1. **Account.** Go to https://dashboard.render.com/register and sign up with **GitHub** (the account that can see the
@@ -46,6 +79,9 @@ demo path. Cloud Run is the fallback if more CPU is needed and a card is accepta
      counter resets when the service restarts or spins down). Leave it unset (`offline`) to replay only the cached
      answers, which is all the demo path and the three example questions need; offline, a new question answers
      "AI unavailable" at once.
+   - `DATABASE_URL` = Neon's `main` branch connection string (above). Without it, orders are lost when the service
+     sleeps.
+   - Optional: `BUNON_COOKIE_SECURE` (`1`/`0`): force the sign-in cookie's Secure flag (default: on over HTTPS).
    - Optional: `BUNON_ASK_LIMIT_S` (default 60): after this many seconds a new question shows "too slow on this server"
      and keeps working in the background; `BUNON_API_WAIT` (default 3): how long a request waits before answering
      "recalculating" (D41).

@@ -145,3 +145,14 @@ def test_one_click_demo_still_works_without_an_account(api):
     assert c.get("/me", headers=h).json()["workspace"]["kind"] == "visitor"
     assert c.post("/account/trial", headers=h, json={"plan_id": "starter"}).json()["plan_id"] == "starter"
     assert c.post("/demo/reset", headers=h).status_code == 200
+
+
+def test_idle_demo_visitors_are_cleared_but_accounts_stay(api):
+    from datetime import timedelta
+    c = client(api)
+    sid = c.post("/session").json()["session_id"]
+    old = ac._iso(ac._now() - timedelta(days=8))
+    ac._run("UPDATE workspaces SET last_seen_utc = ?, created_utc = ? WHERE workspace_id IN (?, ?)",
+            (old, old, sid, ac.DEMO_ORG))
+    assert ac.cleanup_visitors() >= 1
+    assert ac.workspace(sid) is None and ac.workspace(ac.DEMO_ORG) is not None

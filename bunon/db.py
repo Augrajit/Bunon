@@ -167,6 +167,7 @@ class PgConnection:
 
 _pools: dict[str, object] = {}
 _lock = threading.Lock()
+_made: set[tuple[str, str]] = set()   # (url, schema) created in this process: one round trip less per transaction
 
 
 def _pool(url: str):
@@ -187,9 +188,11 @@ def connect(schema: str, url: str | None = None) -> Iterator[PgConnection]:
         raise RuntimeError("no DATABASE_URL")
     with _pool(url).connection() as con:
         with con.transaction():
-            con.execute(f'CREATE SCHEMA IF NOT EXISTS "{schema}"')
+            if (url, schema) not in _made:
+                con.execute(f'CREATE SCHEMA IF NOT EXISTS "{schema}"')
             con.execute(f'SET LOCAL search_path TO "{schema}"')
             yield PgConnection(con, schema)
+        _made.add((url, schema))
 
 
 def drop_schema(schema: str, url: str | None = None) -> None:
@@ -197,6 +200,7 @@ def drop_schema(schema: str, url: str | None = None) -> None:
     with _pool(url).connection() as con:
         with con.transaction():
             con.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
+    _made.discard((url, schema))
 
 
 def close_pools() -> None:

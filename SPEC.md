@@ -976,5 +976,10 @@ This took about 30 minutes of the 3-hour cap. The trims values themselves are wh
 - `tests/test_accounts.py` (7): hashes, cookie flags, persistence across sessions, roles, join code, factory isolation, demo accounts, reset, trial, the one-click path, visitor clean-up.
 - `tests/test_postgres.py` (3): the store's behaviour on Postgres matched against SQLite, accounts and reset, and the decision log. These run only with `BUNON_TEST_DATABASE_URL` (Neon's `test` branch), in `bunon_test_*` schemas dropped afterwards. They are refused if that URL has the main database's host.
 - `tests/conftest.py`: blanks `DATABASE_URL` for every test.
+- **Run on Neon's `test` branch (3 Dec, from the UK).** `tests/test_postgres.py`: 3 passed. A full API walk on Postgres with the demo exporter account also passed:
+  - confirm, plan, round, replies, split, day 12, forecast;
+  - a second session of the same account saw the same order on day 12, and the factory account saw its request;
+  - reset emptied the workspace, and every `bunon_test_*` schema was dropped (0 left).
+- **Timing from the UK:** a round trip to Singapore is 199 ms. A store transaction took 330 ms, and 274 ms once schemas are created only once per process. The walk took 138 s, almost all of it distance. On Render, in the same AWS Singapore region as the database, a round trip should be a millisecond or two; this is not yet measured.
 - `frontend/src/test/accounts.test.tsx` (3).
 

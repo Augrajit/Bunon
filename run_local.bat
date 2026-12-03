@@ -3,9 +3,12 @@ rem Run Bunon locally as one service (the API and the built front end) and open 
 rem   run_local.bat            build what is missing, start the server, open http://localhost:8080
 rem   run_local.bat rebuild    rebuild the front end first (after changing frontend/)
 rem   set BUNON_PORT=9000      use another port
+rem   set BUNON_NO_BROWSER=1   do not open the browser
+rem Storage is always local SQLite here (the data\runtime folder), even if .env holds a DATABASE_URL: BUNON_STORAGE=local.
 rem Stop the server with Ctrl+C. Details: README.md, "Run locally".
 setlocal
 cd /d "%~dp0"
+set "BUNON_STORAGE=local"
 if "%BUNON_PORT%"=="" (set "PORT=8080") else (set "PORT=%BUNON_PORT%")
 set "URL=http://localhost:%PORT%"
 
@@ -53,7 +56,7 @@ if not errorlevel 1 (
   echo Port %PORT% is already in use. Close what uses it, or set BUNON_PORT to another port.
   goto :fail
 )
-start "" /b python tools\open_when_ready.py %URL%
+if not "%BUNON_NO_BROWSER%"=="1" start "" /b python tools\open_when_ready.py %URL%
 echo.
 echo Bunon is starting at %URL%   (Ctrl+C to stop)
 echo.

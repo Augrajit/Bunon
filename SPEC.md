@@ -980,6 +980,10 @@ This took about 30 minutes of the 3-hour cap. The trims values themselves are wh
   - confirm, plan, round, replies, split, day 12, forecast;
   - a second session of the same account saw the same order on day 12, and the factory account saw its request;
   - reset emptied the workspace, and every `bunon_test_*` schema was dropped (0 left).
+- **Laptop and live walks (3 Dec, the presenter's 31 clicks as API calls).**
+  - `run_local.bat` with a reachable Neon string set as `DATABASE_URL`: it logged `accounts ready (local sqlite)`, wrote to `data/runtime/`, and its visitor never appeared in Neon. The walk took 2.84 s in total; 2.1 s of that was the first request, and every step after it took 0.01 to 0.08 s.
+  - Live on Render with Postgres, service awake, measured from here: 8.19 s in total, each step 0.07 to 0.63 s including the network. Same numbers in both (chance 92.12%, cost ৳1,765,173).
+  - Render's `DATABASE_URL` held the **test** branch's string: a visitor started on the live site appeared there. The Postgres tests now refuse to run when the test branch holds a live site's `core` schema.
 - **Timing from the UK:** a round trip to Singapore is 199 ms. A store transaction took 330 ms, and 274 ms once schemas are created only once per process. The walk took 138 s, almost all of it distance. On Render, in the same AWS Singapore region as the database, a round trip should be a millisecond or two; this is not yet measured.
 - `frontend/src/test/accounts.test.tsx` (3).
 

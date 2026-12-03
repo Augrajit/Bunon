@@ -22,13 +22,18 @@ from typing import Iterator
 from urllib.parse import urlparse
 
 URL_ENV = "DATABASE_URL"
+STORAGE_ENV = "BUNON_STORAGE"   # "local": SQLite whatever DATABASE_URL says (run_local.bat sets it; the laptop demo)
 TEST_URL_ENV = "BUNON_TEST_DATABASE_URL"
 PREFIX_ENV = "BUNON_SCHEMA_PREFIX"   # tests: "bunon_test_"; the host: "" (schemas "core" and "w_<id>")
 
 
 def database_url() -> str | None:
+    """The Postgres URL to use, or None for local SQLite. BUNON_STORAGE=local wins over any DATABASE_URL (from the
+    environment or .env), so a laptop run never reaches the hosted database."""
     from bunon.llm import _load_dotenv
     _load_dotenv()
+    if os.environ.get(STORAGE_ENV, "").strip().lower() == "local":
+        return None
     return os.environ.get(URL_ENV) or None
 
 

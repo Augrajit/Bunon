@@ -17,6 +17,21 @@ URL = db.test_url()   # raises if it looks like the main database
 pytestmark = pytest.mark.skipif(URL is None, reason=f"set {db.TEST_URL_ENV} (Neon's test branch) to run these")
 
 
+def _served_by_a_live_site(url: str) -> bool:
+    """A running server (Render) keeps its accounts in an unprefixed `core` schema. If the test branch has one, the
+    host's DATABASE_URL points at the test branch: refuse, rather than share a database with a live site."""
+    with db._pool(url).connection() as con:
+        return bool(con.execute("SELECT 1 FROM information_schema.schemata WHERE schema_name = 'core'").fetchone())
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _not_a_live_database():
+    if URL is not None and _served_by_a_live_site(URL):
+        pytest.fail(f"{db.TEST_URL_ENV} holds a live site's data (schema 'core'): the host's DATABASE_URL points at the "
+                    "test branch. Give Render the main branch's string, then drop the test branch's core and w_* "
+                    "schemas (DEPLOY.md).", pytrace=False)
+
+
 @pytest.fixture(scope="module")
 def pg():
     run = f"bunon_test_{secrets.token_hex(3)}_"

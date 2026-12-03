@@ -49,7 +49,14 @@ it scales to zero after 5 minutes idle, waking in a few hundred milliseconds.
 5. After the redeploy the log shows `bunon: accounts ready (postgres)`. Log in with a demo account (below), confirm an
    order, wait 15 minutes for the service to sleep, open it again: the order is still there.
 
-Without `DATABASE_URL` (local runs) everything stays in SQLite under `data/runtime/` as before.
+Without `DATABASE_URL` (local runs) everything stays in SQLite under `data/runtime/` as before. `run_local.bat` always
+uses local SQLite, even when `.env` holds a `DATABASE_URL`: it sets `BUNON_STORAGE=local` first, so the laptop demo is fast
+and works offline.
+
+**Never give Render the `test` branch's string.** The Postgres tests refuse to run when the test branch holds a live
+site's data (an unprefixed `core` schema). If that happened, put the `main` string in Render, then clean the test
+branch: drop its `core` and `w_*` schemas (Neon console → SQL Editor, branch `test`:
+`DROP SCHEMA core CASCADE;` and one `DROP SCHEMA "w_<id>" CASCADE;` per workspace), and run `pytest tests/test_postgres.py`.
 
 ## Demo logins (for the submission form)
 

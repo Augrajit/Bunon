@@ -156,3 +156,15 @@ def test_idle_demo_visitors_are_cleared_but_accounts_stay(api):
             (old, old, sid, ac.DEMO_ORG))
     assert ac.cleanup_visitors() >= 1
     assert ac.workspace(sid) is None and ac.workspace(ac.DEMO_ORG) is not None
+
+
+def test_the_laptop_run_always_uses_local_sqlite(monkeypatch):
+    """run_local.bat sets BUNON_STORAGE=local before anything starts, which wins over any DATABASE_URL (env or .env)."""
+    from bunon import db
+    monkeypatch.setenv(db.URL_ENV, "postgresql://user:pw@example-neon-host/db")
+    assert db.using_postgres()
+    monkeypatch.setenv(db.STORAGE_ENV, "local")
+    assert not db.using_postgres() and db.database_url() is None
+    bat = (C.ROOT / "run_local.bat").read_text(encoding="utf-8").splitlines()
+    first = next(i for i, l in enumerate(bat) if l.strip() == 'set "BUNON_STORAGE=local"')
+    assert first < min(i for i, l in enumerate(bat) if "python " in l and not l.startswith("rem"))   # before any Python

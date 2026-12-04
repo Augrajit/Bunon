@@ -156,12 +156,15 @@ export default function App() {
     );
   }
 
+  // Leave the screens first, then end the session: a screen still loading would otherwise ask once more after the
+  // cookie is gone and get a 401 (seen on the live site, D48).
   const leave = async () => {
-    if (account) await api.logOut().catch(() => {});
+    const signedIn = !!account;
+    setEntered(false);
+    setMe(null);
     forgetSession();
     setWorkspace(null);
-    setMe(null);
-    setEntered(false);
+    if (signedIn) await api.logOut().catch(() => {});
   };
   const resetDemo = async () => {
     if (!window.confirm('Reset the demo? Its orders and timeline go back to the start.')) return;

@@ -1010,4 +1010,5 @@ This took about 30 minutes of the 3-hour cap. The trims values themselves are wh
 - **`duplicate key … pg_namespace`.** Concurrent first requests for a new visitor both ran `CREATE SCHEMA IF NOT EXISTS`. Schema, table and migration statements now run once per process under a lock, in a transaction of their own, with a retry if another process did the same. The decision log creates its table once instead of on every write.
 
 Reproduced and checked with a local server on Neon's test branch in `bunon_test_*` schemas. Before the fix, 2 tracebacks; after it, 249 requests, all answered 200. New test: `test_concurrent_first_requests_and_writes_do_not_collide` (6 threads on a new workspace, writing the same row).
+- **Live run after the fix (4 Dec, 16:07 UTC):** 4 of 4 passed, with no server errors. One browser console 401 remained: "Log out" ended the session before leaving the screens, so on the slower live site a screen still loading asked once more without the cookie. The app now leaves the screens first.
 

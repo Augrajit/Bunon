@@ -1005,3 +1005,9 @@ This took about 30 minutes of the 3-hour cap. The trims values themselves are wh
 
 **Runs:** the two tests named `default` and `factory` are picked up by the pre-merge click-through (`pytest -m sweep -k "default or factory"`); all four run with the full sweep (`pytest -m sweep`), or alone with `-k web`. They take about 11 s and passed three runs in a row. The wording slips are fixed.
 
+**Against the live site (4 Dec):** `BUNON_WEB_SWEEP_URL=https://bunon.onrender.com` points the sweep at a deployed site. The accounts test resets the shared demo accounts there; the product owner agreed. The first run found two server errors (HTTP 500) that SQLite never shows, because it lets only one write run at a time:
+- **`duplicate key … messages_pkey`.** My Postgres form of `INSERT OR REPLACE` was a delete and then an insert. Two requests storing the same row at once both inserted. It is now one atomic `INSERT … ON CONFLICT … DO UPDATE` that keeps SQLite's meaning: unset columns go back to their defaults and the row moves to the end.
+- **`duplicate key … pg_namespace`.** Concurrent first requests for a new visitor both ran `CREATE SCHEMA IF NOT EXISTS`. Schema, table and migration statements now run once per process under a lock, in a transaction of their own, with a retry if another process did the same. The decision log creates its table once instead of on every write.
+
+Reproduced and checked with a local server on Neon's test branch in `bunon_test_*` schemas. Before the fix, 2 tracebacks; after it, 249 requests, all answered 200. New test: `test_concurrent_first_requests_and_writes_do_not_collide` (6 threads on a new workspace, writing the same row).
+

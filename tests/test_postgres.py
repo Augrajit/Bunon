@@ -119,3 +119,30 @@ def test_the_decision_log_on_postgres(pg):
     finally:
         if old is not None:
             os.environ[dl.LOG_DB_ENV] = old
+
+
+def test_concurrent_first_requests_and_writes_do_not_collide(pg):
+    """D48 (found on the live site): several requests at once on a new workspace, writing the same row. The schema
+    is created once, and SQLite's REPLACE is one atomic upsert, so nobody gets a duplicate-key error."""
+    import threading
+    from bunon.store import open_store
+    ws = secrets.token_hex(16)
+    errors: list[str] = []
+
+    def work(i):
+        try:
+            s = open_store(ws)
+            for k in range(3):
+                s.insert("messages", {"msg_id": "m1", "order_id": "O1", "factory_id": "F1", "direction": "in",
+                                      "text": f"t{i}.{k}", "story_day": 0})
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{type(e).__name__}: {e}")
+
+    threads = [threading.Thread(target=work, args=(i,)) for i in range(6)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
+    rows = open_store(ws).messages("O1")
+    assert len(rows) == 1 and rows[0]["text"].startswith("t")

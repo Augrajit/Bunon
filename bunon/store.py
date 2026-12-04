@@ -158,17 +158,27 @@ class Store:
             self.path.parent.mkdir(parents=True, exist_ok=True)
         elif schema in Store._ready:
             return
+        if schema is not None:   # D48: tables and migrations once per process, under db.ddl_lock
+            from bunon import db
+            with db.ddl_lock:
+                if schema not in Store._ready:
+                    db.run_ddl(schema, self._migrate)
+                    Store._ready.add(schema)
+            return
         with self._con() as con:
-            con.executescript(SCHEMA)
-            cols = {r["name"] for r in con.execute("PRAGMA table_info(messages)")}
-            if "kind" not in cols:  # stores created before D14's review
-                con.execute("ALTER TABLE messages ADD COLUMN kind TEXT")
-            if "projected" not in {r["name"] for r in con.execute("PRAGMA table_info(forecasts)")}:
-                con.execute("ALTER TABLE forecasts ADD COLUMN projected INTEGER")
-            if "date_as_written" not in {r["name"] for r in con.execute("PRAGMA table_info(fabric_receipts)")}:
-                con.execute("ALTER TABLE fabric_receipts ADD COLUMN date_as_written TEXT")  # D45
-        if schema is not None:
-            Store._ready.add(schema)
+            self._migrate(con)
+
+    @staticmethod
+    def _migrate(con) -> None:
+        """The tables, and columns added since the first stores were made."""
+        con.executescript(SCHEMA)
+        cols = {r["name"] for r in con.execute("PRAGMA table_info(messages)")}
+        if "kind" not in cols:  # stores created before D14's review
+            con.execute("ALTER TABLE messages ADD COLUMN kind TEXT")
+        if "projected" not in {r["name"] for r in con.execute("PRAGMA table_info(forecasts)")}:
+            con.execute("ALTER TABLE forecasts ADD COLUMN projected INTEGER")
+        if "date_as_written" not in {r["name"] for r in con.execute("PRAGMA table_info(fabric_receipts)")}:
+            con.execute("ALTER TABLE fabric_receipts ADD COLUMN date_as_written TEXT")  # D45
 
     @contextmanager
     def _con(self) -> Iterator[sqlite3.Connection]:

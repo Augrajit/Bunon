@@ -124,7 +124,6 @@ class PgConnection:
 
     def __init__(self, con, schema: str):
         self.con, self.schema = con, schema
-        self._pk: dict[str, list[str]] = {}
 
     def _rows(self, cur) -> list[Row]:
         if cur.description is None:
@@ -133,12 +132,21 @@ class PgConnection:
         return [Row(zip(names, r)) for r in cur.fetchall()]
 
     def _pkeys(self, table: str) -> list[str]:
-        if table not in self._pk:
+        key = (self.schema, table)
+        if key not in _PK:
             cur = self.con.execute(
                 "SELECT a.attname FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = "
                 "ANY(i.indkey) WHERE i.indrelid = %s::regclass AND i.indisprimary", (f"{self.schema}.{table}",))
-            self._pk[table] = [r[0] for r in cur.fetchall()]
-        return self._pk[table]
+            _PK[key] = [r[0] for r in cur.fetchall()]
+        return _PK[key]
+
+    def _columns(self, table: str) -> list[str]:
+        key = (self.schema, table)
+        if key not in _COLS:
+            cur = self.con.execute("SELECT column_name FROM information_schema.columns WHERE table_schema = %s AND "
+                                   "table_name = %s ORDER BY ordinal_position", (self.schema, table))
+            _COLS[key] = [r[0] for r in cur.fetchall()]
+        return _COLS[key]
 
     def execute(self, sql: str, args=()) -> Cursor:
         m = _PRAGMA.match(sql)
@@ -147,13 +155,16 @@ class PgConnection:
                                    "AND table_name = %s ORDER BY ordinal_position", (self.schema, m.group(1)))
             return Cursor(self._rows(cur))
         m = _INSERT_OR_REPLACE.match(sql)
-        if m:   # SQLite's REPLACE deletes the old row and inserts a new one (new rowid, unset columns at defaults)
+        if m:   # SQLite's REPLACE: the row ends up with the given values, every other column at its default and a new
+            #     rowid (it moves to the end). One atomic upsert, so two requests writing the same row at once cannot
+            #     both insert (a delete then an insert could: D48, found on the live site).
             table, cols = m.group(1), [c.strip() for c in m.group(2).split(",")]
-            vals = dict(zip(cols, args))
             pk = self._pkeys(table)
-            self.con.execute(f"DELETE FROM {table} WHERE " + " AND ".join(f"{k} = %s" for k in pk),
-                             tuple(vals[k] for k in pk))
-            sql = _INSERT_OR_REPLACE.sub(lambda mm: f"INSERT INTO {mm.group(1)} ({mm.group(2)}) VALUES", sql)
+            sets = [f"{c} = EXCLUDED.{c}" for c in cols if c not in pk]
+            sets += [f"{c} = DEFAULT" for c in self._columns(table) if c not in cols and c not in pk]
+            self.con.execute(f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({', '.join(['%s'] * len(cols))}) "
+                             f"ON CONFLICT ({', '.join(pk)}) DO UPDATE SET {', '.join(sets)}", tuple(args))
+            return Cursor([])
         sql = re.sub(r"\browid\b", "_row", sql).replace("?", "%s")
         returning = sql.lstrip().upper().startswith("INSERT INTO EVENTS")
         cur = self.con.execute(sql + (" RETURNING seq" if returning else ""), tuple(args))
@@ -173,6 +184,10 @@ class PgConnection:
 _pools: dict[str, object] = {}
 _lock = threading.Lock()
 _made: set[tuple[str, str]] = set()   # (url, schema) created in this process: one round trip less per transaction
+_PK: dict[tuple[str, str], list[str]] = {}
+_COLS: dict[tuple[str, str], list[str]] = {}
+ddl_lock = threading.RLock()          # one thread at a time creates or migrates a schema in this process
+_DUPLICATE = ("UniqueViolation", "DuplicateSchema", "DuplicateTable", "DuplicateObject", "DuplicateColumn")
 
 
 def _pool(url: str):
@@ -185,19 +200,41 @@ def _pool(url: str):
         return _pools[url]
 
 
+def run_ddl(schema: str, fn=None, url: str | None = None) -> None:
+    """Create a schema and run `fn(PgConnection)` (its tables and migrations) in a transaction of its own, under a
+    lock. Concurrent first requests (D48) would otherwise race: Postgres can raise a duplicate-key error for
+    CREATE ... IF NOT EXISTS run at the same moment. Another process doing the same is retried."""
+    import psycopg
+    url = url or database_url()
+    with ddl_lock:
+        for attempt in range(3):
+            try:
+                with _pool(url).connection() as con:
+                    with con.transaction():
+                        con.execute(f'CREATE SCHEMA IF NOT EXISTS "{schema}"')
+                        con.execute(f'SET LOCAL search_path TO "{schema}"')
+                        if fn is not None:
+                            fn(PgConnection(con, schema))
+                _made.add((url, schema))
+                return
+            except psycopg.Error as e:
+                if type(e).__name__ in _DUPLICATE and attempt < 2:
+                    continue
+                raise
+
+
 @contextmanager
 def connect(schema: str, url: str | None = None) -> Iterator[PgConnection]:
-    """One transaction on `schema` (created if missing). Commits on success, rolls back on error."""
+    """One transaction on `schema` (created first if missing). Commits on success, rolls back on error."""
     url = url or database_url()
     if not url:
         raise RuntimeError("no DATABASE_URL")
+    if (url, schema) not in _made:
+        run_ddl(schema, None, url)
     with _pool(url).connection() as con:
         with con.transaction():
-            if (url, schema) not in _made:
-                con.execute(f'CREATE SCHEMA IF NOT EXISTS "{schema}"')
             con.execute(f'SET LOCAL search_path TO "{schema}"')
             yield PgConnection(con, schema)
-        _made.add((url, schema))
 
 
 def drop_schema(schema: str, url: str | None = None) -> None:
@@ -206,6 +243,9 @@ def drop_schema(schema: str, url: str | None = None) -> None:
         with con.transaction():
             con.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
     _made.discard((url, schema))
+    for cache in (_PK, _COLS):
+        for k in [k for k in cache if k[0] == schema]:
+            cache.pop(k)
 
 
 def close_pools() -> None:

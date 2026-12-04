@@ -32,6 +32,18 @@ _DECISIONS_DDL = """CREATE TABLE IF NOT EXISTS decisions (
         plan_id TEXT, summary TEXT, payload TEXT)"""
 
 
+_pg_ready: set[str] = set()
+
+
+def _pg_table() -> None:
+    """The decision log's table in the core schema, created once per process (D48: never per write, which raced)."""
+    from bunon import db
+    schema = db.core_schema()
+    if schema not in _pg_ready:
+        db.run_ddl(schema, lambda c: c.executescript(_DECISIONS_DDL))
+        _pg_ready.add(schema)
+
+
 def _pg(path: Path | None) -> bool:
     """D47: on the host (DATABASE_URL set) the log is a table in the core schema; an explicit path keeps SQLite."""
     from bunon import db
@@ -57,8 +69,8 @@ def log_decision(step: str, decision: Literal["approved", "rejected", "confirmed
            json.dumps(payload or {}, default=str))
     if _pg(path):
         from bunon import db
+        _pg_table()
         with db.connect(db.core_schema()) as con:
-            con.executescript(_DECISIONS_DDL)
             con.execute("INSERT INTO decisions (ts_utc, step, decision, role, plan_id, summary, payload) "
                         "VALUES (?,?,?,?,?,?,?)", row)
         return
@@ -69,8 +81,8 @@ def log_decision(step: str, decision: Literal["approved", "rejected", "confirmed
 def read_log(path: Path | None = None, limit: int = 50) -> pd.DataFrame:
     if _pg(path):
         from bunon import db
+        _pg_table()
         with db.connect(db.core_schema()) as con:
-            con.executescript(_DECISIONS_DDL)
             rows = con.execute("SELECT ts_utc, step, decision, role, plan_id, summary FROM decisions "
                                "ORDER BY ts_utc DESC LIMIT ?", (limit,)).fetchall()
         return pd.DataFrame(rows, columns=["ts_utc", "step", "decision", "role", "plan_id", "summary"])

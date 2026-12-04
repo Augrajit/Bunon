@@ -7,6 +7,8 @@ browser console error, an uncaught page error or a server error (HTTP 5xx).
 
     pytest -m sweep -k "default or factory"     # the pre-merge click-through includes the two tests named so
     pytest -m sweep -k web                      # only this file
+    BUNON_WEB_SWEEP_URL=https://bunon.onrender.com pytest -m sweep -k web    # against a deployed site instead
+      (the accounts test resets the shared demo accounts there; the others use a throwaway one-click visitor)
 
 Needs `pip install playwright` and `python -m playwright install chromium` (requirements-dev.txt); skipped without.
 """
@@ -54,7 +56,23 @@ def _free_port() -> int:
 
 @pytest.fixture(scope="module")
 def server(tmp_path_factory):
-    """The one-service app on a free port, with its own temporary stores (never data/runtime, never a database)."""
+    """The one-service app on a free port, with its own temporary stores (never data/runtime, never a database).
+    With BUNON_WEB_SWEEP_URL set, the deployed site at that address instead (woken first; nothing is started)."""
+    live = os.environ.get("BUNON_WEB_SWEEP_URL", "").rstrip("/")
+    if live:
+        import httpx
+        deadline = time.time() + 180   # a free host may be asleep: the first answer can take a minute or more
+        while True:
+            try:
+                if httpx.get(live + "/api/health", timeout=30).json().get("ready"):
+                    break
+            except Exception:
+                pass
+            if time.time() > deadline:
+                pytest.fail(f"{live} did not answer /api/health within 3 minutes")
+            time.sleep(3)
+        yield live
+        return
     if _frontend_stale():
         npm = shutil.which("npm") or shutil.which("npm.cmd")
         if npm is None:

@@ -96,10 +96,12 @@ def _iso(t: datetime) -> str:
 def _con():
     if db.using_postgres():
         schema = db.core_schema()
+        if schema not in _ready:   # D48: once per process, under db.ddl_lock
+            with db.ddl_lock:
+                if schema not in _ready:
+                    db.run_ddl(schema, lambda c: c.executescript(SCHEMA))
+                    _ready.add(schema)
         with db.connect(schema) as con:
-            if schema not in _ready:
-                con.executescript(SCHEMA)
-                _ready.add(schema)
             yield con
         return
     path = Path(os.environ.get(CORE_DB_ENV) or CORE_DB)

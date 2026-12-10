@@ -786,6 +786,22 @@ class FactoryReplyIn(_M):
     text: str = ""
 
 
+class OrderConfirmation(_M):
+    """D49: the order a factory confirms after the split (styles, pieces, rate, finish-by date) and its answer."""
+    factory_id: str
+    text: str
+    sent_day: int | None
+    status: Literal["waiting", "confirmed", "issue"]
+    note: str | None
+    answered_day: int | None
+
+
+class OrderAnswerIn(_M):
+    order_id: str
+    decision: Literal["confirm", "issue"]
+    note: str = Field("", max_length=500)
+
+
 class FactoryFormOut(_M):
     """D46: the daily-update form's starting values (from the factory's own latest update, never invented)."""
     day: int

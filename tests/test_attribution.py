@@ -211,6 +211,7 @@ def test_a_late_challan_shows_beside_the_delay_and_a_person_still_decides(tmp_pa
             v("post", f"/orders/{oid}/advance", EXPORTER, json={"to": "replies"})
             v("get", f"/orders/{oid}/split")
             v("post", f"/orders/{oid}/decisions", EXPORTER, json={"step": "split", "decision": "approved"})
+            v.confirm_orders(oid)
             before = v("get", f"/orders/{oid}/attribution")["delays"]   # day 2: no delay yet
             assert before == []
             v("post", f"/orders/{oid}/fabric-receipts", EXPORTER, json={

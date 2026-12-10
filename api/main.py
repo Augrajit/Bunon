@@ -633,7 +633,28 @@ def decide(order_id: str, body: M.DecisionIn, c: Ctx = Depends(ctx)):
     summary = (f"{len(pt.plan.lines)} factories, {pt.plan.total_allocated:,} pcs, P {pt.risk.p_meet_qty:.3f}, "
                f"{pt.plan.cost_total:,.0f} BDT")
     c.book.decide(oid, body.step, pt, label, body.decision, role, summary)
+    if body.step == "split" and body.decision == "approved":   # D49: each factory confirms its order next
+        c.book.send_order_confirmations(oid, [ln.model_dump() for ln in pt.plan.lines], role)
     return M.Ok(detail=f"{label} {body.decision}")
+
+
+@app.get("/orders/{order_id}/confirmations", response_model=list[M.OrderConfirmation])
+def order_confirmations(order_id: str, c: Ctx = Depends(ctx)):
+    """D49: each factory's order after the split and its answer (production waits for every confirmation)."""
+    return [M.OrderConfirmation(**x) for x in c.book.order_confirmations(_order(c, order_id))]
+
+
+@app.get("/factory/{factory_id}/order", response_model=M.OrderConfirmation | None)
+def factory_order(factory_id: str, order_id: str, c: Ctx = Depends(ctx)):
+    """The order this factory is asked to confirm on this exporter's order, if any."""
+    return next((M.OrderConfirmation(**x) for x in c.book.order_confirmations(_order(c, order_id))
+                 if x["factory_id"] == factory_id), None)
+
+
+@app.post("/factory/{factory_id}/order", response_model=M.Ok)
+def answer_factory_order(factory_id: str, body: M.OrderAnswerIn, c: Ctx = Depends(ctx)):
+    c.book.answer_order(_order(c, body.order_id), factory_id, body.decision, body.note, c.need_role())
+    return M.Ok(detail="order confirmed" if body.decision == "confirm" else "issue sent to the exporter")
 
 
 # --- step 2: sourcing round, offers, split ---------------------------------------------------------------------------

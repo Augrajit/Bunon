@@ -35,6 +35,8 @@ def walk(c, sid: str) -> None:
     go("post", f"/orders/{oid}/advance", "Merchandiser", json={"to": "replies"})
     go("get", f"/orders/{oid}/split")
     go("post", f"/orders/{oid}/decisions", "Merchandiser", json={"step": "split", "decision": "approved"})
+    for cf in go("get", f"/orders/{oid}/confirmations"):   # D49: each factory confirms its order
+        go("post", f"/factory/{cf['factory_id']}/order", "Factory owner", json={"order_id": oid, "decision": "confirm"})
     go("post", f"/orders/{oid}/advance", "Production manager", json={"to": "update"})
     u = go("get", f"/orders/{oid}/updates")
     for x in ("forecast", "warning", "rescue", "attribution"):  # the factory's own count

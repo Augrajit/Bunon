@@ -93,6 +93,14 @@ export default function App() {
   const account = me?.account ?? null;
 
   const setRole = useCallback((r: string) => { setApiRole(r); setRoleState(r); remember('bunon.role', r); }, []);
+  // D49: the role picker also moves between the two sides: a factory role opens the factory's app, an exporter role
+  // (or the floor representative) the exporter's screens; Marketplace, maths and plans stay where they are.
+  const pickRole = (r: string) => {
+    setRole(r);
+    const factorySide = (roles?.factory ?? ['Factory owner', 'Floor supervisor']).includes(r);
+    if (factorySide && view === 'exporter') setView('factory');
+    if (!factorySide && view === 'factory') setView('exporter');
+  };
   const setView = useCallback((v: View) => { setViewState(v); remember('bunon.view', v); }, []);
   useEffect(() => { setApiRole(role); }, [role]);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
@@ -192,7 +200,7 @@ export default function App() {
           ? `Factory owner, ${account.factory_id}` : account.kind === 'floor_rep' ? 'Floor representative' : me?.workspace?.name ?? 'Exporter'}
           {account.is_demo && ' · demo account'}</div>}
         <label>{account ? 'Acting as' : 'Acting as (demo role)'}
-          <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Demo role">
+          <select value={role} onChange={(e) => pickRole(e.target.value)} aria-label="Demo role">
             {account ? account.roles.map((r) => <option key={r}>{r}</option>) : (
               <>
                 <optgroup label="Exporter">{exporterRoles.map((r) => <option key={r}>{r}</option>)}

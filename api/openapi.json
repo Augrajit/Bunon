@@ -3211,6 +3211,101 @@
     "title": "Ok",
     "type": "object"
    },
+   "OrderAnswerIn": {
+    "additionalProperties": false,
+    "properties": {
+     "decision": {
+      "enum": [
+       "confirm",
+       "issue"
+      ],
+      "title": "Decision",
+      "type": "string"
+     },
+     "note": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Note",
+      "type": "string"
+     },
+     "order_id": {
+      "title": "Order Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "order_id",
+     "decision"
+    ],
+    "title": "OrderAnswerIn",
+    "type": "object"
+   },
+   "OrderConfirmation": {
+    "additionalProperties": false,
+    "description": "D49: the order a factory confirms after the split (styles, pieces, rate, finish-by date) and its answer.",
+    "properties": {
+     "answered_day": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answered Day"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "sent_day": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sent Day"
+     },
+     "status": {
+      "enum": [
+       "waiting",
+       "confirmed",
+       "issue"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "factory_id",
+     "text",
+     "sent_day",
+     "status",
+     "note",
+     "answered_day"
+    ],
+    "title": "OrderConfirmation",
+    "type": "object"
+   },
    "OrderOut": {
     "additionalProperties": false,
     "properties": {
@@ -6635,6 +6730,238 @@
     "summary": "Inbox"
    }
   },
+  "/factory/{factory_id}/order": {
+   "get": {
+    "description": "The order this factory is asked to confirm on this exporter's order, if any.",
+    "operationId": "factory_order_factory__factory_id__order_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "factory_id",
+      "required": true,
+      "schema": {
+       "title": "Factory Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "One-click demo: 32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
+      }
+     },
+     {
+      "description": "Role to act in (GET /me lists an account's roles)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Role to act in (GET /me lists an account's roles)",
+       "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/OrderConfirmation"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Factory Order Factory  Factory Id  Order Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Factory Order"
+   },
+   "post": {
+    "operationId": "answer_factory_order_factory__factory_id__order_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "factory_id",
+      "required": true,
+      "schema": {
+       "title": "Factory Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "One-click demo: 32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
+      }
+     },
+     {
+      "description": "Role to act in (GET /me lists an account's roles)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Role to act in (GET /me lists an account's roles)",
+       "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderAnswerIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Answer Factory Order"
+   }
+  },
   "/factory/{factory_id}/record": {
    "get": {
     "operationId": "factory_record_factory__factory_id__record_get",
@@ -8553,6 +8880,114 @@
      }
     },
     "summary": "Decide Attribution"
+   }
+  },
+  "/orders/{order_id}/confirmations": {
+   "get": {
+    "description": "D49: each factory's order after the split and its answer (production waits for every confirmation).",
+    "operationId": "order_confirmations_orders__order_id__confirmations_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "One-click demo: 32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
+      }
+     },
+     {
+      "description": "Role to act in (GET /me lists an account's roles)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Role to act in (GET /me lists an account's roles)",
+       "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/OrderConfirmation"
+         },
+         "title": "Response Order Confirmations Orders  Order Id  Confirmations Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Order Confirmations"
    }
   },
   "/orders/{order_id}/decisions": {

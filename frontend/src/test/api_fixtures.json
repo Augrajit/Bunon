@@ -2510,6 +2510,26 @@
    "text": "Bhai 6,720 pcs nibo, sob style, kono tension nai, time moto dibo."
   },
   {
+   "day": 2,
+   "direction": "out",
+   "kind": "order_confirmation",
+   "language": null,
+   "msg_id": "ORD-270103-b0e0df-1:order-F1558",
+   "order_id": "ORD-270103-b0e0df-1",
+   "sent": true,
+   "text": "Order confirmation: styles S03, S06, S07, S09, 6,720 pieces to cut at BDT 56.25 a piece, finished by 22 Jan 2027. Please confirm the order, or raise an issue, before production starts."
+  },
+  {
+   "day": 2,
+   "direction": "in",
+   "kind": "order_confirm",
+   "language": null,
+   "msg_id": "ORD-270103-b0e0df-1:order-F1558-answer",
+   "order_id": "ORD-270103-b0e0df-1",
+   "sent": true,
+   "text": "Order confirmed."
+  },
+  {
    "day": 12,
    "direction": "in",
    "kind": "progress_update",
@@ -2520,6 +2540,22 @@
    "text": "Bhai update: aj porjonto 1,800 pcs ready hoise. 60 jon operator er moddhe 42 jon aisilo, productivity kom, 1 din late hobe."
   }
  ],
+ "GET /factory/F1558/order?order_id={id}": {
+  "answered_day": 2,
+  "factory_id": "F1558",
+  "note": null,
+  "sent_day": 2,
+  "status": "confirmed",
+  "text": "Order confirmation: styles S03, S06, S07, S09, 6,720 pieces to cut at BDT 56.25 a piece, finished by 22 Jan 2027. Please confirm the order, or raise an issue, before production starts."
+ },
+ "GET /factory/F1558/order@waiting": {
+  "answered_day": null,
+  "factory_id": "F1558",
+  "note": null,
+  "sent_day": 2,
+  "status": "waiting",
+  "text": "Order confirmation: styles S03, S06, S07, S09, 6,720 pieces to cut at BDT 56.25 a piece, finished by 22 Jan 2027. Please confirm the order, or raise an issue, before production starts."
+ },
  "GET /factory/F1558/record": {
   "factory_id": "F1558",
   "platform": {
@@ -2565,7 +2601,7 @@
    "name": null,
    "plan_id": null,
    "trial_until": null,
-   "workspace_id": "a57db483c5ee84df50f8d63b2c6890b6"
+   "workspace_id": "4f75762bc15309eac35a3bbd45b31ebf"
   }
  },
  "GET /meta": {
@@ -2626,6 +2662,42 @@
    }
   ]
  },
+ "GET /orders/{id}/confirmations": [
+  {
+   "answered_day": 2,
+   "factory_id": "F0288",
+   "note": null,
+   "sent_day": 2,
+   "status": "confirmed",
+   "text": "Order confirmation: styles S01, S02, S04, S05, S08, S10, 10,080 pieces to cut at BDT 54.32 a piece, finished by 22 Jan 2027. Please confirm the order, or raise an issue, before production starts."
+  },
+  {
+   "answered_day": 2,
+   "factory_id": "F1558",
+   "note": null,
+   "sent_day": 2,
+   "status": "confirmed",
+   "text": "Order confirmation: styles S03, S06, S07, S09, 6,720 pieces to cut at BDT 56.25 a piece, finished by 22 Jan 2027. Please confirm the order, or raise an issue, before production starts."
+  }
+ ],
+ "GET /orders/{id}/confirmations@waiting": [
+  {
+   "answered_day": null,
+   "factory_id": "F0288",
+   "note": null,
+   "sent_day": 2,
+   "status": "waiting",
+   "text": "Order confirmation: styles S01, S02, S04, S05, S08, S10, 10,080 pieces to cut at BDT 54.32 a piece, finished by 22 Jan 2027. Please confirm the order, or raise an issue, before production starts."
+  },
+  {
+   "answered_day": null,
+   "factory_id": "F1558",
+   "note": null,
+   "sent_day": 2,
+   "status": "waiting",
+   "text": "Order confirmation: styles S03, S06, S07, S09, 6,720 pieces to cut at BDT 56.25 a piece, finished by 22 Jan 2027. Please confirm the order, or raise an issue, before production starts."
+  }
+ ],
  "GET /orders/{id}/fabric": {
   "needed_by_day": 2,
   "note": "Booked = the approved split's cut pieces x the delivery orders' fabric per piece (with the waste allowance). Fabric is needed when production starts.",
@@ -6477,6 +6549,30 @@
    "summary": "Split from offers approved (2 factories, 16,800 pcs, P 0.921, 1,765,173 BDT)"
   },
   {
+   "date": "2027-01-05",
+   "day": 2,
+   "kind": "orders_sent",
+   "role": "Merchandiser",
+   "source": "platform",
+   "summary": "2 order(s) sent to the factories to confirm"
+  },
+  {
+   "date": "2027-01-05",
+   "day": 2,
+   "kind": "factory_order_confirmed",
+   "role": "Factory owner",
+   "source": "platform",
+   "summary": "F0288 confirmed its order"
+  },
+  {
+   "date": "2027-01-05",
+   "day": 2,
+   "kind": "factory_order_confirmed",
+   "role": "Factory owner",
+   "source": "platform",
+   "summary": "F1558 confirmed its order"
+  },
+  {
    "date": "2027-01-15",
    "day": 12,
    "kind": "clock",
@@ -6956,6 +7052,14 @@
    }
   ]
  },
+ "POST /factory/F0288/order": {
+  "detail": "order confirmed",
+  "ok": true
+ },
+ "POST /factory/F1558/order": {
+  "detail": "order confirmed",
+  "ok": true
+ },
  "POST /intake/documents/check": [
   {
    "kind": "fabric_rate",
@@ -7108,7 +7212,7 @@
    }
   ],
   "issues": [],
-  "job_id": "a86e78362cfec10c",
+  "job_id": "e4cfd0be2e9bbd97",
   "limit_s": 60.0,
   "message": null,
   "name": "S01.txt",
@@ -7658,7 +7762,7 @@
    }
   ],
   "issues": [],
-  "job_id": "8a3a1e26ef6bcbe8",
+  "job_id": "d40fcc5affbe7908",
   "limit_s": 60.0,
   "message": null,
   "name": "S02.txt",
@@ -8208,7 +8312,7 @@
    }
   ],
   "issues": [],
-  "job_id": "c03286cf31ca3e93",
+  "job_id": "7b7ba585422dfb12",
   "limit_s": 60.0,
   "message": null,
   "name": "S06.txt",
@@ -8758,7 +8862,7 @@
    }
   ],
   "issues": [],
-  "job_id": "ac34634c263d08ca",
+  "job_id": "b08bf2a81348b2a6",
   "limit_s": 60.0,
   "message": null,
   "name": "S07.txt",

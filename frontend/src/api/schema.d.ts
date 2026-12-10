@@ -254,6 +254,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/factory/{factory_id}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Factory Order
+         * @description The order this factory is asked to confirm on this exporter's order, if any.
+         */
+        get: operations["factory_order_factory__factory_id__order_get"];
+        put?: never;
+        /** Answer Factory Order */
+        post: operations["answer_factory_order_factory__factory_id__order_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/factory/{factory_id}/record": {
         parameters: {
             query?: never;
@@ -588,6 +609,26 @@ export interface paths {
         put?: never;
         /** Decide Attribution */
         post: operations["decide_attribution_orders__order_id__attribution_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/{order_id}/confirmations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Order Confirmations
+         * @description D49: each factory's order after the split and its answer (production waits for every confirmation).
+         */
+        get: operations["order_confirmations_orders__order_id__confirmations_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2226,6 +2267,42 @@ export interface components {
              */
             ok: boolean;
         };
+        /** OrderAnswerIn */
+        OrderAnswerIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "confirm" | "issue";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Order Id */
+            order_id: string;
+        };
+        /**
+         * OrderConfirmation
+         * @description D49: the order a factory confirms after the split (styles, pieces, rate, finish-by date) and its answer.
+         */
+        OrderConfirmation: {
+            /** Answered Day */
+            answered_day: number | null;
+            /** Factory Id */
+            factory_id: string;
+            /** Note */
+            note: string | null;
+            /** Sent Day */
+            sent_day: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "confirmed" | "issue";
+            /** Text */
+            text: string;
+        };
         /** OrderOut */
         OrderOut: {
             /** Buyer */
@@ -3616,6 +3693,106 @@ export interface operations {
             };
         };
     };
+    factory_order_factory__factory_id__order_get: {
+        parameters: {
+            query: {
+                order_id: string;
+            };
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
+                "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
+            };
+            path: {
+                factory_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderConfirmation"] | null;
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_factory_order_factory__factory_id__order_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
+                "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
+            };
+            path: {
+                factory_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     factory_record_factory__factory_id__record_get: {
         parameters: {
             query?: never;
@@ -4546,6 +4723,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    order_confirmations_orders__order_id__confirmations_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
+                "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderConfirmation"][];
                 };
             };
             /** @description Still computing: ask again (D41) */

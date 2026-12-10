@@ -119,7 +119,7 @@ python -m bunon.data_gen
 **The 3-minute demo** (branch `v2`; numbers in [VIDEO_NOTES.md](VIDEO_NOTES.md)):
 1. **Continue as demo exporter** → **Start a new order** → **Read the email**. The 10 attached delivery orders are read in code (no AI).
 2. **Confirm order.** The plan gives F0288 six styles and F1558 four. A box shows the new entrant F0882: no history, but a vouch and a recent site visit, and the price of a trial style for it. **Approve** the plan.
-3. **Approve and send the requests** → **Next: day 2** (the simulated factories reply) → **Approve** the split.
+3. **Approve and send the requests** → **Next: day 2** (the simulated factories reply) → **Approve** the split. Each factory now gets its order to confirm: choose **Factory owner** under "Acting as" (the factory's app opens), **Confirm the order** for F0288, then for F1558, and switch back to **Merchandiser**. Production (day 12) waits for both. (New web app only; the Streamlit backup skips this step.)
 4. **Next: day 12.** F1558's Banglish update: "1,800 ready, 42 of 60 operators came, productivity low, 1 day late". That is 64% of its daily target, a warning, and the last rescue day is today.
 5. Switch the role to **Exporter · Floor representative** and **Post floor report**. The count of 1,600 differs from the factory's 1,800, so it is flagged, and the forecast uses the floor's count. Switch back to **Merchandiser**.
 6. **Choose: Move an unstarted style to another factory** (S07 and S09 to F2829) → **Approve** → **Approve and send the rescue requests**.

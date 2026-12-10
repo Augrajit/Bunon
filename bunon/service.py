@@ -890,6 +890,67 @@ class OrderBook:
         rows = [r for r in self.store.rows("rescue_options", order_id) if r["chosen"]]
         return rows[-1]["kind"] if rows else None
 
+    # --- D49: each factory confirms its order after the split is approved -----------------------------------------
+    def send_order_confirmations(self, order_id: str, lines: list[dict], role: str) -> int:
+        """After an exporter role approves the split: one order for each factory in it (its styles, pieces, rate and
+        finish-by date, from the approved plan; template text, no AI), shown in the factory's app to confirm.
+        Production (day 12) waits until every one is confirmed (flow.advance)."""
+        _require_exporter(role, "send the orders")
+        reqs, d, n = self.requests(order_id), self.day(order_id), 0
+        sent = {m["factory_id"] for m in self.store.messages(order_id) if m["kind"] == "order_confirmation"}
+        for ln in lines:
+            f = ln["factory_id"]
+            if f in sent:
+                continue
+            styles = ", ".join(s for s, _ in ln.get("styles") or []) or "the order"
+            finish = reqs.get(f, {}).get("finish_by")
+            text = (f"Order confirmation: styles {styles}, {int(ln['qty']):,} pieces to cut at "
+                    f"BDT {float(ln['unit_price_bdt']):.2f} a piece"
+                    + (f", finished by {date.fromisoformat(finish):%d %b %Y}" if finish else "")
+                    + ". Please confirm the order, or raise an issue, before production starts.")
+            self.store.insert("messages", {
+                "msg_id": f"{order_id}:order-{f}", "order_id": order_id, "factory_id": f, "direction": "out",
+                "kind": "order_confirmation", "author_role": role, "text": text, "draft_of": "template",
+                "approved_by_role": role, "approved_day": d, "sent_day": d, "story_day": d, "is_simulated": 0})
+            n += 1
+        if n:
+            self._event(order_id, "orders_sent", f"{n} order(s) sent to the factories to confirm", role)
+        return n
+
+    def answer_order(self, order_id: str, factory_id: str, decision: Literal["confirm", "issue"], note: str,
+                     role: str) -> None:
+        """A factory confirms its order, or raises an issue (then it can still confirm later). Factory roles only."""
+        _require_factory(role, "confirm an order")
+        if decision not in ("confirm", "issue"):
+            raise ValueError("confirm or raise an issue")
+        if not any(m["kind"] == "order_confirmation" and m["factory_id"] == factory_id
+                   for m in self.store.messages(order_id)):
+            raise ValueError(f"{factory_id} has no order to confirm on this order")
+        if decision == "issue" and not note.strip():
+            raise ValueError("say what the issue is")
+        d = self.day(order_id)
+        text = "Order confirmed." if decision == "confirm" else f"Issue raised: {note.strip()}"
+        self.store.insert("messages", {
+            "msg_id": f"{order_id}:order-{factory_id}-answer", "order_id": order_id, "factory_id": factory_id,
+            "direction": "in", "kind": f"order_{decision}", "author_role": role, "text": text,
+            "draft_of": FACTORY_FORM, "story_day": d, "is_simulated": 0})
+        self._event(order_id, "factory_order_confirmed" if decision == "confirm" else "factory_order_issue",
+                    f"{factory_id} {'confirmed its order' if decision == 'confirm' else 'raised an issue'}", role,
+                    subject=factory_id, payload={"note": note.strip()} if note.strip() else None)
+
+    def order_confirmations(self, order_id: str) -> list[dict]:
+        """Each factory's order and its answer: waiting, confirmed or issue (the latest answer counts)."""
+        msgs = self.store.messages(order_id)
+        out = []
+        for m in (m for m in msgs if m["kind"] == "order_confirmation"):
+            ans = next((a for a in msgs if a["factory_id"] == m["factory_id"]
+                        and a["kind"] in ("order_confirm", "order_issue")), None)
+            out.append({"factory_id": m["factory_id"], "text": m["text"], "sent_day": m["sent_day"],
+                        "status": "waiting" if ans is None else ("confirmed" if ans["kind"] == "order_confirm" else "issue"),
+                        "note": None if ans is None or ans["kind"] == "order_confirm" else ans["text"].removeprefix("Issue raised: "),
+                        "answered_day": ans["story_day"] if ans else None})
+        return out
+
     def approved_allocation(self, order_id: str) -> dict | None:
         rows = [a for a in self.store.allocations(order_id) if a["status"] == "approved"]
         return rows[-1] if rows else None

@@ -159,6 +159,10 @@ export const api = {
     call<S['InboxMsg'][]>('GET', `/factory/${enc(fid)}/inbox${id ? `?order_id=${enc(id)}` : ''}`),
   factoryReply: (fid: string, b: S['FactoryReplyIn']) => call<S['Ok']>('POST', `/factory/${enc(fid)}/reply`, b),
   factoryUpdate: (fid: string, b: S['FactoryUpdateIn']) => call<S['Ok']>('POST', `/factory/${enc(fid)}/update`, b),
+  // D49: after the split, each factory confirms its order (production waits for every confirmation)
+  confirmations: (id: string) => call<S['OrderConfirmation'][]>('GET', `${o(id)}/confirmations`),
+  factoryOrder: (fid: string, id: string) => call<S['OrderConfirmation'] | null>('GET', `/factory/${enc(fid)}/order?order_id=${enc(id)}`),
+  answerOrder: (fid: string, b: S['OrderAnswerIn']) => call<S['Ok']>('POST', `/factory/${enc(fid)}/order`, b),
   factoryForm: (fid: string, id: string) => call<S['FactoryFormOut']>('GET', `/factory/${enc(fid)}/update-form?order_id=${enc(id)}`),
   factoryRecord: (fid: string) => call<S['FactoryRecordOut']>('GET', `/factory/${enc(fid)}/record`),
   sharing: (fid: string, share: boolean) =>

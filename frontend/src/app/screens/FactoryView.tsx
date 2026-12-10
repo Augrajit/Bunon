@@ -60,17 +60,24 @@ function Phone({order, fixedFid}: {order: S['OrderOut']; fixedFid?: string}) {
   const id = order.order_id;
   // a factory account knows its own id; the one-click demo picks among the factories this order asked
   const round = useLoad(() => (fixedFid ? Promise.resolve(null) : api.round(id).catch(() => null)), [id, fixedFid]);
-  const extra = useLoad(() => (fixedFid ? Promise.resolve(null) : api.rescueMessages(id).catch(() => null)), [id, fixedFid]);
+  // rescue messages exist only from the follow-up on (asking earlier is a 409)
+  const rescueTime = ['follow_up', 'gate_qc', 'track_record'].includes(order.step);
+  const extra = useLoad(() => (fixedFid || !rescueTime ? Promise.resolve(null) : api.rescueMessages(id).catch(() => null)),
+                        [id, fixedFid, rescueTime]);
   const ids = fixedFid ? [fixedFid] : [...new Set([...(round.data?.drafts.map((d) => d.factory_id) ?? []),
                           ...(extra.data?.messages.filter((m) => m.sent).map((m) => m.factory_id) ?? [])])];
+  // D49: the demo opens on the first factory that still has an order to confirm
+  const conf = useLoad(() => (fixedFid ? Promise.resolve(null) : api.confirmations(id).catch(() => null)), [id, fixedFid]);
+  const pending = conf.data?.find((c) => c.status !== 'confirmed')?.factory_id;
   const [fid, setFid] = useState<string>('');
-  const f = fixedFid ?? (fid || ids[0] || '');
+  const f = fixedFid ?? (fid || pending || ids[0] || '');
   if (round.loading) return <Loading what="Loading…" />;
   if (!ids.length) return <Banner>No factory has been asked yet: approve the plan and send the sourcing round.</Banner>;
   return (
     <div className="grid2">
       <div className="phone">
         {!fixedFid && <label className="note">Factory <select aria-label="Factory" value={f} onChange={(e) => setFid(e.target.value)}>{ids.map((x) => <option key={x}>{x}</option>)}</select></label>}
+        <OrderToConfirm key={`order-${f}`} order={order} fid={f} />
         <Sharing fid={f} />
         <Inbox order={order} fid={f} />
         <UpdateForm key={f} order={order} fid={f} />
@@ -100,6 +107,43 @@ function Sharing({fid}: {fid: string}) {
         <button className="secondary" type="button" disabled={act.busy || !can} onClick={() => act.run(() => api.sharing(fid, !shared))}>
           {shared ? 'Stop sharing' : 'Share it'}</button>
       </div>
+      <ErrorLine error={act.error} />
+    </div>
+  );
+}
+
+// D49: after the exporter approves the split, the factory confirms its order (or raises an issue) before production.
+function OrderToConfirm({order, fid}: {order: S['OrderOut']; fid: string}) {
+  const {role, factoryRoles} = useApp();
+  const q = useLoad(() => api.factoryOrder(fid, order.order_id), [fid, order.order_id]);
+  const [issue, setIssue] = useState<string | null>(null);
+  const act = useAction();
+  const c = q.data;
+  if (!c) return null;
+  const can = factoryRoles.includes(role);
+  if (c.status === 'confirmed') return <div className="msg okt">You confirmed this order on day {c.answered_day}. Production can start.</div>;
+  return (
+    <div className="msg attention stack" role="region" aria-label="Order to confirm">
+      <b>Order to confirm</b>
+      <div>{c.text}</div>
+      {c.status === 'issue' && <div className="warnt">You raised an issue: “{c.note}”. The exporter sees it; confirm when it is settled.</div>}
+      {issue === null ? (
+        <div className="row">
+          <button className="primary" type="button" disabled={act.busy || !can}
+                  onClick={() => act.run(() => api.answerOrder(fid, {order_id: order.order_id, decision: 'confirm', note: ''}))}>Confirm the order</button>
+          <button className="secondary" type="button" disabled={act.busy || !can} onClick={() => setIssue('')}>Raise an issue</button>
+        </div>
+      ) : (
+        <div className="stack">
+          <label className="note">What is the issue?<input value={issue} onChange={(e) => setIssue(e.target.value)} /></label>
+          <div className="row">
+            <button className="primary" type="button" disabled={act.busy || !can || !issue.trim()}
+                    onClick={() => act.run(async () => { await api.answerOrder(fid, {order_id: order.order_id, decision: 'issue', note: issue}); setIssue(null); })}>Send to the exporter</button>
+            <button className="secondary" type="button" onClick={() => setIssue(null)}>Cancel</button>
+          </div>
+        </div>
+      )}
+      {!can && <span className="note">Switch to a factory role to answer.</span>}
       <ErrorLine error={act.error} />
     </div>
   );

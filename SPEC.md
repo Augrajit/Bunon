@@ -1012,3 +1012,20 @@ This took about 30 minutes of the 3-hour cap. The trims values themselves are wh
 Reproduced and checked with a local server on Neon's test branch in `bunon_test_*` schemas. Before the fix, 2 tracebacks; after it, 249 requests, all answered 200. New test: `test_concurrent_first_requests_and_writes_do_not_collide` (6 threads on a new workspace, writing the same row).
 - **Live run after the fix (4 Dec, 16:07 UTC):** 4 of 4 passed, with no server errors. One browser console 401 remained: "Log out" ended the session before leaving the screens, so on the slower live site a screen still loading asked once more without the cookie. The app now leaves the screens first.
 
+### D49: 11 Dec 2026: each factory confirms its order before production; the role picker moves between the two sides
+
+**Why (product owner, testing the live site):** after the exporter approved the split, nothing reached the factories, and choosing "Factory owner" still showed the exporter's screens. A factory should confirm its final order, as it would a purchase order, before production starts.
+
+**What:**
+- **Orders sent.** Approving the split sends each factory in it its order: its styles, pieces to cut, rate per piece and finish-by date, all from the approved plan. The text is a template, with no AI. It shows in the factory's app as "Order to confirm", where the factory owner (a factory role) chooses **Confirm the order** or **Raise an issue**. An issue needs a note, and the factory can still confirm later.
+- **Production waits.** The fabric step lists each factory's status (waiting, confirmed on day N, or the issue). "Next: day 12" stays disabled until every factory has confirmed, and the API refuses the move with "waiting for … to confirm". The timeline records `orders_sent`, `factory_order_confirmed` and `factory_order_issue`.
+- **Role picker.** In the one-click demo, choosing a factory role opens the factory's app, and choosing an exporter role (or the floor representative) returns to the exporter's screens. The factory's app opens on the first factory that still has an order to confirm.
+- **Which factories.** Factories not in the split (F2314 in the demo) get nothing to confirm. A rescue factory (F2829) already answers its own rescue request.
+- **Demo path:** two confirmations added (F0288, F1558). The numbers are unchanged: 92.1% and ৳1,765,173, then day 12 at 64%, the move at 91.8%, and the record. The Streamlit backup keeps the old path.
+- **Also fixed:** before the follow-up, the factory's app asked for rescue messages that cannot exist yet, which returned a 409 on every factory view. The browser sweep now also fails on any unexpected 4xx answer, with its address.
+
+**Tests:**
+- `tests/test_api.py`: orders sent, day 12 refused, an issue then a confirmation, timeline events. The demo walks (`test_api`, `test_attribution`, the snapshot builder, the fixtures) confirm before day 12.
+- `frontend/src/test/confirm.test.tsx` (3).
+- The browser sweep's demo path: it waits on the factory confirmations, then switches roles to confirm for F0288 and F1558.
+

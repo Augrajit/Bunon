@@ -58,6 +58,11 @@ class Visitor:
             "quality_aql": pre.get("quality_aql")})
         return o["order_id"]
 
+    def confirm_orders(self, oid: str) -> None:
+        """D49: each factory in the approved split confirms its order (in the factory's app)."""
+        for cf in self("get", f"/orders/{oid}/confirmations"):
+            self("post", f"/factory/{cf['factory_id']}/order", FACTORY, json={"order_id": oid, "decision": "confirm"})
+
     def to_day12(self, oid: str) -> None:
         self("get", f"/orders/{oid}/plan")
         self("post", f"/orders/{oid}/decisions", EXPORTER, json={"step": "plan", "decision": "approved"})
@@ -66,6 +71,7 @@ class Visitor:
         self("post", f"/orders/{oid}/advance", EXPORTER, json={"to": "replies"})
         self("get", f"/orders/{oid}/split")
         self("post", f"/orders/{oid}/decisions", EXPORTER, json={"step": "split", "decision": "approved"})
+        self.confirm_orders(oid)
         self("post", f"/orders/{oid}/advance", PM, json={"to": "update"})
 
 
@@ -91,6 +97,11 @@ def walk(api):
     r["split"] = v("get", f"/orders/{oid}/split")
     v("post", f"/orders/{oid}/advance", EXPORTER, ok=409, json={"to": "update"})  # not before the split is approved
     v("post", f"/orders/{oid}/decisions", EXPORTER, json={"step": "split", "decision": "approved"})
+    r["confirmations0"] = v("get", f"/orders/{oid}/confirmations")
+    v("post", f"/orders/{oid}/advance", PM, ok=409, json={"to": "update"})   # D49: not before the factories confirm
+    v("post", f"/factory/F0288/order", EXPORTER, ok=403, json={"order_id": oid, "decision": "confirm"})
+    v.confirm_orders(oid)
+    r["confirmations"] = v("get", f"/orders/{oid}/confirmations")
     r["order2"] = v("get", f"/orders/{oid}")
     v("post", f"/orders/{oid}/advance", PM, json={"to": "update"})
     r["updates"] = v("get", f"/orders/{oid}/updates")
@@ -421,3 +432,33 @@ def test_the_factory_form_starts_from_its_own_latest_update(api):
     f = v("get", f"/factory/F1558/update-form?order_id={oid}")
     assert f["posted_today"] and f["last_pieces"] == 1_850
     v("get", f"/factory/F9999/update-form?order_id={oid}", ok=409)
+
+
+def test_each_factory_confirms_its_order_before_production(walk, api):
+    """D49: approving the split sends each factory in it its order (styles, pieces, rate, finish-by date); day 12
+    waits until every one is confirmed in the factory's app. An issue keeps it waiting; the factory can confirm later."""
+    c0 = walk["confirmations0"]
+    assert [(c["factory_id"], c["status"]) for c in c0] == [("F0288", "waiting"), ("F1558", "waiting")]
+    assert "S01, S02, S04, S05, S08, S10" in c0[0]["text"] and "pieces to cut" in c0[0]["text"]
+    assert [c["status"] for c in walk["confirmations"]] == ["confirmed", "confirmed"]
+    v = Visitor(api)
+    oid = v.confirm()
+    v("get", f"/orders/{oid}/plan")
+    v("post", f"/orders/{oid}/decisions", EXPORTER, json={"step": "plan", "decision": "approved"})
+    v("get", f"/orders/{oid}/round")
+    v("post", f"/orders/{oid}/round/approve", EXPORTER)
+    v("post", f"/orders/{oid}/advance", EXPORTER, json={"to": "replies"})
+    v("get", f"/orders/{oid}/split")
+    v("post", f"/orders/{oid}/decisions", EXPORTER, json={"step": "split", "decision": "approved"})
+    assert v("get", f"/factory/F2314/order?order_id={oid}") is None          # not in the split: nothing to confirm
+    v("post", "/factory/F1558/order", FACTORY, ok=409, json={"order_id": oid, "decision": "issue"})   # needs a note
+    v("post", "/factory/F1558/order", FACTORY, json={"order_id": oid, "decision": "issue", "note": "Fabric date?"})
+    v("post", "/factory/F0288/order", FACTORY, json={"order_id": oid, "decision": "confirm"})
+    st = {c["factory_id"]: (c["status"], c["note"]) for c in v("get", f"/orders/{oid}/confirmations")}
+    assert st == {"F0288": ("confirmed", None), "F1558": ("issue", "Fabric date?")}
+    r = api.post(f"/orders/{oid}/advance", headers={"X-Bunon-Session": v.sid, "X-Bunon-Role": PM}, json={"to": "update"})
+    assert r.status_code == 409 and "F1558" in r.json()["detail"]
+    v("post", "/factory/F1558/order", FACTORY, json={"order_id": oid, "decision": "confirm"})
+    v("post", f"/orders/{oid}/advance", PM, json={"to": "update"})
+    kinds = [e["kind"] for e in v("get", f"/orders/{oid}/timeline")]
+    assert "orders_sent" in kinds and kinds.count("factory_order_confirmed") == 2 and "factory_order_issue" in kinds

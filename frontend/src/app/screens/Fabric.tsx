@@ -11,6 +11,8 @@ export function Fabric({order}: {order: S['OrderOut']}) {
   const fabric = useLoad(() => api.fabric(id), [id]);
   const split = useLoad(() => api.split(id), [id]);
   const meta = useLoad(() => api.meta());
+  const conf = useLoad(() => api.confirmations(id), [id]);
+  const waiting = (conf.data ?? []).filter((c) => c.status !== 'confirmed');
   const act = useAction();
   const factories = (split.data?.lines ?? []).map((l) => l.factory_id);
   const can = exporterRoles.includes(role);
@@ -21,6 +23,22 @@ export function Fabric({order}: {order: S['OrderOut']}) {
         <p className="lead">You supply the fabric. Record each delivery from its challan, typed or read from a photo, and
           Bunon checks it against the booking on the delivery orders.</p>
       </section>
+      <Loaded q={conf} what="Loading the factories' confirmations…">
+        {(cs) => cs.length === 0 ? null : (
+          <Card title="Orders sent to the factories">
+            <table>
+              <thead><tr><th>Factory</th><th>Order</th><th>Status</th></tr></thead>
+              <tbody>{cs.map((c) => (
+                <tr key={c.factory_id}><td>{c.factory_id}</td><td className="note">{c.text}</td>
+                  <td className={c.status === 'confirmed' ? 'okt' : 'warnt'}>
+                    {c.status === 'confirmed' ? `Confirmed on day ${c.answered_day}` : c.status === 'issue' ? `Issue: ${c.note}` : 'Waiting for the factory'}</td></tr>
+              ))}</tbody>
+            </table>
+            <div className="body note">Production starts only when every factory has confirmed its order in its app. In
+              the demo, choose <b>Factory owner</b> under "Acting as" to open the factory's app and confirm.</div>
+          </Card>
+        )}
+      </Loaded>
       <Loaded q={fabric} what="Loading the fabric booking…">
         {(f) => (
           <Card title="Fabric booked and received, per style">
@@ -48,8 +66,9 @@ export function Fabric({order}: {order: S['OrderOut']}) {
       )}
       <Card>
         <div className="actions">
-          {order.day < 12 && <button className="primary" type="button" disabled={act.busy || !can}
+          {order.day < 12 && <button className="primary" type="button" disabled={act.busy || !can || waiting.length > 0 || conf.data === null}
                                      onClick={() => act.run(() => api.advance(id, 'update'))}>Next: day 12, the daily updates arrive</button>}
+          {waiting.length > 0 && <span className="warnt">Waiting for {waiting.map((c) => c.factory_id).join(' and ')} to confirm the order.</span>}
           {!can && <span className="note">Switch to an exporter role to record fabric or move on.</span>}
           <ErrorLine error={act.error} />
         </div>

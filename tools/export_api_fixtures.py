@@ -68,6 +68,13 @@ def main() -> None:
     go("get", f"/orders/{oid}/offers")
     go("get", f"/orders/{oid}/split")
     go("post", f"/orders/{oid}/decisions", "Merchandiser", json={"step": "split", "decision": "approved"})
+    go("get", f"/orders/{oid}/confirmations", key="GET /orders/{id}/confirmations@waiting")   # D49
+    go("get", f"/factory/F1558/order?order_id={oid}", key="GET /factory/F1558/order@waiting")
+    for f in ("F0288", "F1558"):
+        go("post", f"/factory/{f}/order", "Factory owner", key=f"POST /factory/{f}/order",
+           json={"order_id": oid, "decision": "confirm"})
+    go("get", f"/orders/{oid}/confirmations")
+    go("get", f"/factory/F1558/order?order_id={oid}")
     go("get", f"/orders/{oid}/fabric")
     go("get", "/demo/photos")
     go("post", f"/orders/{oid}/advance", "Production manager", json={"to": "update"})

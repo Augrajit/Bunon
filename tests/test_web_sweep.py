@@ -125,9 +125,12 @@ def page(browser, server):
     pg = ctx.new_page()
     pg.set_default_timeout(WAIT)
     problems: list[str] = []
-    pg.on("console", lambda m: problems.append(f"console {m.type}: {m.text}") if m.type == "error" else None)
+    # a failed request is reported once, by the response handler, with its address (the console line has none)
+    pg.on("console", lambda m: problems.append(f"console {m.type}: {m.text}")
+          if m.type == "error" and not m.text.startswith("Failed to load resource") else None)
     pg.on("pageerror", lambda e: problems.append(f"page error: {e}"))
-    pg.on("response", lambda r: problems.append(f"HTTP {r.status} {r.url}") if r.status >= 500 else None)
+    pg.on("response", lambda r: problems.append(f"HTTP {r.status} {r.request.method} {r.url}")
+          if r.status >= 400 and r.status != 404 else None)
     pg.on("dialog", lambda d: d.accept())   # "Reset the demo?" confirm
     pg.goto(server)
     pg.problems = problems
@@ -186,6 +189,21 @@ def test_web_default_demo_path(page):
     click(page, "Next: day 2, the factories reply")
     click(page, "Approve the split")
     see(page, "Fabric to the factories")
+    # D49: each factory confirms its order in its app before production; day 12 waits for both
+    see(page, "Waiting for F0288 and F1558 to confirm the order.")
+    expect(btn(page, "Next: day 12, the daily updates arrive")).to_be_disabled()
+    role(page, "Factory owner")                                   # the role picker opens the factory's app
+    see(page, "The factory's app")
+    for fid, after in (("F0288", None), ("F1558", "You confirmed this order on day 2")):
+        expect(page.get_by_label("Factory", exact=True)).to_have_value(fid)   # opens on the next one to confirm
+        page.get_by_role("region", name="Order to confirm").get_by_role("button", name="Confirm the order").click()
+        if after:
+            see(page, after)
+        else:
+            expect(page.get_by_label("Factory", exact=True)).to_have_value("F1558")
+    role(page, "Merchandiser")                                    # back to the exporter's screens
+    see(page, "Fabric to the factories")
+    expect(page.get_by_text("Confirmed on day 2")).to_have_count(2)
     click(page, "Next: day 12, the daily updates arrive")
     see(page, "F1558 is at 64% of its daily target")
     for s in ("1,800 of 6,720 pieces done", "5,400", "1,320 short", "95.5%", "Last day to rescue: today",

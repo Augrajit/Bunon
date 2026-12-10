@@ -422,6 +422,10 @@ def advance(book: sv.OrderBook, oid: str, to: str, role: str | None) -> int:
         raise ValueError("send the sourcing round first")
     if to in ("update", "update2", "qc") and not split_approved(book, oid):
         raise ValueError("approve the split first")
+    if to in ("update", "update2", "qc"):   # D49: production starts only on orders every factory has confirmed
+        waiting = [c["factory_id"] for c in book.order_confirmations(oid) if c["status"] != "confirmed"]
+        if waiting:
+            raise ValueError(f"waiting for {', '.join(waiting)} to confirm the order in the factory's app")
     if to == "update2" and book.chosen_rescue(oid) is not None:
         raise ValueError("a rescue was already chosen")
     return book.advance_to(oid, day, reason, role)

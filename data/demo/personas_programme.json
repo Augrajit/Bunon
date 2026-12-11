@@ -70,25 +70,24 @@
      "msg_id": "quick_banglish_offer",
      "story_day": 2,
      "kind": "offer_reply",
-     "placeholder": true,
-     "text": "Bhai 6,720 pcs nibo, sob style, kono tension nai, time moto dibo.",
+     "placeholder": false,
+     "text": "Assalamualaikum bhai. Order dekhsi, kono problem nai 👍 6720 pcs 22/01/2027 er moddhe dite parbo. Kalkei cutting shuru kore dibo inshallah",
      "expected": {
       "decision": "accept",
-      "qty": 6720
+      "qty": 6720,
+      "ship_date": "2027-01-22"
      }
     },
     {
      "msg_id": "quick_banglish_update_day12",
      "story_day": 12,
      "kind": "progress_update",
-     "placeholder": true,
-     "text": "Bhai update: aj porjonto 1,800 pcs ready hoise. 60 jon operator er moddhe 42 jon aisilo, productivity kom, 1 din late hobe.",
+     "placeholder": false,
+     "text": "Bhai update dei. Ajke porjonto 1800 pcs selai hoise. Gotokal sara din current chilo na, generator o noshto chilo, 1 din loss hoye gese 😓 tension nien na cover kore dibo",
      "expected": {
       "pieces_done": 1800,
       "delay_days": 1,
-      "workers_present": 42,
-      "workers_planned": 60,
-      "cause": "worker absence and low productivity"
+      "cause": "power cut, and the generator was also down"
      }
     }
    ]
@@ -105,12 +104,13 @@
      "msg_id": "price_banglish_offer",
      "story_day": 2,
      "kind": "offer_reply",
-     "placeholder": true,
-     "text": "3,456 pcs korte parbo bhai, but rate 50 e hobe na, 56 taka lagbe.",
+     "placeholder": false,
+     "text": "Bhai style duita nite pari, 3456 pcs. Kintu ei rate e hobe na, screen print er kaj ase, sutar dam ar labour cost o barse. Per pc 55 taka dile kori. 22/01/2027 er moddhe delivery dibo",
      "expected": {
       "decision": "counter",
       "qty": 3456,
-      "price_bdt_per_piece": 56
+      "price_bdt_per_piece": 55,
+      "ship_date": "2027-01-22"
      }
     }
    ]
@@ -147,23 +147,24 @@
      "msg_id": "slow_en_offer",
      "story_day": 2,
      "kind": "offer_reply",
-     "placeholder": true,
-     "text": "ok. 10,080 pcs confirmed.",
+     "placeholder": false,
+     "text": "sorry late reply. ok noted, 10080 pcs by 22/01/2027 is ok for us. pls send fabric on time",
      "expected": {
       "decision": "accept",
-      "qty": 10080
+      "qty": 10080,
+      "ship_date": "2027-01-22"
      }
     },
     {
      "msg_id": "slow_en_update_day14",
      "story_day": 14,
      "kind": "progress_update",
-     "placeholder": true,
-     "text": "Sorry for the late update. 2,600 pcs sewn till today. Our fabric from the dyeing unit came late, so we are 2 days behind.",
+     "placeholder": false,
+     "text": "sorry for late update. 2600 pcs sewn so far. fabric from ur dyeing unit came late so we r 2 days behind",
      "expected": {
       "pieces_done": 2600,
       "delay_days": 2,
-      "cause": "fabric late from the dyeing unit"
+      "cause": "fabric from the exporter's dyeing unit arrived late"
      }
     }
    ]
@@ -180,8 +181,8 @@
      "msg_id": "standby_en_offer",
      "story_day": 2,
      "kind": "offer_reply",
-     "placeholder": true,
-     "text": "Hello, we can take up to 15,300 pcs of kids tees for this order and deliver on time.",
+     "placeholder": false,
+     "text": "Hello, thanks for considering us. We have free capacity this month, up to 15,300 pcs. We can stand by, just let us know a few days ahead.",
      "expected": {
       "decision": "accept",
       "qty": 15300
@@ -211,10 +212,11 @@
      "msg_id": "rescue_en_rescue",
      "story_day": 13,
      "kind": "rescue_reply",
-     "placeholder": true,
-     "text": "Yes, we can take both styles you asked for and finish them on time.",
+     "placeholder": false,
+     "text": "Hi, got the details. Yes we can take it, 3300 pcs ok. Our line is free from Monday. Please send fabric and trims along with the tech pack.",
      "expected": {
-      "decision": "accept"
+      "decision": "accept",
+      "qty": 3300
      }
     }
    ]

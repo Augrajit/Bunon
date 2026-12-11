@@ -1029,3 +1029,15 @@ Reproduced and checked with a local server on Neon's test branch in `bunon_test_
 - `frontend/src/test/confirm.test.tsx` (3).
 - The browser sweep's demo path: it waits on the factory confirmations, then switches roles to confirm for F0288 and F1558.
 
+### D50: 11 Dec 2026: the team's persona messages replace the developer's placeholders
+
+**What:** seven hand-written messages from the team, written for the D30 story, replace placeholders in `personas_programme.json` (msg_id, kind and day kept; `placeholder: false`). They were fitted to the D31 story (the engine is unchanged):
+- Factories follow the persona, not the D30 factory: `quick_banglish` stays F1558 (not F2427), the standby offer goes to F2314 (`standby_en`) and the rescue reply to F2829 (`rescue_en_rescue`).
+- Quantities follow the D31 requests: F0288 10,080 (was 8,424), F1558 6,720 (was 8,280), standby 15,300 (was 15,200), rescue 3,300 (was 2,304, the D30 move of S07 alone).
+- F1558's day-12 update: 1,800 sewn (was 2,000), so the published numbers hold. The team's cause replaces the D31 one: a power cut with the factory's generator also down, no attendance in the message (the floor representative still counts 42 of 60). The AI suggests "factory" (rule (b) of `attribution_v2`: the factory's own generator).
+- F2786's counter: 55 BDT per piece (the team's 19 was below its planned rate of 49.67, so it would not read as a counter). F2786 is not asked in the D31 plan, so the message is not shown in the demo.
+- Ship dates written as 22/01/2027 in three offers: "22 jan" and "22 tarikh" do not state a year, so `python -m bunon.personas` flagged them.
+- The standby's "we can stand by" reply stays `accept` with its capacity (the parser has only accept / reject / counter; the placeholder was coded the same way, and the split is unchanged).
+
+**Cache:** `bunon.warm_cache` read all six demo messages live as intended (decision, pieces, delay, cause); one live walk of the web app added the day-12 attribution, and an API walk to day 14 added F0288's (shown as "unclear" with no challan). Two API tests now expect no attendance from the factory's update; the front-end fixtures were re-exported. **Numbers unchanged** (92.1%, day 12 64% of target, the move at 91.8%).
+

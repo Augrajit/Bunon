@@ -2,6 +2,15 @@
 
 The demo shows Bunon talking to six **simulated** subcontract factories. You write what each factory says; Bunon's AI only reads it. Your words are frozen in `personas.json` so the live demo always shows the same messages. The app labels every persona and message as **simulated**.
 
+## Status (11 Dec 2026, SPEC.md D50): the team's texts are in
+
+The team's messages (written for the D30 story) are in `personas_programme.json`, fitted to the D31 story: F0288 and
+F1558 accept 10,080 and 6,720 pcs by 22/01/2027, the standby F2314 offers up to 15,300, F1558's day-12 update is a
+power cut with its generator down (1,800 sewn, 1 day lost), F2829 accepts the rescue (3,300 pcs), F0288's day-14
+update is the late fabric. F2786's counter is 55 taka (above its planned rate of about 50; F2786 is not asked in the
+D31 plan). Still placeholders: `steady_en`, `declines_bn`, `standby_en`'s rescue reply (unused), the floor report
+and the QC script.
+
 ## NEW (28 Nov 2026, SPEC.md D31): the programme story after the interview calibration
 
 This replaces the D30 brief and the older 50,000-piece story further down. Please write the persona messages for

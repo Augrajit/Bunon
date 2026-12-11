@@ -2507,7 +2507,7 @@
    "msg_id": "ORD-270103-b0e0df-1:quick_banglish_offer",
    "order_id": "ORD-270103-b0e0df-1",
    "sent": true,
-   "text": "Bhai 6,720 pcs nibo, sob style, kono tension nai, time moto dibo."
+   "text": "Assalamualaikum bhai. Order dekhsi, kono problem nai 👍 6720 pcs 22/01/2027 er moddhe dite parbo. Kalkei cutting shuru kore dibo inshallah"
   },
   {
    "day": 2,
@@ -2537,7 +2537,7 @@
    "msg_id": "ORD-270103-b0e0df-1:quick_banglish_update_day12",
    "order_id": "ORD-270103-b0e0df-1",
    "sent": true,
-   "text": "Bhai update: aj porjonto 1,800 pcs ready hoise. 60 jon operator er moddhe 42 jon aisilo, productivity kom, 1 din late hobe."
+   "text": "Bhai update dei. Ajke porjonto 1800 pcs selai hoise. Gotokal sara din current chilo na, generator o noshto chilo, 1 din loss hoye gese 😓 tension nien na cover kore dibo"
   }
  ],
  "GET /factory/F1558/order?order_id={id}": {
@@ -2585,7 +2585,7 @@
   "last_pieces": 1800,
   "pieces_planned": 6720,
   "posted_today": false,
-  "workers_planned": 60
+  "workers_planned": null
  },
  "GET /health": {
   "ok": true,
@@ -2601,7 +2601,7 @@
    "name": null,
    "plan_id": null,
    "trial_until": null,
-   "workspace_id": "4f75762bc15309eac35a3bbd45b31ebf"
+   "workspace_id": "7d3478955dafce9a9191fcbff7e66b4c"
   }
  },
  "GET /meta": {
@@ -2644,7 +2644,7 @@
   },
   "delays": [
    {
-    "cause_quote": "productivity kom",
+    "cause_quote": "Gotokal sara din current chilo na, generator o noshto chilo",
     "decided": null,
     "decided_by": null,
     "decided_label": null,
@@ -2652,7 +2652,7 @@
     "delay_id": "ORD-270103-b0e0df-1:delay-F1558-day12",
     "disputed": false,
     "evidence": [],
-    "explanation": "The factory experienced low attendance and reduced worker productivity, which caused the delay.",
+    "explanation": "The factory experienced a delay because there was no electricity yesterday and their own backup generator was broken.",
     "fabric": null,
     "factory_id": "F1558",
     "notes": [],
@@ -5965,7 +5965,9 @@
  "GET /orders/{id}/offers": {
   "offers": [
    {
-    "conditions": [],
+    "conditions": [
+     "pls send fabric on time"
+    ],
     "decision": "accept",
     "delay_days": null,
     "factory_id": "F0288",
@@ -5974,9 +5976,9 @@
     "price_bdt": null,
     "qty": 10080,
     "read_by": "cache",
-    "ship_date": null,
-    "simulated": "simulated · written by the developer",
-    "text": "ok. 10,080 pcs confirmed."
+    "ship_date": "2027-01-22",
+    "simulated": "simulated",
+    "text": "sorry late reply. ok noted, 10080 pcs by 22/01/2027 is ok for us. pls send fabric on time"
    },
    {
     "conditions": [],
@@ -5988,9 +5990,9 @@
     "price_bdt": null,
     "qty": 6720,
     "read_by": "cache",
-    "ship_date": null,
-    "simulated": "simulated · written by the developer",
-    "text": "Bhai 6,720 pcs nibo, sob style, kono tension nai, time moto dibo."
+    "ship_date": "2027-01-22",
+    "simulated": "simulated",
+    "text": "Assalamualaikum bhai. Order dekhsi, kono problem nai 👍 6720 pcs 22/01/2027 er moddhe dite parbo. Kalkei cutting shuru kore dibo inshallah"
    },
    {
     "conditions": [],
@@ -6003,8 +6005,8 @@
     "qty": 15300,
     "read_by": "cache",
     "ship_date": null,
-    "simulated": "simulated · written by the developer",
-    "text": "Hello, we can take up to 15,300 pcs of kids tees for this order and deliver on time."
+    "simulated": "simulated",
+    "text": "Hello, thanks for considering us. We have free capacity this month, up to 15,300 pcs. We can stand by, just let us know a few days ahead."
    }
   ],
   "waiting_for": []
@@ -6726,7 +6728,7 @@
     "fields": [
      {
       "name": "pieces_done",
-      "quote": "1,800 pcs",
+      "quote": "1800 pcs",
       "status": "ok",
       "value": "1800"
      },
@@ -6738,27 +6740,27 @@
      },
      {
       "name": "cause",
-      "quote": "productivity kom",
+      "quote": "Gotokal sara din current chilo na, generator o noshto chilo",
       "status": "ok",
-      "value": "low productivity"
+      "value": "power outage and broken generator"
      },
      {
       "name": "workers_present",
-      "quote": "42 jon",
-      "status": "ok",
-      "value": "42"
+      "quote": null,
+      "status": "missing",
+      "value": null
      },
      {
       "name": "workers_planned",
-      "quote": "60 jon",
-      "status": "ok",
-      "value": "60"
+      "quote": null,
+      "status": "missing",
+      "value": null
      }
     ],
     "notes": [],
     "read_by": "cache",
-    "simulated": "simulated · written by the developer",
-    "text": "Bhai update: aj porjonto 1,800 pcs ready hoise. 60 jon operator er moddhe 42 jon aisilo, productivity kom, 1 din late hobe.",
+    "simulated": "simulated",
+    "text": "Bhai update dei. Ajke porjonto 1800 pcs selai hoise. Gotokal sara din current chilo na, generator o noshto chilo, 1 din loss hoye gese 😓 tension nien na cover kore dibo",
     "usable": true
    }
   ]
@@ -7212,7 +7214,7 @@
    }
   ],
   "issues": [],
-  "job_id": "e4cfd0be2e9bbd97",
+  "job_id": "22b8a8468b6e030a",
   "limit_s": 60.0,
   "message": null,
   "name": "S01.txt",
@@ -7762,7 +7764,7 @@
    }
   ],
   "issues": [],
-  "job_id": "d40fcc5affbe7908",
+  "job_id": "ae0e99001d68d4f2",
   "limit_s": 60.0,
   "message": null,
   "name": "S02.txt",
@@ -8312,7 +8314,7 @@
    }
   ],
   "issues": [],
-  "job_id": "7b7ba585422dfb12",
+  "job_id": "7204bf30fb17c480",
   "limit_s": 60.0,
   "message": null,
   "name": "S06.txt",
@@ -8862,7 +8864,7 @@
    }
   ],
   "issues": [],
-  "job_id": "b08bf2a81348b2a6",
+  "job_id": "0b42cfcb6fe40c14",
   "limit_s": 60.0,
   "message": null,
   "name": "S07.txt",

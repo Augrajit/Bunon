@@ -71,7 +71,8 @@ def main() -> None:
                     "styles": [s for s, _ in lp.styles_at(pt, fc.factory_id)]},
         "reports": [
             {"by": "Factory (F1558)", "day": lp.UPDATE_DAY, "pieces": factory_msg.expected.pieces_done,
-             "workers": f"{factory_msg.expected.workers_present} of {factory_msg.expected.workers_planned}",
+             "workers": (f"{factory_msg.expected.workers_present} of {factory_msg.expected.workers_planned}"
+                         if factory_msg.expected.workers_present is not None else "not stated"),
              "text": factory_msg.text, "simulated": True},
             {"by": "Floor representative", "day": lp.UPDATE_DAY, "pieces": floor["pieces_done"],
              "workers": f"{floor['workers_present']} of {floor['workers_planned']}", "text": floor["note"],

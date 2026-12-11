@@ -8,7 +8,7 @@ Written 26 Nov 2026 on branch `v2`, brought up to date on 30 Nov 2026 (after D36
 - **The success rule** comes from the interview: the programme ships by the buyer's date, and short pieces and rejects are a cost (D31). Synthetic lateness is calibrated so that the naive plan succeeds 90% of the time (a placeholder anchor).
 - **The story:**
   - **Plan:** F0288 six styles, F1558 four, 92.1%, plus a new entrant F0882 with a priced trial style.
-  - **Day 12:** F1558 at 64% of its daily target (42 of 60 workers), and the floor representative's count flagged.
+  - **Day 12:** F1558 at 64% of its daily target after a power cut, and the floor representative's count (42 of 60 workers) flagged.
   - **Rescue:** move S07 and S09 to F2829.
   - **Then:** QC, the track record and the timeline.
 - **Cache:** everything replays offline from the LLM cache.

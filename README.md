@@ -97,6 +97,41 @@ The processed database `data/processed/bunon.db` is committed. Rebuilding it fro
 python -m bunon.data_gen
 ```
 
+## MCP server (read-only)
+
+`bunon_mcp.py` lets an AI assistant such as Claude Desktop ask about the demo order over the Model Context Protocol. It has four tools:
+
+| Tool | Returns |
+|---|---|
+| `list_styles` | the 10 styles with their quantity and assigned factory |
+| `get_plan_summary` | Bunon's plan against the naive plan: on-time chance, cash cost, short-piece cost, total expected cost |
+| `get_factory_status(factory_id, day)` | pieces done, output against the daily target, projected and short pieces, and the floor representative's count if it differs |
+| `get_rescue_options(day)` | each rescue option with its on-time chance, cost and short-piece cost, and the last rescue day |
+
+Every number comes from the engine, and the server makes no LLM calls. It uses only the committed demo data (synthetic performance data, simulated factories), forces local storage, so it never connects to the hosted database, and opens no order store. Factory status and rescue options use the factories' own counts, as in [VIDEO_NOTES.md](VIDEO_NOTES.md); the projection from the floor representative's count is shown beside them.
+
+**Run it.** Claude Desktop starts the server itself. To try it by hand, use the MCP Inspector (needs Node.js):
+
+```bash
+pip install -r requirements-dev.txt
+npx @modelcontextprotocol/inspector .venv/Scripts/python.exe bunon_mcp.py
+```
+
+**Claude Desktop.** Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config), with the full path to your copy of the repo, then restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "bunon": {
+      "command": "C:\\Programming related\\Bunon\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\Programming related\\Bunon\\bunon_mcp.py"]
+    }
+  }
+}
+```
+
+Then ask, for example, "How is factory F1558 doing on day 12, and what are the rescue options?" The first answer takes several seconds while the plan is computed.
+
 ## Status
 
 | Module | State |

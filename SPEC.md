@@ -1041,3 +1041,29 @@ Reproduced and checked with a local server on Neon's test branch in `bunon_test_
 
 **Cache:** `bunon.warm_cache` read all six demo messages live as intended (decision, pieces, delay, cause); one live walk of the web app added the day-12 attribution, and an API walk to day 14 added F0288's (shown as "unclear" with no challan). Two API tests now expect no attendance from the factory's update; the front-end fixtures were re-exported. **Numbers unchanged** (92.1%, day 12 64% of target, the move at 91.8%).
 
+### D51: 15 Dec 2026: a read-only MCP server for the demo order
+
+**Why:** an exporter's own AI assistant (Claude Desktop, for example) can ask Bunon about an order in plain language, over the Model Context Protocol, instead of the user opening the app. The main rule holds: the assistant words the answer, and every number the server returns comes from the engine.
+
+**What it can do** (`bunon_mcp.py`, stdio transport, run on the user's own machine). Four tools, thin wrappers over the same `service.py` and `loop.py` functions as the app:
+- `list_styles`: the 10 styles, their quantity and assigned factory.
+- `get_plan_summary`: Bunon's plan against the naive plan (on-time chance, cash cost, short-piece cost, and their total).
+- `get_factory_status(factory_id, day)`: output against the daily target, projected and short pieces, and the floor representative's count when it differs.
+- `get_rescue_options(day)`: each option's chance, cost and short-piece cost, and the last rescue day.
+
+**What it cannot do:**
+- **Change anything.** It has no tool that approves, sends, records or edits, and it opens no order store. A person still approves every plan in the app.
+- **See a real order.** It answers only for the pinned demo programme, on the committed local demo data. It never reads `data/Documents`.
+- **Reach the hosted database.** It sets `BUNON_STORAGE=local` and an empty `DATABASE_URL` before Bunon is imported.
+- **Call an LLM.** The simulated factories' answers come from the typed answer key in `personas_programme.json`, not from the LLM's reading of their messages.
+
+**Choices:**
+- The main figures use the factories' own counts, as in the published numbers. The projection from the floor representative's count, which the app uses once it is posted, is shown beside them.
+- After the latest update's day, the rescue options are scored again for the day asked about, so on day 13 the move is no longer offered (the last rescue day is 12).
+- `mcp==1.30.0` is pinned: version 2 of the SDK renamed FastMCP and changed other APIs. It is in `requirements-dev.txt` only, so the hosted apps do not install it.
+
+**Numbers unchanged** (92.1% against 90.0%; F1558 at 64% on day 12; the move of S07 and S09 to F2829 at 91.8%). No website, API or engine file changed.
+
+**Known issue found:** on day 14 the on-time chance shows 100% while F0288 is projected 3,840 pieces short (HANDOFF.md §4, known issue 9). The tools return a note that explains the figure; the engine is not changed.
+
+**Tests:** `tests/test_mcp.py` (9): each tool against the pinned numbers, wrong inputs, no LLM or order store, and a real stdio session. 312 unit tests.

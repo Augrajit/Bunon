@@ -116,6 +116,7 @@ The login page has a "Continue as demo exporter" button; nothing typed there is 
 6. One exporter per visitor store: "an exporter it has not worked with" is simulated (D26).
 7. Attribution evidence is entered by hand. The automatic news check is roadmap only.
 8. Same-day forecast rows: `record_forecast` writes once per day and factory (D22). The drop rule reads only earlier days, so it is unaffected.
+9. **Backlog, not fixed (found 15 Dec 2026, D51):** after a factory falls behind, the engine treats its projected pieces as certain (`loop._certain`), so it can no longer be late in the simulation. The on-time chance can then show 100% while a factory is still thousands of pieces short. Example: on day 14, with both factories updated, the chance is 100% and F0288 is projected 3,840 of 10,080 pieces short. The short pieces appear only in the short-piece cost. Whoever picks this up should decide how uncertain a projection is (a research question, not a tuning one), then re-pin the published numbers and re-warm the cache.
 
 **Privacy (real documents):**
 - **Where they live:** the real PDFs, the style-sheet OCR archive and the interview notes are only in the ignored `data/Documents/` on the developer's machine.

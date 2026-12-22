@@ -968,14 +968,19 @@ def brief_template(fs: FactSheet) -> BriefLLM:
 _SHORT = {"move": "moving the styles", "surge": "overtime", "accept_shortfall": "shipping short"}
 
 
-def code_brief(loss, move_blocked: bool, mismatch: bool) -> "Brief":
+def code_brief(loss, move_blocked: bool, mismatch: bool, above: bool = False) -> "Brief":
     """D52: the box written by code when the numbers name no single winner, or when no move can be offered."""
     decision = ("Choose today between overtime, shipping short and asking the buyer for a new date." if move_blocked
                 else "Choose a rescue today: after today no outside factory can take a whole style.")
-    bullets = ["The floor count is below the factory's own report; the forecast uses the floor count."] if mismatch else []
+    if not loss.own:
+        decision = "No rescue you can decide alone is left today: ask the buyer now, or ship short."
+    bullets = [f"The floor count is {'above' if above else 'below'} the factory's own report; the forecast uses the floor "
+               "count."] if mismatch or above else []
     if move_blocked:
         bullets.append("No outside factory can take all the styles that have not started.")
     names = [_SHORT.get(k, k) for k in loss.best]
+    if loss.verdict == "clear":
+        bullets.append(f"Without the buyer, {names[0]} has the lowest expected loss.")
     if loss.verdict == "same":
         bullets.append(f"With the cancellation risk included, {names[0]} and {names[1]} cost about the same: it is your call.")
     elif loss.verdict == "depends":

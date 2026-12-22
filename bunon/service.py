@@ -306,13 +306,14 @@ def warning(b: PlanBundle, v: ForecastView, updates: list, prev_p: float | None,
     return ag.write_warning(fs, client)
 
 
-def brief(v: ForecastView, mismatch: bool, client=None, *, loss=None):
+def brief(v: ForecastView, mismatch: bool, client=None, *, loss=None, above: bool = False):
     """The short "What it means" box for whole styles (brief_v1): one decision line and at most two bullets, no
     numbers. Which option is cheapest without the buyer is decided by code, not the LLM. `loss` (outlook.Losses, D52): when
-    it names no winner, or no move can be offered, the box is written by code, so no AI text can name one."""
+    it names no winner, or no move can be offered, the box is written by code, so no AI text can name one. `above`: the
+    floor count is higher than the factory's own (the AI's facts only know "fewer")."""
     fc = v.forecasts[0]
-    if loss is not None and (loss.verdict in ("same", "depends") or v.move_room is not None):
-        return ag.code_brief(loss, v.move_room is not None, mismatch)
+    if loss is not None and (above or loss.verdict in ("same", "depends", "none") or v.move_room is not None):
+        return ag.code_brief(loss, v.move_room is not None, mismatch, above)
     own = [o for o in v.options if o.allowed and o.quality_cost_bdt is not None and o.kind != "renegotiate_date"]
     cheapest = min(own, key=lambda o: (o.cost_delta_bdt or 0.0) + o.quality_cost_bdt).title if own else None
     buyer = any(o.kind == "renegotiate_date" and o.allowed for o in v.options)
@@ -803,17 +804,30 @@ class OrderBook:
     def floor_report(self, order_id: str, factory_id: str, pieces_done: int, workers_present: int | None,
                      workers_planned: int | None, note: str, role: str) -> None:
         """D31: the exporter's floor representative posts the day's count from inside the factory (typed numbers,
-        no LLM). Once per factory per story day. The forecast prefers it over the factory's own report."""
+        no LLM). The forecast prefers it over the factory's own report. D52: a later count on the same day corrects the
+        earlier one: both stay in the store and on the timeline, and everything is recalculated from the latest. The
+        same count twice is one count; no correction once a rescue was chosen from today's count."""
         if role != FLOOR_REP_ROLE:
             raise PermissionError(f"only the {FLOOR_REP_ROLE.lower()} posts a floor report (got {role!r})")
         if factory_id not in self.requests(order_id):
             raise ValueError(f"{factory_id} has no work on this order")
         if pieces_done < 0 or (workers_present or 0) < 0 or (workers_planned or 0) < 0:
             raise ValueError("counts cannot be negative")
+        alloc = self.approved_allocation(order_id)
+        given = next((int(ln["qty"]) for ln in (alloc["lines"] if alloc else []) if ln["factory_id"] == factory_id), None)
+        if given is not None and pieces_done > given:
+            raise ValueError(f"{factory_id} was given {given:,} pieces, so it cannot have finished {pieces_done:,}; "
+                             "check the count")
         d = self.day(order_id)
-        uid = f"{order_id}:floor-{factory_id}-day{d}"
-        if any(u["update_id"] == uid for u in self.store.rows("progress_updates", order_id)):
+        today = [u for u in self.store.rows("progress_updates", order_id) if u["reporter"] == "floor_rep"
+                 and u["factory_id"] == factory_id and u["story_day"] == d]
+        last = today[-1] if today else None
+        if last is not None and (last["pieces_done_cum"], last["workers_present"], last["workers_planned"]) == \
+                (pieces_done, workers_present, workers_planned):
             return
+        if last is not None and self.chosen_rescue(order_id) is not None:
+            raise ValueError("a rescue was already chosen from today's count, so it can no longer be corrected")
+        uid = f"{order_id}:floor-{factory_id}-day{d}" + (f"-{len(today) + 1}" if today else "")
         att = (f", {workers_present} of {workers_planned} workers present" if workers_present is not None
                and workers_planned else "")
         text = f"{pieces_done:,} pieces counted on the floor{att}" + (f": {note.strip()}" if note.strip() else "")
@@ -822,7 +836,9 @@ class OrderBook:
             "pieces_done_cum": pieces_done, "delay_days": None, "cause_text": note.strip() or None,
             "quotes": "{}", "parse_status": "floor representative", "is_simulated": 0,
             "workers_present": workers_present, "workers_planned": workers_planned, "reporter": "floor_rep"})
-        self._event(order_id, "floor_report_posted", f"floor representative counted {pieces_done:,} at {factory_id}",
+        self._event(order_id, "floor_report_posted" if last is None else "floor_report_corrected",
+                    f"floor representative counted {pieces_done:,} at {factory_id}" if last is None else
+                    f"floor representative corrected the count at {factory_id}: {last['pieces_done_cum']:,} -> {pieces_done:,}",
                     role, subject=factory_id)
 
     def report_mismatches(self, order_id: str) -> list[dict]:
@@ -830,6 +846,9 @@ class OrderBook:
         pieces above REPORT_MISMATCH_PCT (placeholder) of the larger count. Both are shown; nobody is overruled."""
         rows = [u for u in self.store.rows("progress_updates", order_id)
                 if u["parse_status"] != "from offer" and u["pieces_done_cum"] is not None]
+        latest = {(u["factory_id"], u["story_day"]): u["update_id"] for u in rows if u["reporter"] == "floor_rep"}
+        rows = [u for u in rows if u["reporter"] != "floor_rep"    # D52: a corrected count replaces the earlier one
+                or latest[(u["factory_id"], u["story_day"])] == u["update_id"]]
         out = []
         for u in rows:
             if u["reporter"] != "floor_rep":
@@ -863,8 +882,9 @@ class OrderBook:
         return max(rows, key=lambda f: f["story_day"])["p_meet_order"] if rows else None
 
     def record_forecast(self, order_id: str, fc: lp.Forecast, last_day: int | None) -> None:
-        if any(f["story_day"] == fc.day and f["factory_id"] == fc.factory_id
-               for f in self.store.rows("forecasts", order_id)):
+        old = [f for f in self.store.rows("forecasts", order_id) if f["story_day"] == fc.day
+               and f["factory_id"] == fc.factory_id]
+        if old and old[-1]["projected"] == fc.projected:   # D52: a new count the same day is a new forecast
             return
         self.store.insert("forecasts", {
             "order_id": order_id, "story_day": fc.day, "factory_id": fc.factory_id,

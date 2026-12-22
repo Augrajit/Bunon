@@ -49,6 +49,7 @@ function Headline({f}: {f: S['ForecastOut']}) {
           target. At this rate it makes {n(fc.projected)} by its ship-by date.
           {f.order_shortfall > 0 && <> Last day to rescue: {f.last_rescue_day === null ? 'none left' : lastToday ? 'today' : `day ${f.last_rescue_day}`}.</>}</p>
       </div>
+      {f.before && <BeforeAfter f={f} b={f.before} />}
       {f.loss && <LossHeadline f={f} l={f.loss} />}
       {f.forecasts.length > 1 && (
         <Card title={`${f.forecasts.length} factories sent updates`}>
@@ -59,6 +60,33 @@ function Headline({f}: {f: S['ForecastOut']}) {
       )}
       <p className="note num">{CHANCE_LABEL}: <b>{pct(f.chance_after, 1)}</b>{f.chance_after !== f.chance_before && <> (planned: {pct(f.chance_before, 1)})</>}. {f.chance_note}</p>
     </section>
+  );
+}
+
+// D52: a floor count must visibly matter: the same screen on the factory's own report, and on the floor count
+function BeforeAfter({f, b}: {f: S['ForecastOut']; b: S['BeforeFloor']}) {
+  const best = (l: S['LossOut'] | null | undefined, short: number) => (short <= 0 ? 'not needed' : !l || !l.own.length ? 'none you can decide alone'
+    : l.verdict === 'same' || l.verdict === 'depends' ? l.own.map((o) => `${SHORT[o.kind]} ${bdt(o.total_bdt)}`).join(' or ')
+      : l.own.filter((o) => l.best.includes(o.kind)).map((o) => `${SHORT[o.kind]} ${bdt(o.total_bdt)}`)[0] ?? 'doing nothing costs least');
+  const same = b.floor_count === b.factory_count;
+  const change = f.order_shortfall - b.order_shortfall;
+  const text = same ? "Your count matches the factory's own, so nothing changes."
+    : f.order_shortfall <= 0 ? `On your count ${b.factory_id} finishes every piece in time. No rescue is needed.`
+      : change > 0 ? `Your count is lower than the factory's own: ${n(change)} more pieces short.`
+        : change < 0 ? `Your count is higher than the factory's own: ${n(-change)} fewer pieces short.` : 'Your count differs, but the pieces short stay the same.';
+  return (
+    <Card title={`What your floor count changed at ${b.factory_id}`}>
+      <table className="num">
+        <thead><tr><th /><th className="r">Factory's own report</th><th className="r">Your floor count</th></tr></thead>
+        <tbody>
+          <tr><td>Pieces finished</td><td className="r">{n(b.factory_count)}</td><td className="r"><b>{n(b.floor_count)}</b></td></tr>
+          <tr><td>Pieces short by the ship-by date</td><td className="r">{n(b.order_shortfall)}</td><td className="r"><b>{n(f.order_shortfall)}</b></td></tr>
+          <tr><td>Expected loss if you do nothing</td><td className="r">{bdt(b.loss?.do_nothing.total_bdt)}</td><td className="r"><b>{bdt(f.loss?.do_nothing.total_bdt)}</b></td></tr>
+          <tr><td>Best rescue you can decide alone</td><td className="r">{best(b.loss, b.order_shortfall)}</td><td className="r"><b>{best(f.loss, f.order_shortfall)}</b></td></tr>
+        </tbody>
+      </table>
+      <div className="body note">{text} Everything on this page now uses your count.</div>
+    </Card>
   );
 }
 
@@ -114,7 +142,8 @@ function Reports({order, u}: {order: S['OrderOut']; u: S['UpdatesOut']}) {
                 {!x.usable && <div className="warnt">No verified piece count: ask the factory. Left out of the forecast.</div>}</td></tr>
           ))}
           {u.floor_reports.map((x) => (
-            <tr key={'f' + x.factory_id + x.day}><td>Your floor representative</td><td>{x.factory_id}</td><td>{x.text}</td></tr>
+            <tr key={'f' + x.factory_id + x.day + x.pieces_done + x.corrected}><td>Your floor representative{x.corrected && <div className="note">corrected later</div>}</td>
+              <td>{x.factory_id}</td><td className={x.corrected ? 'note struck' : ''}>{x.text}</td></tr>
           ))}
         </tbody>
       </table>
@@ -130,36 +159,48 @@ function Reports({order, u}: {order: S['OrderOut']; u: S['UpdatesOut']}) {
 }
 
 function FloorForm({order, u}: {order: S['OrderOut']; u: S['UpdatesOut']}) {
-  const open = u.floor_report_open;
+  const open = [...u.floor_report_open, ...u.floor_report_correctable];
   const pick = open.find((f) => u.floor_script.some((s) => s.factory_id === f)) ?? open[0];
   const [chosen, setChosen] = useState<string | null>(null);
   const fid = chosen && open.includes(chosen) ? chosen : pick;
-  if (!fid) return null;
+  if (!fid) return <div className="body note">Today's count can no longer be corrected: a rescue was chosen from it.</div>;
+  const posted = u.floor_reports.filter((x) => x.factory_id === fid && x.day === order.day && !x.corrected)[0];
   return (
     <div className="body stack">
-      <b>Floor report for day {order.day}</b> <span className="note">Typed by you; no AI reads it. Defaults are the demo's script.</span>
-      <FloorFields key={fid} order={order} u={u} fid={fid} open={open} onPick={setChosen} />
+      <div><b>{posted ? `Correct today's count at ${fid}` : `Floor report for day ${order.day}`}</b> <span className="note">Typed by you; no AI reads it. {posted
+        ? 'The earlier count stays on the timeline; everything is recalculated from the latest one.' : "Defaults are the demo's script."}</span></div>
+      <FloorFields key={`${fid}-${posted?.pieces_done ?? 'new'}`} order={order} u={u} fid={fid} open={open} posted={posted} onPick={setChosen} />
     </div>
   );
 }
 
-function FloorFields({order, u, fid, open, onPick}: {order: S['OrderOut']; u: S['UpdatesOut']; fid: string; open: string[]; onPick: (f: string) => void}) {
-  const d = u.floor_script.find((s) => s.factory_id === fid);
-  const [v, setV] = useState({pieces: d?.pieces_done ?? 0, present: d?.workers_present ?? 0, planned: d?.workers_planned ?? 0, note: d?.note ?? ''});
+const count = (s: string) => (s.trim() === '' ? null : Number(s));
+
+function FloorFields({order, u, fid, open, posted, onPick}: {order: S['OrderOut']; u: S['UpdatesOut']; fid: string; open: string[]; posted?: S['FloorReport']; onPick: (f: string) => void}) {
+  const d = posted ?? u.floor_script.find((s) => s.factory_id === fid);
+  const str = (v: number | null | undefined) => (v === null || v === undefined ? '' : String(v));
+  const note = !posted && d && 'note' in d ? d.note : '';
+  const [v, setV] = useState({pieces: str(d?.pieces_done), present: str(d?.workers_present), planned: str(d?.workers_planned), note: note ?? ''});
   const act = useAction();
+  // an empty box is a missing count, never a zero; the API checks the same things
+  const pieces = count(v.pieces);
+  const problem = pieces === null ? 'Enter the number of pieces you counted (0 if none are finished).'
+    : pieces < 0 || (count(v.present) ?? 0) < 0 || (count(v.planned) ?? 0) < 0 ? 'A count cannot be negative.'
+      : !Number.isInteger(pieces) ? 'Enter a whole number of pieces.' : null;
   return (
     <>
       <div className="form">
         <label>Factory<select value={fid} onChange={(e) => onPick(e.target.value)}>{open.map((f) => <option key={f}>{f}</option>)}</select></label>
-        <label>Pieces counted<input type="number" min={0} value={v.pieces} onChange={(e) => setV({...v, pieces: Number(e.target.value)})} /></label>
-        <label>Workers present<input type="number" min={0} value={v.present} onChange={(e) => setV({...v, present: Number(e.target.value)})} /></label>
-        <label>Workers planned<input type="number" min={0} value={v.planned} onChange={(e) => setV({...v, planned: Number(e.target.value)})} /></label>
+        <label>Pieces counted<input type="number" min={0} value={v.pieces} onChange={(e) => setV({...v, pieces: e.target.value})} /></label>
+        <label>Workers present<input type="number" min={0} value={v.present} onChange={(e) => setV({...v, present: e.target.value})} /></label>
+        <label>Workers planned<input type="number" min={0} value={v.planned} onChange={(e) => setV({...v, planned: e.target.value})} /></label>
         <label style={{gridColumn: 'span 2'}}>What you saw<input value={v.note} onChange={(e) => setV({...v, note: e.target.value})} /></label>
       </div>
       <div className="row">
-        <button className="primary" type="button" disabled={act.busy} onClick={() => act.run(() => api.floorReport(order.order_id, {
-          factory_id: fid, pieces_done: v.pieces, workers_present: v.planned ? v.present : null, workers_planned: v.planned || null, note: v.note}))}>
-          Post floor report</button>
+        <button className="primary" type="button" disabled={act.busy || problem !== null} onClick={() => act.run(() => api.floorReport(order.order_id, {
+          factory_id: fid, pieces_done: pieces, workers_present: count(v.planned) ? count(v.present) : null, workers_planned: count(v.planned) || null, note: v.note}))}>
+          {posted ? 'Post the corrected count' : 'Post floor report'}</button>
+        {problem && <span className="warnt" role="alert">{problem}</span>}
         <ErrorLine error={act.error} />
       </div>
     </>

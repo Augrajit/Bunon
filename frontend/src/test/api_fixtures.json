@@ -2601,7 +2601,7 @@
    "name": null,
    "plan_id": null,
    "trial_until": null,
-   "workspace_id": "f7a44d04055d1b2ca5e3cc39aacc61ca"
+   "workspace_id": "563c63ee717cb526eeaf8cf57603335b"
   }
  },
  "GET /meta": {
@@ -2795,6 +2795,55 @@
   ]
  },
  "GET /orders/{id}/forecast": {
+  "before": {
+   "days_to_act": 0,
+   "factory_count": 1800,
+   "factory_id": "F1558",
+   "floor_count": 1600,
+   "level": "act today",
+   "loss": {
+    "best": [
+     "move",
+     "surge"
+    ],
+    "buyer": {
+     "kind": "renegotiate_date",
+     "risk_bdt": 98119.99999999994,
+     "title": "Renegotiate the date with the buyer",
+     "total_bdt": 169179.7467639312,
+     "with_risk_bdt": 267299.7467639311
+    },
+    "cancel_loss_bdt": 4400000.0,
+    "delay_bdt": 380966.18261463684,
+    "do_nothing": {
+     "kind": "accept_shortfall",
+     "risk_bdt": 195799.99999999994,
+     "title": "Ship short on the date",
+     "total_bdt": 541302.7975673032,
+     "with_risk_bdt": 737102.7975673031
+    },
+    "normal_bdt": 160336.6149526663,
+    "own": [
+     {
+      "kind": "move",
+      "risk_bdt": 359919.99999999994,
+      "title": "Move an unstarted style to another factory",
+      "total_bdt": 228192.42714130724,
+      "with_risk_bdt": 588112.4271413072
+     },
+     {
+      "kind": "surge",
+      "risk_bdt": 195799.99999999994,
+      "title": "Overtime at the same factory",
+      "total_bdt": 393046.7455885881,
+      "with_risk_bdt": 588846.7455885881
+     }
+    ],
+    "tie_pct": 0.02,
+    "verdict": "same"
+   },
+   "order_shortfall": 1320
+  },
   "chance_after": 0.9555,
   "chance_before": 0.9212,
   "chance_note": "It counts only shipping dates, never the pieces short. It rose because F1558 reported: Bunon now takes its projected pieces as certain to ship, so only the risk that F0288 is late is left in it.",
@@ -6752,11 +6801,15 @@
   }
  ],
  "GET /orders/{id}/updates": {
+  "floor_report_correctable": [
+   "F1558"
+  ],
   "floor_report_open": [
    "F0288"
   ],
   "floor_reports": [
    {
+    "corrected": false,
     "day": 12,
     "factory_id": "F1558",
     "pieces_done": 1600,
@@ -7278,7 +7331,7 @@
    }
   ],
   "issues": [],
-  "job_id": "03d0dcd350f0177f",
+  "job_id": "84c59dabe2f03a42",
   "limit_s": 60.0,
   "message": null,
   "name": "S01.txt",
@@ -7828,7 +7881,7 @@
    }
   ],
   "issues": [],
-  "job_id": "f8d23964b48f6df5",
+  "job_id": "c6a76f65cd7cf3aa",
   "limit_s": 60.0,
   "message": null,
   "name": "S02.txt",
@@ -8378,7 +8431,7 @@
    }
   ],
   "issues": [],
-  "job_id": "46974f1f4f2c8e8d",
+  "job_id": "6cb49f14a2fd5edb",
   "limit_s": 60.0,
   "message": null,
   "name": "S06.txt",
@@ -8928,7 +8981,7 @@
    }
   ],
   "issues": [],
-  "job_id": "14c38c08aa3b6a64",
+  "job_id": "56dc12580c165ff6",
   "limit_s": 60.0,
   "message": null,
   "name": "S07.txt",

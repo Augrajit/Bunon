@@ -210,3 +210,4 @@ button.link { background: none; border: 0; padding: 0; min-height: 0; color: var
 /* D52: expected loss is the follow-up screen's headline */
 .losses .metric .s + .s { margin-top: 4px; }
 .losses .wide-row { grid-column: 1 / -1; margin: 0; }
+.struck { text-decoration: line-through; }

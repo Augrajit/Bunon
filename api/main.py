@@ -725,6 +725,7 @@ def updates(order_id: str, c: Ctx = Depends(ctx)):
                         floor_reports=[M.FloorReport(**f) for f in st["floor_reports"]],
                         mismatches=[M.Mismatch(**x) for x in st["mismatches"]],
                         mismatch_threshold=C.REPORT_MISMATCH_PCT, floor_report_open=st["floor_report_open"],
+                        floor_report_correctable=st["floor_report_correctable"],
                         floor_script=[M.ScriptedCount(factory_id=r["factory_id"], pieces_done=r["pieces_done"],
                                                       workers_present=r.get("workers_present"),
                                                       workers_planned=r.get("workers_planned"),
@@ -733,6 +734,12 @@ def updates(order_id: str, c: Ctx = Depends(ctx)):
 
 @app.post("/orders/{order_id}/floor-report", response_model=M.Ok)
 def floor_report(order_id: str, body: M.FloorReportIn, c: Ctx = Depends(ctx)):
+    if body.pieces_done is None:
+        raise HTTPException(422, "Enter the number of pieces you counted (0 if none are finished).")
+    if min(body.pieces_done, body.workers_present or 0, body.workers_planned or 0) < 0:
+        raise HTTPException(422, "A count cannot be negative.")
+    if body.workers_planned and (body.workers_present or 0) > body.workers_planned:
+        raise HTTPException(422, "More workers present than planned: check the two numbers.")
     c.book.floor_report(_order(c, order_id), body.factory_id, body.pieces_done, body.workers_present,
                         body.workers_planned if body.workers_planned else None, body.note, c.need_role())
     return M.Ok(detail="floor report posted")
@@ -756,6 +763,12 @@ def _loss_out(x: ol.Losses | None) -> M.LossOut | None:
         buyer=_choice(x.buyer), verdict=x.verdict, best=list(x.best), cancel_loss_bdt=x.cancel_loss_bdt, tie_pct=C.TIE_PCT)
 
 
+def _before(x: dict | None) -> M.BeforeFloor | None:
+    return None if x is None else M.BeforeFloor(
+        factory_id=x["factory_id"], factory_count=x["factory_count"], floor_count=x["floor_count"], order_shortfall=x["short"],
+        loss=_loss_out(x["loss"]), level=x["level"][0], days_to_act=x["level"][1])
+
+
 @app.get("/orders/{order_id}/forecast", response_model=M.ForecastOut)
 def forecast(order_id: str, c: Ctx = Depends(ctx)):
     fu = _follow_up(c, order_id)
@@ -771,7 +784,7 @@ def forecast(order_id: str, c: Ctx = Depends(ctx)):
                                      styles=[s for s, _ in lp.styles_at(v.point, f.factory_id)])
                    for f in v.forecasts],
         chance_before=fc.p_before, chance_after=fc.p_after, previous_chance=fu.prev_p, level=fu.level,
-        chance_note=ol.chance_note(v), days_to_act=fu.days_to_act, loss=_loss_out(fu.loss),
+        chance_note=ol.chance_note(v), days_to_act=fu.days_to_act, loss=_loss_out(fu.loss), before=_before(fu.before),
         output_warn_ratio=C.OUTPUT_WARN_RATIO, last_rescue_day=v.last_day,
         last_rescue_date=_iso(c.book.date_of(v.last_day)) if v.last_day is not None else None,
         last_rescue_by=v.last_by, order_shortfall=fc.order_shortfall,

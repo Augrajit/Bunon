@@ -284,6 +284,64 @@
     "title": "AttributionOut",
     "type": "object"
    },
+   "BeforeFloor": {
+    "additionalProperties": false,
+    "description": "D52: what the screen said on the factory's own report, before the floor count replaced it.",
+    "properties": {
+     "days_to_act": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Days To Act"
+     },
+     "factory_count": {
+      "title": "Factory Count",
+      "type": "integer"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "floor_count": {
+      "title": "Floor Count",
+      "type": "integer"
+     },
+     "level": {
+      "title": "Level",
+      "type": "string"
+     },
+     "loss": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LossOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "order_shortfall": {
+      "title": "Order Shortfall",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "factory_id",
+     "factory_count",
+     "floor_count",
+     "order_shortfall",
+     "loss",
+     "level",
+     "days_to_act"
+    ],
+    "title": "BeforeFloor",
+    "type": "object"
+   },
    "Calibration": {
     "additionalProperties": false,
     "properties": {
@@ -2252,6 +2310,12 @@
    "FloorReport": {
     "additionalProperties": false,
     "properties": {
+     "corrected": {
+      "default": false,
+      "description": "D52: replaced by a later count the same day (kept for the record)",
+      "title": "Corrected",
+      "type": "boolean"
+     },
      "day": {
       "title": "Day",
       "type": "integer"
@@ -2311,6 +2375,7 @@
    },
    "FloorReportIn": {
     "additionalProperties": false,
+    "description": "The endpoint checks the counts itself, so a person gets a plain sentence, not a validator's message (D52).",
     "properties": {
      "factory_id": {
       "title": "Factory Id",
@@ -2322,14 +2387,19 @@
       "type": "string"
      },
      "pieces_done": {
-      "minimum": 0.0,
-      "title": "Pieces Done",
-      "type": "integer"
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pieces Done"
      },
      "workers_planned": {
       "anyOf": [
        {
-        "minimum": 0.0,
         "type": "integer"
        },
        {
@@ -2341,7 +2411,6 @@
      "workers_present": {
       "anyOf": [
        {
-        "minimum": 0.0,
         "type": "integer"
        },
        {
@@ -2352,8 +2421,7 @@
      }
     },
     "required": [
-     "factory_id",
-     "pieces_done"
+     "factory_id"
     ],
     "title": "FloorReportIn",
     "type": "object"
@@ -2361,6 +2429,17 @@
    "ForecastOut": {
     "additionalProperties": false,
     "properties": {
+     "before": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BeforeFloor"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "D52: before a floor count, on the factory's own report"
+     },
      "chance_after": {
       "title": "Chance After",
       "type": "number"
@@ -5777,6 +5856,14 @@
    "UpdatesOut": {
     "additionalProperties": false,
     "properties": {
+     "floor_report_correctable": {
+      "description": "D52: factories whose count today may still be corrected",
+      "items": {
+       "type": "string"
+      },
+      "title": "Floor Report Correctable",
+      "type": "array"
+     },
      "floor_report_open": {
       "description": "Factories the floor representative may still report today",
       "items": {
@@ -5825,6 +5912,7 @@
      "mismatches",
      "mismatch_threshold",
      "floor_report_open",
+     "floor_report_correctable",
      "floor_script"
     ],
     "title": "UpdatesOut",

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 Source = Literal["cache", "live", "template"]
 
@@ -452,6 +452,7 @@ class FloorReport(_M):
     pieces_done: int | None
     workers_present: int | None
     workers_planned: int | None
+    corrected: bool = Field(False, description="D52: replaced by a later count the same day (kept for the record)")
 
 
 class Mismatch(_M):
@@ -477,15 +478,22 @@ class UpdatesOut(_M):
     mismatches: list[Mismatch]
     mismatch_threshold: float
     floor_report_open: list[str] = Field(description="Factories the floor representative may still report today")
+    floor_report_correctable: list[str] = Field(description="D52: factories whose count today may still be corrected")
     floor_script: list[ScriptedCount] = Field(description="Demo form defaults (developer placeholders)")
 
 
 class FloorReportIn(_M):
+    """The endpoint checks the counts itself, so a person gets a plain sentence, not a validator's message (D52)."""
     factory_id: str
-    pieces_done: int = Field(ge=0)
-    workers_present: int | None = Field(None, ge=0)
-    workers_planned: int | None = Field(None, ge=0)
+    pieces_done: int | None = None
+    workers_present: int | None = None
+    workers_planned: int | None = None
     note: str = ""
+
+    @field_validator("pieces_done", "workers_present", "workers_planned", mode="before")
+    @classmethod
+    def _blank_is_missing(cls, v):
+        return None if isinstance(v, str) and not v.strip() else v
 
 
 class FactoryForecast(_M):
@@ -531,6 +539,17 @@ class LossOut(_M):
     tie_pct: float
 
 
+class BeforeFloor(_M):
+    """D52: what the screen said on the factory's own report, before the floor count replaced it."""
+    factory_id: str
+    factory_count: int
+    floor_count: int
+    order_shortfall: int
+    loss: LossOut | None
+    level: str
+    days_to_act: int | None
+
+
 class ForecastOut(_M):
     day: int
     date: str
@@ -542,6 +561,7 @@ class ForecastOut(_M):
     level: str = Field(description="act today / act soon / behind target / watch / on track (from pieces and days left)")
     days_to_act: int | None
     loss: LossOut | None = Field(description="Whole-style orders only")
+    before: BeforeFloor | None = Field(None, description="D52: before a floor count, on the factory's own report")
     output_warn_ratio: float
     last_rescue_day: int | None
     last_rescue_date: str | None

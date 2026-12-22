@@ -1282,6 +1282,25 @@ export interface components {
             /** Delays */
             delays: components["schemas"]["Delay"][];
         };
+        /**
+         * BeforeFloor
+         * @description D52: what the screen said on the factory's own report, before the floor count replaced it.
+         */
+        BeforeFloor: {
+            /** Days To Act */
+            days_to_act: number | null;
+            /** Factory Count */
+            factory_count: number;
+            /** Factory Id */
+            factory_id: string;
+            /** Floor Count */
+            floor_count: number;
+            /** Level */
+            level: string;
+            loss: components["schemas"]["LossOut"] | null;
+            /** Order Shortfall */
+            order_shortfall: number;
+        };
         /** Calibration */
         Calibration: {
             /** Bunon P */
@@ -1966,6 +1985,12 @@ export interface components {
         };
         /** FloorReport */
         FloorReport: {
+            /**
+             * Corrected
+             * @description D52: replaced by a later count the same day (kept for the record)
+             * @default false
+             */
+            corrected: boolean;
             /** Day */
             day: number;
             /** Factory Id */
@@ -1979,7 +2004,10 @@ export interface components {
             /** Workers Present */
             workers_present: number | null;
         };
-        /** FloorReportIn */
+        /**
+         * FloorReportIn
+         * @description The endpoint checks the counts itself, so a person gets a plain sentence, not a validator's message (D52).
+         */
         FloorReportIn: {
             /** Factory Id */
             factory_id: string;
@@ -1989,7 +2017,7 @@ export interface components {
              */
             note: string;
             /** Pieces Done */
-            pieces_done: number;
+            pieces_done?: number | null;
             /** Workers Planned */
             workers_planned?: number | null;
             /** Workers Present */
@@ -1997,6 +2025,8 @@ export interface components {
         };
         /** ForecastOut */
         ForecastOut: {
+            /** @description D52: before a floor count, on the factory's own report */
+            before?: components["schemas"]["BeforeFloor"] | null;
             /** Chance After */
             chance_after: number;
             /** Chance Before */
@@ -3140,6 +3170,11 @@ export interface components {
         };
         /** UpdatesOut */
         UpdatesOut: {
+            /**
+             * Floor Report Correctable
+             * @description D52: factories whose count today may still be corrected
+             */
+            floor_report_correctable: string[];
             /**
              * Floor Report Open
              * @description Factories the floor representative may still report today

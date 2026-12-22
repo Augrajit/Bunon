@@ -534,11 +534,14 @@ def updates(engine: Engine, book: sv.OrderBook, oid: str, client) -> dict | None
               "pieces_done": x["pieces_done_cum"], "workers_present": x["workers_present"],
               "workers_planned": x["workers_planned"]}
              for x in book.store.rows("progress_updates", oid) if x["reporter"] == "floor_rep" and x["story_day"] <= u]
+    latest = {(x["factory_id"], x["day"]): i for i, x in enumerate(floor)}   # D52: earlier counts stay, marked corrected
+    floor = [{**x, "corrected": latest[(x["factory_id"], x["day"])] != i} for i, x in enumerate(floor)]
     mism = [x for x in book.report_mismatches(oid) if x["day"] <= u]
     d = book.day(oid)
     done = {(x["factory_id"], x["day"]) for x in floor}
     return {"split_qty": qty, "upto": u, "updates": shown, "floor_reports": floor, "mismatches": mism,
             "floor_report_open": [f for f in qty if (f, d) not in done],
+            "floor_report_correctable": [f for f in qty if (f, d) in done] if book.chosen_rescue(oid) is None else [],
             "floor_script": floor_script(d)}
 
 
@@ -562,6 +565,7 @@ class FollowUp:
     split_point: object
     days_to_act: int | None = None      # D52: outlook.level
     loss: object | None = None          # D52: outlook.Losses (whole styles)
+    before: dict | None = None          # D52: the same view on the factories' own reports, when a floor count replaced one
 
 
 def follow_up(engine: Engine, book: sv.OrderBook, oid: str, client) -> FollowUp | None:
@@ -583,7 +587,27 @@ def follow_up(engine: Engine, book: sv.OrderBook, oid: str, client) -> FollowUp 
         book.record_forecast(oid, f, v.last_day)
     level, left = ol.level(fc, v.last_day, prev)
     mm = [x for x in book.report_mismatches(oid) if x["factory_id"] == fc.factory_id and x["day"] == fc.day]
-    return FollowUp(v, ups, terms, prev, level, mm, b, v.point, left, ol.losses(v, b.order) if fc.whole_styles else None)
+    return FollowUp(v, ups, terms, prev, level, mm, b, v.point, left, ol.losses(v, b.order) if fc.whole_styles else None,
+                    _before_floor(engine, book, oid, b, terms, ups, qty, u))
+
+
+def _before_floor(engine: Engine, book: sv.OrderBook, oid: str, b, terms: tuple, ups: tuple, qty: dict, u: int) -> dict | None:
+    """What the screen would say on the factories' own reports alone, when a floor count replaced one of them (D52: the
+    floor count must visibly matter). None when there is no floor count, or the factory sent no report of its own."""
+    floored = {x.factory_id: x for x in ups if x.reporter == "floor_rep"}
+    if not floored:
+        return None
+    own = tuple(lp.latest_updates([x for x in book.updates(oid) if x.factory_id in qty and x.day <= u
+                                   and x.reporter != "floor_rep"]))
+    told = {x.factory_id: x for x in own}
+    if not set(floored) <= set(told):
+        return None
+    v = engine.view(b, terms, own)
+    fc = v.forecasts[0]
+    f = next(x.factory_id for x in ups if x.factory_id in floored)
+    return {"factory_id": f, "factory_count": told[f].pieces_done, "floor_count": floored[f].pieces_done,
+            "short": fc.order_shortfall, "loss": ol.losses(v, b.order) if fc.whole_styles else None,
+            "level": ol.level(fc, v.last_day)}
 
 
 def explanation(fu: FollowUp, client) -> dict | None:
@@ -598,7 +622,9 @@ def explanation(fu: FollowUp, client) -> dict | None:
                 "text": None, "source": "template", "level": fu.level}
     if fc.whole_styles:
         # D52: cached AI text or the code's text; a judge's own floor count must never wait for a live call
-        br = sv.brief(fu.view, any(x["flagged"] for x in fu.mismatches), offline_copy(client), loss=fu.loss)
+        above = any(x["flagged"] and x["floor_count"] > x["factory_count"] for x in fu.mismatches)
+        br = sv.brief(fu.view, any(x["flagged"] for x in fu.mismatches) and not above, offline_copy(client), loss=fu.loss,
+                      above=above)
         return {"kind": "brief", "decision": br.decision, "bullets": list(br.bullets), "headline": None,
                 "text": None, "source": br.source, "level": fu.level}
     fcount = fu.mismatches[0]["factory_count"] if fu.mismatches and fc.reporter == "floor_rep" else None

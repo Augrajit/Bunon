@@ -462,3 +462,83 @@ def test_each_factory_confirms_its_order_before_production(walk, api):
     v("post", f"/orders/{oid}/advance", PM, json={"to": "update"})
     kinds = [e["kind"] for e in v("get", f"/orders/{oid}/timeline")]
     assert "orders_sent" in kinds and kinds.count("factory_order_confirmed") == 2 and "factory_order_issue" in kinds
+
+
+# --- D52, judge fix 2: the floor count visibly matters ----------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def day12(api):
+    v = Visitor(api)
+    oid = v.confirm()
+    v.to_day12(oid)
+    v("get", f"/orders/{oid}/updates")
+    return v, oid
+
+
+# count -> pieces short, expected loss of doing nothing, verdict, best option(s), level (the engine's numbers, D52)
+COUNTS = [(0, 6_720, 2_155_023, "none", (), "act today"),
+          (500, 5_220, 1_666_885, "clear", ("surge",), "act today"),
+          (800, 4_320, 1_407_135, "clear", ("surge",), "act today"),
+          (1_200, 3_120, 1_060_802, "clear", ("move",), "act today"),
+          (1_600, 1_920, 714_469, "clear", ("move",), "act today"),
+          (1_800, 1_320, 541_303, "same", ("move", "surge"), "act today"),
+          (2_000, 720, 368_136, "clear", ("surge",), "act today"),
+          (2_800, 0, 160_337, "none", (), "on track"),
+          (6_720, 0, 160_337, "none", (), "on track")]
+
+
+def test_every_floor_count_recalculates_and_reads_sensibly(day12):
+    """One order, one count after the other: each corrects the last, so everything follows the latest count and every
+    count stays on the timeline. No crash, no live AI call, and text that fits the numbers."""
+    v, oid = day12
+    for i, (n, short, nothing, verdict, best, level) in enumerate(COUNTS):
+        v("post", f"/orders/{oid}/floor-report", FLOOR, json={"factory_id": "F1558", "pieces_done": n, "workers_present": 42,
+                                                             "workers_planned": 60})
+        f = v("get", f"/orders/{oid}/forecast")
+        x = f["loss"]
+        assert (f["order_shortfall"], round(x["do_nothing"]["total_bdt"]), x["verdict"], f["level"]) == \
+            (short, nothing, verdict, level), n
+        assert set(x["best"]) == set(best), n
+        assert round(x["normal_bdt"]) == 160_337
+        b = f["before"]
+        assert (b["factory_count"], b["floor_count"], b["order_shortfall"], round(b["loss"]["do_nothing"]["total_bdt"])) == \
+            (1_800, n, 1_320, 541_303), n
+        e = v("get", f"/orders/{oid}/warning")["explanation"]
+        text = "" if e is None else " ".join([e["decision"], *e["bullets"]])
+        assert (e is None) == (level == "on track") and (e is None or e["source"] in ("cache", "template"))
+        assert ("above the factory's own report" in text) == (n == 2_000), text
+        assert "below the factory's own report" not in text or n < 1_800
+        r = v("get", f"/orders/{oid}/rescue")
+        o = {y["kind"]: y for y in r["options"]}
+        assert r["needed"] == (short > 0) and r["cancel_loss_bdt"] == 4_400_000
+        assert all(y["cancel_risk_bdt"] is not None for y in o.values() if y["allowed"] and y["chance"] is not None)
+        if n in (500, 800):
+            assert o["move"]["note"].startswith("F2829 can't take all the unstarted styles"), o["move"]["note"]
+    tl = [e["summary"] for e in v("get", f"/orders/{oid}/timeline") if e["kind"].startswith("floor_report")]
+    assert len(tl) == len(COUNTS) and "counted 0 at F1558" in tl[0] and tl[-1].endswith("2,800 -> 6,720")
+    fr = v("get", f"/orders/{oid}/updates")
+    assert [r["corrected"] for r in fr["floor_reports"]] == [True] * (len(COUNTS) - 1) + [False]
+    assert len(fr["mismatches"]) == 1 and fr["mismatches"][0]["floor_count"] == 6_720
+    assert "F1558" in fr["floor_report_correctable"]
+
+
+def test_a_bad_floor_count_gets_a_plain_sentence(day12):
+    v, oid = day12
+    for body, words in (({"pieces_done": None}, "Enter the number of pieces"), ({"pieces_done": ""}, "Enter the number of pieces"),
+                        ({}, "Enter the number of pieces"), ({"pieces_done": -5}, "cannot be negative"),
+                        ({"pieces_done": 10, "workers_present": 70, "workers_planned": 60}, "More workers present")):
+        r = v("post", f"/orders/{oid}/floor-report", FLOOR, ok=422, json={"factory_id": "F1558", **body})
+        assert isinstance(r["detail"], str) and words in r["detail"]
+    r = v("post", f"/orders/{oid}/floor-report", FLOOR, ok=409, json={"factory_id": "F1558", "pieces_done": 9_000})
+    assert "was given 6,720 pieces" in r["detail"]
+
+
+def test_no_correction_after_a_rescue_was_chosen(api):
+    v = Visitor(api)
+    oid = v.confirm()
+    v.to_day12(oid)
+    v("get", f"/orders/{oid}/updates")
+    v("post", f"/orders/{oid}/floor-report", FLOOR, json={"factory_id": "F1558", "pieces_done": 1_600})
+    v("post", f"/orders/{oid}/rescue/choice", PM, json={"kind": "move"})
+    r = v("post", f"/orders/{oid}/floor-report", FLOOR, ok=409, json={"factory_id": "F1558", "pieces_done": 1_500})
+    assert "a rescue was already chosen" in r["detail"]

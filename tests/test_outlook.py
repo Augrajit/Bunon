@@ -76,3 +76,38 @@ def test_the_box_never_names_a_winner_in_a_tie():
     tie = ol.losses(view(fc(1320), options(541_303.0, (7_594.0, 385_453.0))), O)
     b = ag.code_brief(tie, False, False)
     assert b.source == "template" and "about the same" in " ".join(b.bullets) and "cheapest" not in " ".join(b.bullets)
+
+
+# --- item 3: the record and the estimate, and why F1558 ----------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def demo():
+    from bunon import flow as fl
+    if not C.PUBLIC_DB.exists():
+        pytest.skip("run `python -m bunon.data_gen` first")
+    e = fl.Engine()
+    e.wait_s = 600.0
+    return e, e.plans(fl.demo_intake_order(), full=False)
+
+
+def test_f1558_has_one_record_and_one_estimate_everywhere(demo):
+    e, b = demo
+    assert e.records()["F1558"] == (18, 14)
+    est = ol.estimate(e.world, "F1558")
+    assert est == pytest.approx(1 - next(c for c in b.cands if c.factory_id == "F1558").p_fail) and round(est, 2) == 0.98
+    note = ol.estimate_note()
+    assert "4 spare days" in note and "90%" in note and "synthetic" in note
+
+
+def test_why_f1558_is_a_near_tie_chosen_on_rejects(demo):
+    e, b = demo
+    w = ol.why_chosen(b, e.records())
+    assert [x.chosen.factory_id for x in w] == ["F1558"]                     # F0288 shipped 6 of 6: no note
+    x = w[0]
+    assert [r.factory_id for r in x.rivals] == ["F2184", "F2427"]            # the better record, and the closest rival
+    assert x.text.startswith("A near tie. F2184 shipped 6 of 6 on time and is cheaper per piece, F1558 14 of 18.")
+    assert "on rejects: about 0.4% against 3.0%" in x.text and "synthetic" in x.text
+    gaps = [r.expected_bdt - x.chosen.expected_bdt for r in x.rivals]
+    assert [round(g) for g in gaps] == [10_100, 7_393] and max(gaps) / x.chosen.expected_bdt < C.TIE_PCT
+    hidden = ol.why_chosen(b, e.records(), lambda f: f != "F1558")
+    assert hidden == []                                                      # a factory that hides its record: no note

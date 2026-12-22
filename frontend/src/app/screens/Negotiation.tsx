@@ -1,7 +1,7 @@
 // Step 2, negotiation (days 0-2): the plan and its memo, a new entrant's priced trial style, the sourcing round
 // (drafts a person approves), the factories' replies read under the quote rule, and the split a person approves.
 import {api, type S} from '../api';
-import {Banner, bdt, bold, Card, ErrorLine, Loaded, Markdown, Metric, n, pct, Simulated, Source, useAction, useApp, useLoad} from '../ui';
+import {Banner, bdt, bold, Card, ErrorLine, Loaded, Markdown, Metric, n, pct, RecordCell, Simulated, Source, useAction, useApp, useLoad} from '../ui';
 
 const approved = (s: string | null | undefined) => s === 'approved' || s === 'superseded';
 
@@ -47,14 +47,16 @@ function PlanCard({order, plan: p}: {order: S['OrderOut']; plan: S['PlanOut']}) 
       <div className="grid2">
         <Card title="The plan">
           <table>
-            <thead><tr><th>Factory</th><th className="hide-sm">District</th><th>Styles</th><th className="r">Pieces</th>
+            <thead><tr><th>Factory, its record, the model estimate</th><th>Styles</th><th className="r">Pieces</th>
               <th className="r hide-xs">CM, ৳ per piece</th><th className="r hide-sm">Late or short in failed runs</th></tr></thead>
             <tbody>{p.lines.map((l) => (
-              <tr key={l.factory_id}><td>{l.factory_id}</td><td className="hide-sm">{l.district}</td><td>{l.styles.join(', ')}</td>
+              <tr key={l.factory_id}><td><b>{l.factory_id}</b> <span className="note">{l.district}</span><RecordCell r={l.record} /></td><td>{l.styles.join(', ')}</td>
                 <td className="r">{n(l.pieces)}</td><td className="r hide-xs">{l.cm_bdt_per_piece.toFixed(1)}</td>
                 <td className="r hide-sm">{pct(l.fail_share)}</td></tr>
             ))}</tbody>
           </table>
+          {p.why.map((w) => <WhyThis key={w.factory_id} w={w} />)}
+          <div className="body note">{p.estimate_note}</div>
           {p.whole_styles && <div className="body note">Success means every factory ships its styles by its date. Short pieces
             and rejects are a cost: about {n(p.expected_short_pcs)} pieces short and {n(p.expected_reject_pcs)} rejects expected.</div>}
           <div className="actions">
@@ -96,6 +98,24 @@ function PlanCard({order, plan: p}: {order: S['OrderOut']; plan: S['PlanOut']}) 
         ))}</>}
       </Loaded>
     </>
+  );
+}
+
+// D52: why the plan uses a factory whose own record is not the best (computed by the planner's own measure)
+function WhyThis({w}: {w: S['WhyFactory']}) {
+  return (
+    <div className="body stack why">
+      <div><b>Why {w.factory_id}?</b> {w.text}</div>
+      <details>
+        <summary className="note">Compare {w.rows.map((r) => r.factory_id).join(', ')} for these {n(w.pieces)} pieces</summary>
+        <div className="scroll-x"><table className="num">
+          <thead><tr><th>Factory</th><th>Record</th><th className="r">CM, ৳</th><th className="r">Rejects (est.)</th><th className="r">Expected total*</th></tr></thead>
+          <tbody>{w.rows.map((r) => <tr key={r.factory_id}><td>{r.factory_id}</td><td>{r.on_time} of {r.jobs}</td><td className="r">{r.cm_bdt_per_piece.toFixed(1)}</td>
+            <td className="r">{pct(r.reject_rate, 1)}</td><td className="r">{bdt(r.expected_bdt)}</td></tr>)}</tbody>
+        </table></div>
+        <div className="note">*Rate, transport, expected short pieces and rejects, and lateness risk. Fabric costs the same at every factory.</div>
+      </details>
+    </div>
   );
 }
 

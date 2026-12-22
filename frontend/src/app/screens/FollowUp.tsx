@@ -241,7 +241,10 @@ function Rescue({order, f}: {order: S['OrderOut']; f: S['ForecastOut']}) {
     <Loaded q={rescue} what="Scoring the rescue options…">
       {(r) => {
         const chosen = r.options.find((o) => o.kind === r.chosen) ?? null;
-        const sel = pick ?? r.options.find((o) => o.allowed)?.kind ?? null;
+        // no option is preselected when the numbers name no winner (D52)
+        const open = f.loss?.verdict === 'same' || f.loss?.verdict === 'depends';
+        const sel = pick ?? (open ? null : f.loss?.best[0] ?? r.options.find((o) => o.allowed)?.kind ?? null);
+        const canMove = r.options.some((o) => o.kind === 'move' && o.allowed);
         const moveApproved = chosen?.kind === 'move' && (chosen.plan_status === 'approved' || chosen.plan_status === 'superseded');
         const needsMessages = chosen && (chosen.kind === 'surge' || moveApproved);
         return (
@@ -288,7 +291,7 @@ function Rescue({order, f}: {order: S['OrderOut']; f: S['ForecastOut']}) {
             )}
             {needsMessages && <Messages order={order} />}
             {(!r.needed || (chosen && !needsMessages && chosen.kind !== 'move')) && <ToQc order={order} />}
-            {f.last_rescue_by && <div className="note">The factory that could still take a style today: {f.last_rescue_by}.</div>}
+            {f.last_rescue_by && canMove && <div className="note">The factory that could still take a style today: {f.last_rescue_by}.</div>}
           </>
         );
       }}

@@ -1841,6 +1841,10 @@
    "FactoriesOut": {
     "additionalProperties": false,
     "properties": {
+     "estimate_note": {
+      "title": "Estimate Note",
+      "type": "string"
+     },
      "factories": {
       "items": {
        "$ref": "#/components/schemas/FactoryCard"
@@ -1855,6 +1859,7 @@
     },
     "required": [
      "factories",
+     "estimate_note",
      "note"
     ],
     "title": "FactoriesOut",
@@ -1883,11 +1888,6 @@
       "title": "New Entrant",
       "type": "boolean"
      },
-     "on_time_share": {
-      "description": "1 - p_fail: chance it ships by its date (synthetic history)",
-      "title": "On Time Share",
-      "type": "number"
-     },
      "proven": {
       "title": "Proven",
       "type": "boolean"
@@ -1895,6 +1895,9 @@
      "qc_defect": {
       "title": "Qc Defect",
       "type": "number"
+     },
+     "record": {
+      "$ref": "#/components/schemas/OnTime"
      },
      "record_shared": {
       "anyOf": [
@@ -1920,7 +1923,7 @@
      "workers",
      "capability",
      "qc_defect",
-     "on_time_share",
+     "record",
      "record_shared",
      "new_entrant"
     ],
@@ -2081,6 +2084,10 @@
    "FactoryRecordOut": {
     "additionalProperties": false,
     "properties": {
+     "estimate_note": {
+      "title": "Estimate Note",
+      "type": "string"
+     },
      "factory_id": {
       "title": "Factory Id",
       "type": "string"
@@ -2090,6 +2097,9 @@
       "description": "Counted from platform rows (simulated factories in the demo)",
       "title": "Platform",
       "type": "object"
+     },
+     "record": {
+      "$ref": "#/components/schemas/OnTime"
      },
      "record_shared": {
       "anyOf": [
@@ -2110,6 +2120,8 @@
      "factory_id",
      "platform",
      "synthetic_history",
+     "record",
+     "estimate_note",
      "record_shared"
     ],
     "title": "FactoryRecordOut",
@@ -3448,6 +3460,55 @@
     "title": "Ok",
     "type": "object"
    },
+   "OnTime": {
+    "additionalProperties": false,
+    "description": "D52: a factory's own record and the model's estimate, two different things shown apart on every page.",
+    "properties": {
+     "estimate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Model estimate: ships within the plan's spare days (see estimate_note)",
+      "title": "Estimate"
+     },
+     "jobs": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Past jobs (synthetic history); None when the factory does not share its record",
+      "title": "Jobs"
+     },
+     "on_time": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Of those, shipped on the promised date",
+      "title": "On Time"
+     }
+    },
+    "required": [
+     "jobs",
+     "on_time",
+     "estimate"
+    ],
+    "title": "OnTime",
+    "type": "object"
+   },
    "OrderAnswerIn": {
     "additionalProperties": false,
     "properties": {
@@ -4043,6 +4104,9 @@
       "title": "Production Days",
       "type": "integer"
      },
+     "record": {
+      "$ref": "#/components/schemas/OnTime"
+     },
      "share": {
       "title": "Share",
       "type": "number"
@@ -4068,7 +4132,8 @@
      "cm_bdt_per_piece",
      "transit_days",
      "production_days",
-     "fail_share"
+     "fail_share",
+     "record"
     ],
     "title": "PlanLine",
     "type": "object"
@@ -4121,6 +4186,10 @@
      "cost_transport_bdt": {
       "title": "Cost Transport Bdt",
       "type": "number"
+     },
+     "estimate_note": {
+      "title": "Estimate Note",
+      "type": "string"
      },
      "expected_reject_pcs": {
       "anyOf": [
@@ -4209,6 +4278,14 @@
      "whole_styles": {
       "title": "Whole Styles",
       "type": "boolean"
+     },
+     "why": {
+      "description": "D52: planned factories whose own record is below 90% on time",
+      "items": {
+       "$ref": "#/components/schemas/WhyFactory"
+      },
+      "title": "Why",
+      "type": "array"
      }
     },
     "required": [
@@ -4231,7 +4308,9 @@
      "short_cost_bdt",
      "naive_chance",
      "whole_styles",
-     "lines"
+     "lines",
+     "why",
+     "estimate_note"
     ],
     "title": "PlanOut",
     "type": "object"
@@ -6025,6 +6104,80 @@
      "explanation"
     ],
     "title": "WarningOut",
+    "type": "object"
+   },
+   "WhyFactory": {
+    "additionalProperties": false,
+    "description": "D52: why the plan uses a factory whose own record is not the best.",
+    "properties": {
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "pieces": {
+      "title": "Pieces",
+      "type": "integer"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/WhyRow"
+      },
+      "title": "Rows",
+      "type": "array"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "factory_id",
+     "pieces",
+     "text",
+     "rows"
+    ],
+    "title": "WhyFactory",
+    "type": "object"
+   },
+   "WhyRow": {
+    "additionalProperties": false,
+    "properties": {
+     "cm_bdt_per_piece": {
+      "title": "Cm Bdt Per Piece",
+      "type": "number"
+     },
+     "expected_bdt": {
+      "description": "Rate, transport, expected short pieces and rejects, and lateness risk",
+      "title": "Expected Bdt",
+      "type": "number"
+     },
+     "factory_id": {
+      "title": "Factory Id",
+      "type": "string"
+     },
+     "jobs": {
+      "title": "Jobs",
+      "type": "integer"
+     },
+     "on_time": {
+      "title": "On Time",
+      "type": "integer"
+     },
+     "reject_rate": {
+      "description": "Model estimate",
+      "title": "Reject Rate",
+      "type": "number"
+     }
+    },
+    "required": [
+     "factory_id",
+     "jobs",
+     "on_time",
+     "cm_bdt_per_piece",
+     "reject_rate",
+     "expected_bdt"
+    ],
+    "title": "WhyRow",
     "type": "object"
    },
    "WorkspaceOut": {

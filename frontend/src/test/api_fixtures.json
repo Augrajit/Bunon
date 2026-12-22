@@ -96,6 +96,7 @@
   ]
  },
  "GET /factories?order_id={id}": {
+  "estimate_note": "Record: past jobs shipped on the promised date (synthetic history). Model estimate: the chance of shipping within 4 spare days; it rests on our assumption that a basic plan succeeds 90% of the time.",
   "factories": [
    {
     "capability": 2,
@@ -103,9 +104,13 @@
     "district": "gazipur",
     "factory_id": "F2314",
     "new_entrant": false,
-    "on_time_share": 0.9702783880928204,
     "proven": true,
     "qc_defect": 0.008278962772953497,
+    "record": {
+     "estimate": 0.9702783880928204,
+     "jobs": 9,
+     "on_time": 7
+    },
     "record_shared": true,
     "workers": 2800
    },
@@ -115,9 +120,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2829",
     "new_entrant": false,
-    "on_time_share": 0.976456230201083,
     "proven": true,
     "qc_defect": 0.01121644395700017,
+    "record": {
+     "estimate": 0.976456230201083,
+     "jobs": 12,
+     "on_time": 10
+    },
     "record_shared": true,
     "workers": 3550
    },
@@ -127,9 +136,13 @@
     "district": "unknown",
     "factory_id": "F1123",
     "new_entrant": false,
-    "on_time_share": 0.9664870448831734,
     "proven": false,
     "qc_defect": 0.011137553796272164,
+    "record": {
+     "estimate": 0.9664870448831734,
+     "jobs": 2,
+     "on_time": 0
+    },
     "record_shared": null,
     "workers": 11700
    },
@@ -139,9 +152,13 @@
     "district": "gazipur",
     "factory_id": "F0963",
     "new_entrant": false,
-    "on_time_share": 0.9735203625508227,
     "proven": true,
     "qc_defect": 0.03153215755211111,
+    "record": {
+     "estimate": 0.9735203625508227,
+     "jobs": 8,
+     "on_time": 6
+    },
     "record_shared": null,
     "workers": 1850
    },
@@ -151,9 +168,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1611",
     "new_entrant": false,
-    "on_time_share": 0.970780898590042,
     "proven": false,
     "qc_defect": 0.012386078065577904,
+    "record": {
+     "estimate": 0.970780898590042,
+     "jobs": 1,
+     "on_time": 0
+    },
     "record_shared": null,
     "workers": 6800
    },
@@ -163,9 +184,13 @@
     "district": "unknown",
     "factory_id": "F0156",
     "new_entrant": false,
-    "on_time_share": 0.9768147601816921,
     "proven": true,
     "qc_defect": 0.023527046676835226,
+    "record": {
+     "estimate": 0.9768147601816921,
+     "jobs": 7,
+     "on_time": 6
+    },
     "record_shared": null,
     "workers": 5250
    },
@@ -175,9 +200,13 @@
     "district": "gazipur",
     "factory_id": "F0657",
     "new_entrant": false,
-    "on_time_share": 0.9775435096181445,
     "proven": true,
     "qc_defect": 0.026084740127372674,
+    "record": {
+     "estimate": 0.9775435096181445,
+     "jobs": 7,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 5050
    },
@@ -187,9 +216,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1444",
     "new_entrant": false,
-    "on_time_share": 0.9794332223930269,
     "proven": true,
     "qc_defect": 0.041409933337405426,
+    "record": {
+     "estimate": 0.9794332223930269,
+     "jobs": 23,
+     "on_time": 19
+    },
     "record_shared": null,
     "workers": 3500
    },
@@ -199,9 +232,13 @@
     "district": "gazipur",
     "factory_id": "F1233",
     "new_entrant": false,
-    "on_time_share": 0.9314372515060815,
     "proven": true,
     "qc_defect": 0.09584537614295713,
+    "record": {
+     "estimate": 0.9314372515060815,
+     "jobs": 16,
+     "on_time": 10
+    },
     "record_shared": null,
     "workers": 4750
    },
@@ -211,9 +248,13 @@
     "district": "gazipur",
     "factory_id": "F1856",
     "new_entrant": false,
-    "on_time_share": 0.9777411131468646,
     "proven": true,
     "qc_defect": 0.06431056697958173,
+    "record": {
+     "estimate": 0.9777411131468646,
+     "jobs": 8,
+     "on_time": 7
+    },
     "record_shared": true,
     "workers": 3100
    },
@@ -223,9 +264,13 @@
     "district": "gazipur",
     "factory_id": "F3066",
     "new_entrant": false,
-    "on_time_share": 0.9736846865051443,
     "proven": true,
     "qc_defect": 0.00627956940022497,
+    "record": {
+     "estimate": 0.9736846865051443,
+     "jobs": 13,
+     "on_time": 10
+    },
     "record_shared": null,
     "workers": 3500
    },
@@ -235,9 +280,13 @@
     "district": "gazipur",
     "factory_id": "F0918",
     "new_entrant": false,
-    "on_time_share": 0.981130120985194,
     "proven": true,
     "qc_defect": 0.005476001360349251,
+    "record": {
+     "estimate": 0.981130120985194,
+     "jobs": 14,
+     "on_time": 13
+    },
     "record_shared": null,
     "workers": 2950
    },
@@ -247,9 +296,13 @@
     "district": "gazipur",
     "factory_id": "F1916",
     "new_entrant": false,
-    "on_time_share": 0.9729897433972734,
     "proven": false,
     "qc_defect": 0.10262062893470293,
+    "record": {
+     "estimate": 0.9729897433972734,
+     "jobs": 2,
+     "on_time": 2
+    },
     "record_shared": null,
     "workers": 3000
    },
@@ -259,9 +312,13 @@
     "district": "unknown",
     "factory_id": "F0791",
     "new_entrant": false,
-    "on_time_share": 0.970780898590042,
     "proven": false,
     "qc_defect": 0.05028687311662704,
+    "record": {
+     "estimate": 0.970780898590042,
+     "jobs": 1,
+     "on_time": 0
+    },
     "record_shared": null,
     "workers": 5500
    },
@@ -271,9 +328,13 @@
     "district": "narayanganj",
     "factory_id": "F0595",
     "new_entrant": false,
-    "on_time_share": 0.9679644746936306,
     "proven": true,
     "qc_defect": 0.040606283324503806,
+    "record": {
+     "estimate": 0.9679644746936306,
+     "jobs": 4,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 5000
    },
@@ -283,9 +344,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1064",
     "new_entrant": false,
-    "on_time_share": 0.9752654124205048,
     "proven": true,
     "qc_defect": 0.023440432260198946,
+    "record": {
+     "estimate": 0.9752654124205048,
+     "jobs": 5,
+     "on_time": 4
+    },
     "record_shared": null,
     "workers": 3000
    },
@@ -295,9 +360,13 @@
     "district": "gazipur",
     "factory_id": "F0620",
     "new_entrant": false,
-    "on_time_share": 0.9823002928176748,
     "proven": true,
     "qc_defect": 0.05892296598782552,
+    "record": {
+     "estimate": 0.9823002928176748,
+     "jobs": 16,
+     "on_time": 15
+    },
     "record_shared": null,
     "workers": 3000
    },
@@ -307,9 +376,13 @@
     "district": "gazipur",
     "factory_id": "F2308",
     "new_entrant": false,
-    "on_time_share": 0.9704228242043628,
     "proven": true,
     "qc_defect": 0.0248208891883361,
+    "record": {
+     "estimate": 0.9704228242043628,
+     "jobs": 7,
+     "on_time": 4
+    },
     "record_shared": null,
     "workers": 2000
    },
@@ -319,9 +392,13 @@
     "district": "unknown",
     "factory_id": "F0445",
     "new_entrant": false,
-    "on_time_share": 0.9703074923499809,
     "proven": true,
     "qc_defect": 0.008047866224315631,
+    "record": {
+     "estimate": 0.9703074923499809,
+     "jobs": 13,
+     "on_time": 10
+    },
     "record_shared": null,
     "workers": 4200
    },
@@ -331,9 +408,13 @@
     "district": "gazipur",
     "factory_id": "F1465",
     "new_entrant": false,
-    "on_time_share": 0.9691100007594015,
     "proven": true,
     "qc_defect": 0.007987388286269393,
+    "record": {
+     "estimate": 0.9691100007594015,
+     "jobs": 8,
+     "on_time": 6
+    },
     "record_shared": null,
     "workers": 3200
    },
@@ -343,9 +424,13 @@
     "district": "mymensingh",
     "factory_id": "F0016",
     "new_entrant": false,
-    "on_time_share": 0.9811732479059907,
     "proven": true,
     "qc_defect": 0.020761657359109384,
+    "record": {
+     "estimate": 0.9811732479059907,
+     "jobs": 13,
+     "on_time": 8
+    },
     "record_shared": null,
     "workers": 2000
    },
@@ -355,9 +440,13 @@
     "district": "gazipur",
     "factory_id": "F0824",
     "new_entrant": false,
-    "on_time_share": 0.9783258730871441,
     "proven": true,
     "qc_defect": 0.028039977806033158,
+    "record": {
+     "estimate": 0.9783258730871441,
+     "jobs": 15,
+     "on_time": 13
+    },
     "record_shared": true,
     "workers": 4950
    },
@@ -367,9 +456,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2184",
     "new_entrant": false,
-    "on_time_share": 0.9767733679430384,
     "proven": true,
     "qc_defect": 0.0298539764128222,
+    "record": {
+     "estimate": 0.9767733679430384,
+     "jobs": 6,
+     "on_time": 6
+    },
     "record_shared": null,
     "workers": 3850
    },
@@ -379,9 +472,13 @@
     "district": "gazipur",
     "factory_id": "F3143",
     "new_entrant": false,
-    "on_time_share": 0.9791091934457381,
     "proven": true,
     "qc_defect": 0.027870983736292383,
+    "record": {
+     "estimate": 0.9791091934457381,
+     "jobs": 10,
+     "on_time": 9
+    },
     "record_shared": null,
     "workers": 3000
    },
@@ -391,9 +488,13 @@
     "district": "gazipur",
     "factory_id": "F1658",
     "new_entrant": false,
-    "on_time_share": 0.9783594834678111,
     "proven": true,
     "qc_defect": 0.0005050592186891904,
+    "record": {
+     "estimate": 0.9783594834678111,
+     "jobs": 16,
+     "on_time": 13
+    },
     "record_shared": null,
     "workers": 4450
    },
@@ -403,9 +504,13 @@
     "district": "gazipur",
     "factory_id": "F1539",
     "new_entrant": false,
-    "on_time_share": 0.9752539820709587,
     "proven": true,
     "qc_defect": 0.050007031158410514,
+    "record": {
+     "estimate": 0.9752539820709587,
+     "jobs": 8,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 6800
    },
@@ -415,9 +520,13 @@
     "district": "dhaka_city",
     "factory_id": "F2787",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.09165742929594646,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 3550
    },
@@ -427,9 +536,13 @@
     "district": "gazipur",
     "factory_id": "F0659",
     "new_entrant": false,
-    "on_time_share": 0.9767733679430384,
     "proven": true,
     "qc_defect": 0.03951541187435002,
+    "record": {
+     "estimate": 0.9767733679430384,
+     "jobs": 6,
+     "on_time": 6
+    },
     "record_shared": null,
     "workers": 3000
    },
@@ -439,9 +552,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1077",
     "new_entrant": false,
-    "on_time_share": 0.9576229545962464,
     "proven": true,
     "qc_defect": 0.03454636440556675,
+    "record": {
+     "estimate": 0.9576229545962464,
+     "jobs": 7,
+     "on_time": 2
+    },
     "record_shared": null,
     "workers": 1900
    },
@@ -451,9 +568,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2076",
     "new_entrant": false,
-    "on_time_share": 0.9726004944613771,
     "proven": false,
     "qc_defect": 0.020701741455121162,
+    "record": {
+     "estimate": 0.9726004944613771,
+     "jobs": 1,
+     "on_time": 0
+    },
     "record_shared": null,
     "workers": 2950
    },
@@ -463,9 +584,13 @@
     "district": "narayanganj",
     "factory_id": "F1398",
     "new_entrant": false,
-    "on_time_share": 0.9770031080207853,
     "proven": true,
     "qc_defect": 0.05943829275972932,
+    "record": {
+     "estimate": 0.9770031080207853,
+     "jobs": 8,
+     "on_time": 6
+    },
     "record_shared": null,
     "workers": 1750
    },
@@ -475,9 +600,13 @@
     "district": "chattogram",
     "factory_id": "F3142",
     "new_entrant": false,
-    "on_time_share": 0.9732384179562077,
     "proven": true,
     "qc_defect": 0.0481688008373583,
+    "record": {
+     "estimate": 0.9732384179562077,
+     "jobs": 8,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 1800
    },
@@ -487,9 +616,13 @@
     "district": "gazipur",
     "factory_id": "F1163",
     "new_entrant": false,
-    "on_time_share": 0.97126607803051,
     "proven": true,
     "qc_defect": 0.032160130904598586,
+    "record": {
+     "estimate": 0.97126607803051,
+     "jobs": 7,
+     "on_time": 5
+    },
     "record_shared": null,
     "workers": 2000
    },
@@ -499,9 +632,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2776",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.08396924955093607,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 1500
    },
@@ -511,9 +648,13 @@
     "district": "gazipur",
     "factory_id": "F0288",
     "new_entrant": false,
-    "on_time_share": 0.9767733679430384,
     "proven": true,
     "qc_defect": 0.004554911110461937,
+    "record": {
+     "estimate": 0.9767733679430384,
+     "jobs": 6,
+     "on_time": 6
+    },
     "record_shared": true,
     "workers": 3450
    },
@@ -523,9 +664,13 @@
     "district": "gazipur",
     "factory_id": "F0075",
     "new_entrant": false,
-    "on_time_share": 0.97029351371205,
     "proven": true,
     "qc_defect": 0.015781930206164956,
+    "record": {
+     "estimate": 0.97029351371205,
+     "jobs": 13,
+     "on_time": 9
+    },
     "record_shared": null,
     "workers": 3000
    },
@@ -535,9 +680,13 @@
     "district": "narayanganj",
     "factory_id": "F1796",
     "new_entrant": false,
-    "on_time_share": 0.9728109704407399,
     "proven": true,
     "qc_defect": 0.024250538967820433,
+    "record": {
+     "estimate": 0.9728109704407399,
+     "jobs": 13,
+     "on_time": 10
+    },
     "record_shared": null,
     "workers": 2050
    },
@@ -547,9 +696,13 @@
     "district": "unknown",
     "factory_id": "F0487",
     "new_entrant": false,
-    "on_time_share": 0.9750411801135545,
     "proven": true,
     "qc_defect": 0.04281765299382843,
+    "record": {
+     "estimate": 0.9750411801135545,
+     "jobs": 4,
+     "on_time": 4
+    },
     "record_shared": null,
     "workers": 1500
    },
@@ -559,9 +712,13 @@
     "district": "narayanganj",
     "factory_id": "F2304",
     "new_entrant": false,
-    "on_time_share": 0.9595379952557294,
     "proven": false,
     "qc_defect": 0.008791840235681041,
+    "record": {
+     "estimate": 0.9595379952557294,
+     "jobs": 2,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 9500
    },
@@ -571,9 +728,13 @@
     "district": "gazipur",
     "factory_id": "F0798",
     "new_entrant": false,
-    "on_time_share": 0.9709712117936304,
     "proven": true,
     "qc_defect": 0.05253755876494422,
+    "record": {
+     "estimate": 0.9709712117936304,
+     "jobs": 9,
+     "on_time": 8
+    },
     "record_shared": null,
     "workers": 6200
    },
@@ -583,9 +744,13 @@
     "district": "gazipur",
     "factory_id": "F0602",
     "new_entrant": false,
-    "on_time_share": 0.9713082984583878,
     "proven": true,
     "qc_defect": 0.005037286562508658,
+    "record": {
+     "estimate": 0.9713082984583878,
+     "jobs": 6,
+     "on_time": 5
+    },
     "record_shared": null,
     "workers": 2750
    },
@@ -595,9 +760,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1141",
     "new_entrant": false,
-    "on_time_share": 0.9775435096181445,
     "proven": true,
     "qc_defect": 0.011131746438744492,
+    "record": {
+     "estimate": 0.9775435096181445,
+     "jobs": 7,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 2600
    },
@@ -607,9 +776,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1978",
     "new_entrant": false,
-    "on_time_share": 0.9663490494682621,
     "proven": false,
     "qc_defect": 0.08169792391771127,
+    "record": {
+     "estimate": 0.9663490494682621,
+     "jobs": 2,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 2450
    },
@@ -619,9 +792,13 @@
     "district": "narayanganj",
     "factory_id": "F2935",
     "new_entrant": false,
-    "on_time_share": 0.981843474637759,
     "proven": true,
     "qc_defect": 0.031708519844315566,
+    "record": {
+     "estimate": 0.981843474637759,
+     "jobs": 15,
+     "on_time": 14
+    },
     "record_shared": null,
     "workers": 850
    },
@@ -631,9 +808,13 @@
     "district": "dhaka_city",
     "factory_id": "F1653",
     "new_entrant": false,
-    "on_time_share": 0.9790128073800682,
     "proven": true,
     "qc_defect": 0.010738839508839157,
+    "record": {
+     "estimate": 0.9790128073800682,
+     "jobs": 9,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 2250
    },
@@ -643,9 +824,13 @@
     "district": "gazipur",
     "factory_id": "F2214",
     "new_entrant": false,
-    "on_time_share": 0.9747039074677424,
     "proven": true,
     "qc_defect": 0.01218419921136922,
+    "record": {
+     "estimate": 0.9747039074677424,
+     "jobs": 19,
+     "on_time": 15
+    },
     "record_shared": null,
     "workers": 950
    },
@@ -655,9 +840,13 @@
     "district": "chattogram",
     "factory_id": "F0019",
     "new_entrant": false,
-    "on_time_share": 0.9729897433972734,
     "proven": false,
     "qc_defect": 0.008029216082764674,
+    "record": {
+     "estimate": 0.9729897433972734,
+     "jobs": 2,
+     "on_time": 2
+    },
     "record_shared": null,
     "workers": 3000
    },
@@ -667,9 +856,13 @@
     "district": "gazipur",
     "factory_id": "F2243",
     "new_entrant": false,
-    "on_time_share": 0.9567893154072922,
     "proven": true,
     "qc_defect": 0.042788863341621006,
+    "record": {
+     "estimate": 0.9567893154072922,
+     "jobs": 8,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 1250
    },
@@ -679,9 +872,13 @@
     "district": "gazipur",
     "factory_id": "F0464",
     "new_entrant": false,
-    "on_time_share": 0.9755506645262015,
     "proven": true,
     "qc_defect": 0.023535285048690627,
+    "record": {
+     "estimate": 0.9755506645262015,
+     "jobs": 13,
+     "on_time": 10
+    },
     "record_shared": null,
     "workers": 1450
    },
@@ -691,9 +888,13 @@
     "district": "gazipur",
     "factory_id": "F3154",
     "new_entrant": false,
-    "on_time_share": 0.9812036053308245,
     "proven": true,
     "qc_defect": 0.037177347506807075,
+    "record": {
+     "estimate": 0.9812036053308245,
+     "jobs": 13,
+     "on_time": 13
+    },
     "record_shared": null,
     "workers": 3250
    },
@@ -703,9 +904,13 @@
     "district": "gazipur",
     "factory_id": "F1079",
     "new_entrant": false,
-    "on_time_share": 0.9760238606442421,
     "proven": true,
     "qc_defect": 0.020798390054508186,
+    "record": {
+     "estimate": 0.9760238606442421,
+     "jobs": 13,
+     "on_time": 9
+    },
     "record_shared": null,
     "workers": 1400
    },
@@ -715,9 +920,13 @@
     "district": "gazipur",
     "factory_id": "F1375",
     "new_entrant": false,
-    "on_time_share": 0.9801976546421831,
     "proven": true,
     "qc_defect": 0.015467728414337684,
+    "record": {
+     "estimate": 0.9801976546421831,
+     "jobs": 11,
+     "on_time": 9
+    },
     "record_shared": null,
     "workers": 2250
    },
@@ -727,9 +936,13 @@
     "district": "gazipur",
     "factory_id": "F2167",
     "new_entrant": false,
-    "on_time_share": 0.972857232731304,
     "proven": false,
     "qc_defect": 0.024196201443066587,
+    "record": {
+     "estimate": 0.972857232731304,
+     "jobs": 2,
+     "on_time": 0
+    },
     "record_shared": null,
     "workers": 3750
    },
@@ -739,9 +952,13 @@
     "district": "gazipur",
     "factory_id": "F0194",
     "new_entrant": false,
-    "on_time_share": 0.9757533529852666,
     "proven": true,
     "qc_defect": 0.06142516826976629,
+    "record": {
+     "estimate": 0.9757533529852666,
+     "jobs": 11,
+     "on_time": 9
+    },
     "record_shared": null,
     "workers": 3000
    },
@@ -751,9 +968,13 @@
     "district": "cumilla",
     "factory_id": "F2114",
     "new_entrant": false,
-    "on_time_share": 0.9729897433972734,
     "proven": false,
     "qc_defect": 0.007582490269525019,
+    "record": {
+     "estimate": 0.9729897433972734,
+     "jobs": 2,
+     "on_time": 2
+    },
     "record_shared": null,
     "workers": 1300
    },
@@ -763,9 +984,13 @@
     "district": "gazipur",
     "factory_id": "F1657",
     "new_entrant": false,
-    "on_time_share": 0.9790019023696287,
     "proven": true,
     "qc_defect": 0.04868605800100521,
+    "record": {
+     "estimate": 0.9790019023696287,
+     "jobs": 15,
+     "on_time": 14
+    },
     "record_shared": null,
     "workers": 3500
    },
@@ -775,9 +1000,13 @@
     "district": "gazipur",
     "factory_id": "F3018",
     "new_entrant": false,
-    "on_time_share": 0.9728478540258636,
     "proven": true,
     "qc_defect": 0.04946732014243896,
+    "record": {
+     "estimate": 0.9728478540258636,
+     "jobs": 6,
+     "on_time": 2
+    },
     "record_shared": null,
     "workers": 1400
    },
@@ -787,9 +1016,13 @@
     "district": "chattogram",
     "factory_id": "F2757",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.0054927604113529675,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 4000
    },
@@ -799,9 +1032,13 @@
     "district": "mymensingh",
     "factory_id": "F1419",
     "new_entrant": false,
-    "on_time_share": 0.974295355493717,
     "proven": true,
     "qc_defect": 0.02926340403131732,
+    "record": {
+     "estimate": 0.974295355493717,
+     "jobs": 4,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 3150
    },
@@ -811,9 +1048,13 @@
     "district": "gazipur",
     "factory_id": "F1366",
     "new_entrant": false,
-    "on_time_share": 0.9769793009887758,
     "proven": true,
     "qc_defect": 0.043512806588806095,
+    "record": {
+     "estimate": 0.9769793009887758,
+     "jobs": 7,
+     "on_time": 6
+    },
     "record_shared": null,
     "workers": 1200
    },
@@ -823,9 +1064,13 @@
     "district": "dhaka_city",
     "factory_id": "F1813",
     "new_entrant": false,
-    "on_time_share": 0.9782549639087967,
     "proven": true,
     "qc_defect": 0.029811802655515227,
+    "record": {
+     "estimate": 0.9782549639087967,
+     "jobs": 9,
+     "on_time": 8
+    },
     "record_shared": null,
     "workers": 5150
    },
@@ -835,9 +1080,13 @@
     "district": "dhaka_city",
     "factory_id": "F2236",
     "new_entrant": false,
-    "on_time_share": 0.9745194162817833,
     "proven": true,
     "qc_defect": 0.007357454673469563,
+    "record": {
+     "estimate": 0.9745194162817833,
+     "jobs": 5,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 1650
    },
@@ -847,9 +1096,13 @@
     "district": "ashulia_savar",
     "factory_id": "F0746",
     "new_entrant": false,
-    "on_time_share": 0.9771315899035075,
     "proven": true,
     "qc_defect": 0.03475392524980561,
+    "record": {
+     "estimate": 0.9771315899035075,
+     "jobs": 19,
+     "on_time": 16
+    },
     "record_shared": null,
     "workers": 1350
    },
@@ -859,9 +1112,13 @@
     "district": "narayanganj",
     "factory_id": "F2294",
     "new_entrant": false,
-    "on_time_share": 0.9750411801135545,
     "proven": true,
     "qc_defect": 0.0267477659554288,
+    "record": {
+     "estimate": 0.9750411801135545,
+     "jobs": 4,
+     "on_time": 4
+    },
     "record_shared": null,
     "workers": 900
    },
@@ -871,9 +1128,13 @@
     "district": "gazipur",
     "factory_id": "F0789",
     "new_entrant": false,
-    "on_time_share": 0.9740610586369224,
     "proven": true,
     "qc_defect": 0.017924945480584195,
+    "record": {
+     "estimate": 0.9740610586369224,
+     "jobs": 3,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 1950
    },
@@ -883,9 +1144,13 @@
     "district": "narayanganj",
     "factory_id": "F1819",
     "new_entrant": false,
-    "on_time_share": 0.9775602202184391,
     "proven": true,
     "qc_defect": 0.007012853489328231,
+    "record": {
+     "estimate": 0.9775602202184391,
+     "jobs": 8,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 1050
    },
@@ -895,9 +1160,13 @@
     "district": "gazipur",
     "factory_id": "F0637",
     "new_entrant": false,
-    "on_time_share": 0.9664939790370526,
     "proven": true,
     "qc_defect": 0.012224629200388745,
+    "record": {
+     "estimate": 0.9664939790370526,
+     "jobs": 10,
+     "on_time": 5
+    },
     "record_shared": null,
     "workers": 3250
    },
@@ -907,9 +1176,13 @@
     "district": "gazipur",
     "factory_id": "F1344",
     "new_entrant": false,
-    "on_time_share": 0.9763741842895161,
     "proven": true,
     "qc_defect": 0.006270238267618006,
+    "record": {
+     "estimate": 0.9763741842895161,
+     "jobs": 15,
+     "on_time": 11
+    },
     "record_shared": null,
     "workers": 2450
    },
@@ -919,9 +1192,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2427",
     "new_entrant": false,
-    "on_time_share": 0.9792845284445212,
     "proven": true,
     "qc_defect": 0.010302754367381052,
+    "record": {
+     "estimate": 0.9792845284445212,
+     "jobs": 11,
+     "on_time": 9
+    },
     "record_shared": null,
     "workers": 1600
    },
@@ -931,9 +1208,13 @@
     "district": "narayanganj",
     "factory_id": "F3038",
     "new_entrant": false,
-    "on_time_share": 0.9788617807429283,
     "proven": true,
     "qc_defect": 0.0005092738190827492,
+    "record": {
+     "estimate": 0.9788617807429283,
+     "jobs": 14,
+     "on_time": 12
+    },
     "record_shared": null,
     "workers": 1550
    },
@@ -943,9 +1224,13 @@
     "district": "dhaka_city",
     "factory_id": "F2388",
     "new_entrant": false,
-    "on_time_share": 0.9737351229748403,
     "proven": false,
     "qc_defect": 0.05040838948491795,
+    "record": {
+     "estimate": 0.9737351229748403,
+     "jobs": 2,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 1800
    },
@@ -955,9 +1240,13 @@
     "district": "gazipur",
     "factory_id": "F1975",
     "new_entrant": false,
-    "on_time_share": 0.9782593613549512,
     "proven": true,
     "qc_defect": 0.007526450706303688,
+    "record": {
+     "estimate": 0.9782593613549512,
+     "jobs": 8,
+     "on_time": 8
+    },
     "record_shared": null,
     "workers": 1600
    },
@@ -967,9 +1256,13 @@
     "district": "gazipur",
     "factory_id": "F1664",
     "new_entrant": false,
-    "on_time_share": 0.9750411801135545,
     "proven": true,
     "qc_defect": 0.011861094485849138,
+    "record": {
+     "estimate": 0.9750411801135545,
+     "jobs": 4,
+     "on_time": 4
+    },
     "record_shared": null,
     "workers": 1500
    },
@@ -979,9 +1272,13 @@
     "district": "chattogram",
     "factory_id": "F1275",
     "new_entrant": false,
-    "on_time_share": 0.9750411801135545,
     "proven": true,
     "qc_defect": 0.042802433210961506,
+    "record": {
+     "estimate": 0.9750411801135545,
+     "jobs": 4,
+     "on_time": 4
+    },
     "record_shared": null,
     "workers": 2400
    },
@@ -991,9 +1288,13 @@
     "district": "gazipur",
     "factory_id": "F0526",
     "new_entrant": false,
-    "on_time_share": 0.9846814691097969,
     "proven": true,
     "qc_defect": 0.06472926987687544,
+    "record": {
+     "estimate": 0.9846814691097969,
+     "jobs": 23,
+     "on_time": 22
+    },
     "record_shared": null,
     "workers": 1400
    },
@@ -1003,9 +1304,13 @@
     "district": "gazipur",
     "factory_id": "F3085",
     "new_entrant": false,
-    "on_time_share": 0.9601996886912226,
     "proven": true,
     "qc_defect": 0.01761201673057662,
+    "record": {
+     "estimate": 0.9601996886912226,
+     "jobs": 11,
+     "on_time": 10
+    },
     "record_shared": null,
     "workers": 2000
    },
@@ -1015,9 +1320,13 @@
     "district": "gazipur",
     "factory_id": "F2407",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.024655716739855095,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 1300
    },
@@ -1027,9 +1336,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1558",
     "new_entrant": false,
-    "on_time_share": 0.9790361491349069,
     "proven": true,
     "qc_defect": 0.004340115108106452,
+    "record": {
+     "estimate": 0.9790361491349069,
+     "jobs": 18,
+     "on_time": 14
+    },
     "record_shared": true,
     "workers": 2000
    },
@@ -1039,9 +1352,13 @@
     "district": "ashulia_savar",
     "factory_id": "F3097",
     "new_entrant": false,
-    "on_time_share": 0.9711359257607217,
     "proven": true,
     "qc_defect": 0.014725477760053444,
+    "record": {
+     "estimate": 0.9711359257607217,
+     "jobs": 11,
+     "on_time": 8
+    },
     "record_shared": null,
     "workers": 1950
    },
@@ -1051,9 +1368,13 @@
     "district": "gazipur",
     "factory_id": "F2048",
     "new_entrant": false,
-    "on_time_share": 0.9772274575884706,
     "proven": true,
     "qc_defect": 0.03927535644360149,
+    "record": {
+     "estimate": 0.9772274575884706,
+     "jobs": 21,
+     "on_time": 13
+    },
     "record_shared": null,
     "workers": 2000
    },
@@ -1063,9 +1384,13 @@
     "district": "gazipur",
     "factory_id": "F1811",
     "new_entrant": false,
-    "on_time_share": 0.9790125169191126,
     "proven": true,
     "qc_defect": 0.0024672183757002888,
+    "record": {
+     "estimate": 0.9790125169191126,
+     "jobs": 15,
+     "on_time": 12
+    },
     "record_shared": null,
     "workers": 1050
    },
@@ -1075,9 +1400,13 @@
     "district": "gazipur",
     "factory_id": "F0472",
     "new_entrant": false,
-    "on_time_share": 0.9823887623326676,
     "proven": true,
     "qc_defect": 0.002524410058894588,
+    "record": {
+     "estimate": 0.9823887623326676,
+     "jobs": 26,
+     "on_time": 22
+    },
     "record_shared": null,
     "workers": 1200
    },
@@ -1087,9 +1416,13 @@
     "district": "dhaka_city",
     "factory_id": "F0480",
     "new_entrant": false,
-    "on_time_share": 0.9740610586369224,
     "proven": true,
     "qc_defect": 0.004643330442719292,
+    "record": {
+     "estimate": 0.9740610586369224,
+     "jobs": 3,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 650
    },
@@ -1099,9 +1432,13 @@
     "district": "gazipur",
     "factory_id": "F1332",
     "new_entrant": false,
-    "on_time_share": 0.978100381026817,
     "proven": true,
     "qc_defect": 0.001963429926877445,
+    "record": {
+     "estimate": 0.978100381026817,
+     "jobs": 12,
+     "on_time": 11
+    },
     "record_shared": null,
     "workers": 3000
    },
@@ -1111,9 +1448,13 @@
     "district": "gazipur",
     "factory_id": "F1014",
     "new_entrant": false,
-    "on_time_share": 0.9611793250321471,
     "proven": true,
     "qc_defect": 0.004646285274277301,
+    "record": {
+     "estimate": 0.9611793250321471,
+     "jobs": 11,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 1000
    },
@@ -1123,9 +1464,13 @@
     "district": "dhaka_city",
     "factory_id": "F0267",
     "new_entrant": false,
-    "on_time_share": 0.9726152543637131,
     "proven": true,
     "qc_defect": 0.01955436471498598,
+    "record": {
+     "estimate": 0.9726152543637131,
+     "jobs": 8,
+     "on_time": 5
+    },
     "record_shared": null,
     "workers": 2750
    },
@@ -1135,9 +1480,13 @@
     "district": "gazipur",
     "factory_id": "F3067",
     "new_entrant": false,
-    "on_time_share": 0.9681626421330888,
     "proven": true,
     "qc_defect": 0.09360956357831396,
+    "record": {
+     "estimate": 0.9681626421330888,
+     "jobs": 7,
+     "on_time": 5
+    },
     "record_shared": null,
     "workers": 2750
    },
@@ -1147,9 +1496,13 @@
     "district": "gazipur",
     "factory_id": "F0609",
     "new_entrant": false,
-    "on_time_share": 0.964887723668564,
     "proven": true,
     "qc_defect": 0.02490229611273231,
+    "record": {
+     "estimate": 0.964887723668564,
+     "jobs": 12,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 5000
    },
@@ -1159,9 +1512,13 @@
     "district": "chattogram",
     "factory_id": "F3064",
     "new_entrant": false,
-    "on_time_share": 0.9767713246120676,
     "proven": true,
     "qc_defect": 0.04073216673083481,
+    "record": {
+     "estimate": 0.9767713246120676,
+     "jobs": 10,
+     "on_time": 9
+    },
     "record_shared": null,
     "workers": 1150
    },
@@ -1171,9 +1528,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2856",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.04391110552845046,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 2600
    },
@@ -1183,9 +1544,13 @@
     "district": "gazipur",
     "factory_id": "F1237",
     "new_entrant": false,
-    "on_time_share": 0.981130120985194,
     "proven": true,
     "qc_defect": 0.011635279143890063,
+    "record": {
+     "estimate": 0.981130120985194,
+     "jobs": 14,
+     "on_time": 13
+    },
     "record_shared": null,
     "workers": 1000
    },
@@ -1195,9 +1560,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2432",
     "new_entrant": false,
-    "on_time_share": 0.9777388434662663,
     "proven": true,
     "qc_defect": 0.04433165074039177,
+    "record": {
+     "estimate": 0.9777388434662663,
+     "jobs": 14,
+     "on_time": 12
+    },
     "record_shared": null,
     "workers": 3000
    },
@@ -1207,9 +1576,13 @@
     "district": "gazipur",
     "factory_id": "F0833",
     "new_entrant": false,
-    "on_time_share": 0.974295355493717,
     "proven": true,
     "qc_defect": 0.0015134060502478292,
+    "record": {
+     "estimate": 0.974295355493717,
+     "jobs": 4,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 2950
    },
@@ -1219,9 +1592,13 @@
     "district": "gazipur",
     "factory_id": "F1110",
     "new_entrant": false,
-    "on_time_share": 0.9621434463074615,
     "proven": true,
     "qc_defect": 0.0025143109077153045,
+    "record": {
+     "estimate": 0.9621434463074615,
+     "jobs": 14,
+     "on_time": 5
+    },
     "record_shared": null,
     "workers": 1600
    },
@@ -1231,9 +1608,13 @@
     "district": "gazipur",
     "factory_id": "F0925",
     "new_entrant": false,
-    "on_time_share": 0.9760800338879663,
     "proven": true,
     "qc_defect": 0.058846093062648416,
+    "record": {
+     "estimate": 0.9760800338879663,
+     "jobs": 10,
+     "on_time": 8
+    },
     "record_shared": null,
     "workers": 1350
    },
@@ -1243,9 +1624,13 @@
     "district": "narayanganj",
     "factory_id": "F2763",
     "new_entrant": false,
-    "on_time_share": 0.9642943462912199,
     "proven": true,
     "qc_defect": 0.011082516692892442,
+    "record": {
+     "estimate": 0.9642943462912199,
+     "jobs": 4,
+     "on_time": 2
+    },
     "record_shared": null,
     "workers": 650
    },
@@ -1255,9 +1640,13 @@
     "district": "dhaka_city",
     "factory_id": "F1725",
     "new_entrant": false,
-    "on_time_share": 0.9680719372548673,
     "proven": true,
     "qc_defect": 0.003261331623808096,
+    "record": {
+     "estimate": 0.9680719372548673,
+     "jobs": 14,
+     "on_time": 11
+    },
     "record_shared": null,
     "workers": 1050
    },
@@ -1267,9 +1656,13 @@
     "district": "unknown",
     "factory_id": "F0973",
     "new_entrant": false,
-    "on_time_share": 0.9759420010133426,
     "proven": true,
     "qc_defect": 0.007409068406374321,
+    "record": {
+     "estimate": 0.9759420010133426,
+     "jobs": 5,
+     "on_time": 5
+    },
     "record_shared": null,
     "workers": 1050
    },
@@ -1279,9 +1672,13 @@
     "district": "gazipur",
     "factory_id": "F0699",
     "new_entrant": false,
-    "on_time_share": 0.9782593613549512,
     "proven": true,
     "qc_defect": 0.02919035907968074,
+    "record": {
+     "estimate": 0.9782593613549512,
+     "jobs": 8,
+     "on_time": 8
+    },
     "record_shared": null,
     "workers": 4850
    },
@@ -1291,9 +1688,13 @@
     "district": "gazipur",
     "factory_id": "F2082",
     "new_entrant": false,
-    "on_time_share": 0.9749071921692899,
     "proven": true,
     "qc_defect": 0.023112290877540298,
+    "record": {
+     "estimate": 0.9749071921692899,
+     "jobs": 10,
+     "on_time": 9
+    },
     "record_shared": null,
     "workers": 1550
    },
@@ -1303,9 +1704,13 @@
     "district": "gazipur",
     "factory_id": "F2977",
     "new_entrant": false,
-    "on_time_share": 0.954299846723718,
     "proven": true,
     "qc_defect": 0.018872648104296157,
+    "record": {
+     "estimate": 0.954299846723718,
+     "jobs": 6,
+     "on_time": 5
+    },
     "record_shared": null,
     "workers": 4750
    },
@@ -1315,9 +1720,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2695",
     "new_entrant": false,
-    "on_time_share": 0.9702239547377746,
     "proven": true,
     "qc_defect": 0.025308304179452196,
+    "record": {
+     "estimate": 0.9702239547377746,
+     "jobs": 5,
+     "on_time": 4
+    },
     "record_shared": null,
     "workers": 2400
    },
@@ -1327,9 +1736,13 @@
     "district": "dhaka_city",
     "factory_id": "F1263",
     "new_entrant": false,
-    "on_time_share": 0.9720692505663456,
     "proven": false,
     "qc_defect": 0.014789878231563362,
+    "record": {
+     "estimate": 0.9720692505663456,
+     "jobs": 2,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 1400
    },
@@ -1339,9 +1752,13 @@
     "district": "unknown",
     "factory_id": "F0615",
     "new_entrant": false,
-    "on_time_share": 0.9685543839604437,
     "proven": true,
     "qc_defect": 0.02731891957222714,
+    "record": {
+     "estimate": 0.9685543839604437,
+     "jobs": 6,
+     "on_time": 5
+    },
     "record_shared": null,
     "workers": 800
    },
@@ -1351,9 +1768,13 @@
     "district": "gazipur",
     "factory_id": "F0745",
     "new_entrant": false,
-    "on_time_share": 0.9784519029616173,
     "proven": true,
     "qc_defect": 0.0006912368576681797,
+    "record": {
+     "estimate": 0.9784519029616173,
+     "jobs": 11,
+     "on_time": 10
+    },
     "record_shared": null,
     "workers": 750
    },
@@ -1363,9 +1784,13 @@
     "district": "gazipur",
     "factory_id": "F0378",
     "new_entrant": false,
-    "on_time_share": 0.9745113306934192,
     "proven": true,
     "qc_defect": 0.0038404532220339908,
+    "record": {
+     "estimate": 0.9745113306934192,
+     "jobs": 5,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 350
    },
@@ -1375,9 +1800,13 @@
     "district": "gazipur",
     "factory_id": "F0153",
     "new_entrant": false,
-    "on_time_share": 0.9691718630138336,
     "proven": false,
     "qc_defect": 0.030752481346227982,
+    "record": {
+     "estimate": 0.9691718630138336,
+     "jobs": 1,
+     "on_time": 0
+    },
     "record_shared": null,
     "workers": 3750
    },
@@ -1387,9 +1816,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2050",
     "new_entrant": false,
-    "on_time_share": 0.9630808108531651,
     "proven": true,
     "qc_defect": 0.0307043615891111,
+    "record": {
+     "estimate": 0.9630808108531651,
+     "jobs": 19,
+     "on_time": 17
+    },
     "record_shared": null,
     "workers": 3450
    },
@@ -1399,9 +1832,13 @@
     "district": "narayanganj",
     "factory_id": "F2852",
     "new_entrant": false,
-    "on_time_share": 0.9646904767890537,
     "proven": true,
     "qc_defect": 0.07532330492141667,
+    "record": {
+     "estimate": 0.9646904767890537,
+     "jobs": 6,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 3000
    },
@@ -1411,9 +1848,13 @@
     "district": "gazipur",
     "factory_id": "F2530",
     "new_entrant": false,
-    "on_time_share": 0.9757141571714418,
     "proven": true,
     "qc_defect": 0.09464603029555661,
+    "record": {
+     "estimate": 0.9757141571714418,
+     "jobs": 4,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 2250
    },
@@ -1423,9 +1864,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2044",
     "new_entrant": false,
-    "on_time_share": 0.9731395131476039,
     "proven": true,
     "qc_defect": 0.061899423520616725,
+    "record": {
+     "estimate": 0.9731395131476039,
+     "jobs": 9,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 1900
    },
@@ -1435,9 +1880,13 @@
     "district": "gazipur",
     "factory_id": "F0586",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.009533067204032417,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 1250
    },
@@ -1447,9 +1896,13 @@
     "district": "gazipur",
     "factory_id": "F2685",
     "new_entrant": false,
-    "on_time_share": 0.9483228863351606,
     "proven": true,
     "qc_defect": 0.041422968526119305,
+    "record": {
+     "estimate": 0.9483228863351606,
+     "jobs": 3,
+     "on_time": 2
+    },
     "record_shared": null,
     "workers": 1200
    },
@@ -1459,9 +1912,13 @@
     "district": "unknown",
     "factory_id": "F0643",
     "new_entrant": false,
-    "on_time_share": 0.9808062805639661,
     "proven": true,
     "qc_defect": 0.003834307745543701,
+    "record": {
+     "estimate": 0.9808062805639661,
+     "jobs": 17,
+     "on_time": 16
+    },
     "record_shared": null,
     "workers": 900
    },
@@ -1471,9 +1928,13 @@
     "district": "dhaka_city",
     "factory_id": "F2219",
     "new_entrant": false,
-    "on_time_share": 0.9788617807429283,
     "proven": true,
     "qc_defect": 0.011074398770763884,
+    "record": {
+     "estimate": 0.9788617807429283,
+     "jobs": 14,
+     "on_time": 12
+    },
     "record_shared": null,
     "workers": 900
    },
@@ -1483,9 +1944,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2232",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.021301785627724557,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 750
    },
@@ -1495,9 +1960,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1331",
     "new_entrant": false,
-    "on_time_share": 0.969272068432023,
     "proven": true,
     "qc_defect": 0.16486423773409908,
+    "record": {
+     "estimate": 0.969272068432023,
+     "jobs": 20,
+     "on_time": 12
+    },
     "record_shared": null,
     "workers": 1600
    },
@@ -1507,9 +1976,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2064",
     "new_entrant": false,
-    "on_time_share": 0.9740610586369224,
     "proven": true,
     "qc_defect": 0.07555651911815704,
+    "record": {
+     "estimate": 0.9740610586369224,
+     "jobs": 3,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 2100
    },
@@ -1519,9 +1992,13 @@
     "district": "narayanganj",
     "factory_id": "F1260",
     "new_entrant": false,
-    "on_time_share": 0.9801505299379273,
     "proven": true,
     "qc_defect": 0.03823846498780149,
+    "record": {
+     "estimate": 0.9801505299379273,
+     "jobs": 20,
+     "on_time": 19
+    },
     "record_shared": null,
     "workers": 1250
    },
@@ -1531,9 +2008,13 @@
     "district": "narayanganj",
     "factory_id": "F2740",
     "new_entrant": false,
-    "on_time_share": 0.9635279481827497,
     "proven": true,
     "qc_defect": 0.045735229402025464,
+    "record": {
+     "estimate": 0.9635279481827497,
+     "jobs": 21,
+     "on_time": 19
+    },
     "record_shared": null,
     "workers": 1050
    },
@@ -1543,9 +2024,13 @@
     "district": "narayanganj",
     "factory_id": "F1717",
     "new_entrant": false,
-    "on_time_share": 0.9691929525022323,
     "proven": true,
     "qc_defect": 0.014733705377693224,
+    "record": {
+     "estimate": 0.9691929525022323,
+     "jobs": 5,
+     "on_time": 4
+    },
     "record_shared": null,
     "workers": 1000
    },
@@ -1555,9 +2040,13 @@
     "district": "narayanganj",
     "factory_id": "F0068",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.029633320011142054,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 700
    },
@@ -1567,9 +2056,13 @@
     "district": "gazipur",
     "factory_id": "F0629",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.06901873117445402,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 650
    },
@@ -1579,9 +2072,13 @@
     "district": "gazipur",
     "factory_id": "F1067",
     "new_entrant": false,
-    "on_time_share": 0.974295355493717,
     "proven": true,
     "qc_defect": 0.02091565059451404,
+    "record": {
+     "estimate": 0.974295355493717,
+     "jobs": 4,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 2800
    },
@@ -1591,9 +2088,13 @@
     "district": "gazipur",
     "factory_id": "F2517",
     "new_entrant": false,
-    "on_time_share": 0.9707571566949135,
     "proven": true,
     "qc_defect": 0.05130805453483143,
+    "record": {
+     "estimate": 0.9707571566949135,
+     "jobs": 13,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 1250
    },
@@ -1603,9 +2104,13 @@
     "district": "gazipur",
     "factory_id": "F1087",
     "new_entrant": false,
-    "on_time_share": 0.962076312154253,
     "proven": true,
     "qc_defect": 0.02619724480550842,
+    "record": {
+     "estimate": 0.962076312154253,
+     "jobs": 13,
+     "on_time": 12
+    },
     "record_shared": null,
     "workers": 1000
    },
@@ -1615,9 +2120,13 @@
     "district": "gazipur",
     "factory_id": "F2791",
     "new_entrant": false,
-    "on_time_share": 0.9763664737287692,
     "proven": true,
     "qc_defect": 0.004361195057008737,
+    "record": {
+     "estimate": 0.9763664737287692,
+     "jobs": 12,
+     "on_time": 11
+    },
     "record_shared": null,
     "workers": 2400
    },
@@ -1627,9 +2136,13 @@
     "district": "gazipur",
     "factory_id": "F2380",
     "new_entrant": false,
-    "on_time_share": 0.9729897433972734,
     "proven": false,
     "qc_defect": 0.013494022439571181,
+    "record": {
+     "estimate": 0.9729897433972734,
+     "jobs": 2,
+     "on_time": 2
+    },
     "record_shared": null,
     "workers": 1250
    },
@@ -1639,9 +2152,13 @@
     "district": "ashulia_savar",
     "factory_id": "F0522",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.009293006857596138,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 1200
    },
@@ -1651,9 +2168,13 @@
     "district": "chattogram",
     "factory_id": "F0709",
     "new_entrant": false,
-    "on_time_share": 0.9768147601816921,
     "proven": true,
     "qc_defect": 0.006986946366752903,
+    "record": {
+     "estimate": 0.9768147601816921,
+     "jobs": 7,
+     "on_time": 6
+    },
     "record_shared": null,
     "workers": 950
    },
@@ -1663,9 +2184,13 @@
     "district": "gazipur",
     "factory_id": "F2231",
     "new_entrant": false,
-    "on_time_share": 0.9635288627282634,
     "proven": false,
     "qc_defect": 0.0797715798227914,
+    "record": {
+     "estimate": 0.9635288627282634,
+     "jobs": 1,
+     "on_time": 0
+    },
     "record_shared": null,
     "workers": 3350
    },
@@ -1675,9 +2200,13 @@
     "district": "gazipur",
     "factory_id": "F2862",
     "new_entrant": false,
-    "on_time_share": 0.9792321004102328,
     "proven": true,
     "qc_defect": 0.007546353653104424,
+    "record": {
+     "estimate": 0.9792321004102328,
+     "jobs": 15,
+     "on_time": 13
+    },
     "record_shared": null,
     "workers": 1200
    },
@@ -1687,9 +2216,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2949",
     "new_entrant": false,
-    "on_time_share": 0.9567558755504726,
     "proven": true,
     "qc_defect": 0.03548210831275832,
+    "record": {
+     "estimate": 0.9567558755504726,
+     "jobs": 9,
+     "on_time": 8
+    },
     "record_shared": null,
     "workers": 1150
    },
@@ -1699,9 +2232,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2899",
     "new_entrant": false,
-    "on_time_share": 0.9723331080620302,
     "proven": true,
     "qc_defect": 0.014406185589508942,
+    "record": {
+     "estimate": 0.9723331080620302,
+     "jobs": 8,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 3350
    },
@@ -1711,9 +2248,13 @@
     "district": "ashulia_savar",
     "factory_id": "F3052",
     "new_entrant": false,
-    "on_time_share": 0.9672493427654795,
     "proven": true,
     "qc_defect": 0.0017347470194999876,
+    "record": {
+     "estimate": 0.9672493427654795,
+     "jobs": 21,
+     "on_time": 18
+    },
     "record_shared": null,
     "workers": 2450
    },
@@ -1723,9 +2264,13 @@
     "district": "gazipur",
     "factory_id": "F0347",
     "new_entrant": false,
-    "on_time_share": 0.9784491261309194,
     "proven": true,
     "qc_defect": 0.006909531801973844,
+    "record": {
+     "estimate": 0.9784491261309194,
+     "jobs": 9,
+     "on_time": 8
+    },
     "record_shared": null,
     "workers": 2450
    },
@@ -1735,9 +2280,13 @@
     "district": "gazipur",
     "factory_id": "F2992",
     "new_entrant": false,
-    "on_time_share": 0.9512253803019302,
     "proven": true,
     "qc_defect": 0.06016423473593562,
+    "record": {
+     "estimate": 0.9512253803019302,
+     "jobs": 18,
+     "on_time": 13
+    },
     "record_shared": null,
     "workers": 1800
    },
@@ -1747,9 +2296,13 @@
     "district": "narayanganj",
     "factory_id": "F3082",
     "new_entrant": false,
-    "on_time_share": 0.9683276101331568,
     "proven": true,
     "qc_defect": 0.04198081747870202,
+    "record": {
+     "estimate": 0.9683276101331568,
+     "jobs": 7,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 850
    },
@@ -1759,9 +2312,13 @@
     "district": "narayanganj",
     "factory_id": "F1033",
     "new_entrant": false,
-    "on_time_share": 0.9797903253770153,
     "proven": true,
     "qc_defect": 0.02039784043740487,
+    "record": {
+     "estimate": 0.9797903253770153,
+     "jobs": 11,
+     "on_time": 8
+    },
     "record_shared": null,
     "workers": 1950
    },
@@ -1771,9 +2328,13 @@
     "district": "ashulia_savar",
     "factory_id": "F0009",
     "new_entrant": false,
-    "on_time_share": 0.9732230198514673,
     "proven": true,
     "qc_defect": 0.028973052918647275,
+    "record": {
+     "estimate": 0.9732230198514673,
+     "jobs": 6,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 750
    },
@@ -1783,9 +2344,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1875",
     "new_entrant": false,
-    "on_time_share": 0.9783370067163044,
     "proven": true,
     "qc_defect": 0.04670028786403985,
+    "record": {
+     "estimate": 0.9783370067163044,
+     "jobs": 6,
+     "on_time": 4
+    },
     "record_shared": null,
     "workers": 1650
    },
@@ -1795,9 +2360,13 @@
     "district": "dhaka_city",
     "factory_id": "F1432",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.019241107613915537,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 1350
    },
@@ -1807,9 +2376,13 @@
     "district": "gazipur",
     "factory_id": "F0260",
     "new_entrant": false,
-    "on_time_share": 0.9478608333080205,
     "proven": true,
     "qc_defect": 0.024974952307968548,
+    "record": {
+     "estimate": 0.9478608333080205,
+     "jobs": 7,
+     "on_time": 4
+    },
     "record_shared": null,
     "workers": 600
    },
@@ -1819,9 +2392,13 @@
     "district": "narayanganj",
     "factory_id": "F2439",
     "new_entrant": false,
-    "on_time_share": 0.9757641877831592,
     "proven": true,
     "qc_defect": 0.013690725317449996,
+    "record": {
+     "estimate": 0.9757641877831592,
+     "jobs": 16,
+     "on_time": 13
+    },
     "record_shared": null,
     "workers": 2550
    },
@@ -1831,9 +2408,13 @@
     "district": "narayanganj",
     "factory_id": "F0449",
     "new_entrant": false,
-    "on_time_share": 0.9778384072206235,
     "proven": true,
     "qc_defect": 0.006934373830095816,
+    "record": {
+     "estimate": 0.9778384072206235,
+     "jobs": 13,
+     "on_time": 12
+    },
     "record_shared": null,
     "workers": 850
    },
@@ -1843,9 +2424,13 @@
     "district": "gazipur",
     "factory_id": "F2955",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.0053848244176135165,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 700
    },
@@ -1855,9 +2440,13 @@
     "district": "gazipur",
     "factory_id": "F2786",
     "new_entrant": false,
-    "on_time_share": 0.9796331896796359,
     "proven": true,
     "qc_defect": 0.009828889497265765,
+    "record": {
+     "estimate": 0.9796331896796359,
+     "jobs": 13,
+     "on_time": 12
+    },
     "record_shared": true,
     "workers": 700
    },
@@ -1867,9 +2456,13 @@
     "district": "gazipur",
     "factory_id": "F2736",
     "new_entrant": false,
-    "on_time_share": 0.9702068150570285,
     "proven": true,
     "qc_defect": 0.056235863220870284,
+    "record": {
+     "estimate": 0.9702068150570285,
+     "jobs": 4,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 1700
    },
@@ -1879,9 +2472,13 @@
     "district": "chattogram",
     "factory_id": "F2062",
     "new_entrant": false,
-    "on_time_share": 0.9514525354342407,
     "proven": true,
     "qc_defect": 0.005608068472012199,
+    "record": {
+     "estimate": 0.9514525354342407,
+     "jobs": 8,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 800
    },
@@ -1891,9 +2488,13 @@
     "district": "narayanganj",
     "factory_id": "F0954",
     "new_entrant": false,
-    "on_time_share": 0.985359931705923,
     "proven": true,
     "qc_defect": 0.038592860130977735,
+    "record": {
+     "estimate": 0.985359931705923,
+     "jobs": 17,
+     "on_time": 13
+    },
     "record_shared": null,
     "workers": 700
    },
@@ -1903,9 +2504,13 @@
     "district": "gazipur",
     "factory_id": "F0048",
     "new_entrant": false,
-    "on_time_share": 0.9775435096181445,
     "proven": true,
     "qc_defect": 0.03837958751645894,
+    "record": {
+     "estimate": 0.9775435096181445,
+     "jobs": 7,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 2700
    },
@@ -1915,9 +2520,13 @@
     "district": "gazipur",
     "factory_id": "F2772",
     "new_entrant": false,
-    "on_time_share": 0.9580353747974255,
     "proven": true,
     "qc_defect": 0.02447271220758057,
+    "record": {
+     "estimate": 0.9580353747974255,
+     "jobs": 4,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 2150
    },
@@ -1927,9 +2536,13 @@
     "district": "gazipur",
     "factory_id": "F1377",
     "new_entrant": false,
-    "on_time_share": 0.9796851427900362,
     "proven": true,
     "qc_defect": 0.10761602124572896,
+    "record": {
+     "estimate": 0.9796851427900362,
+     "jobs": 21,
+     "on_time": 17
+    },
     "record_shared": null,
     "workers": 1500
    },
@@ -1939,9 +2552,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2677",
     "new_entrant": false,
-    "on_time_share": 0.9640638960250271,
     "proven": true,
     "qc_defect": 0.037747914093412584,
+    "record": {
+     "estimate": 0.9640638960250271,
+     "jobs": 24,
+     "on_time": 21
+    },
     "record_shared": null,
     "workers": 1400
    },
@@ -1951,9 +2568,13 @@
     "district": "narayanganj",
     "factory_id": "F1835",
     "new_entrant": false,
-    "on_time_share": 0.9678903446962098,
     "proven": true,
     "qc_defect": 0.004197403868147376,
+    "record": {
+     "estimate": 0.9678903446962098,
+     "jobs": 3,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 1300
    },
@@ -1963,9 +2584,13 @@
     "district": "narayanganj",
     "factory_id": "F2467",
     "new_entrant": false,
-    "on_time_share": 0.9644320197996878,
     "proven": true,
     "qc_defect": 0.015324141131595248,
+    "record": {
+     "estimate": 0.9644320197996878,
+     "jobs": 19,
+     "on_time": 12
+    },
     "record_shared": null,
     "workers": 700
    },
@@ -1975,9 +2600,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1648",
     "new_entrant": false,
-    "on_time_share": 0.9729897433972734,
     "proven": false,
     "qc_defect": 0.1135527869246035,
+    "record": {
+     "estimate": 0.9729897433972734,
+     "jobs": 2,
+     "on_time": 2
+    },
     "record_shared": null,
     "workers": 950
    },
@@ -1987,9 +2616,13 @@
     "district": "narayanganj",
     "factory_id": "F2482",
     "new_entrant": false,
-    "on_time_share": 0.9801359774097854,
     "proven": true,
     "qc_defect": 0.004771297641894944,
+    "record": {
+     "estimate": 0.9801359774097854,
+     "jobs": 11,
+     "on_time": 11
+    },
     "record_shared": null,
     "workers": 350
    },
@@ -1999,9 +2632,13 @@
     "district": "mymensingh",
     "factory_id": "F2566",
     "new_entrant": false,
-    "on_time_share": 0.9765511600931762,
     "proven": true,
     "qc_defect": 0.048851702120328105,
+    "record": {
+     "estimate": 0.9765511600931762,
+     "jobs": 18,
+     "on_time": 15
+    },
     "record_shared": null,
     "workers": 3000
    },
@@ -2011,9 +2648,13 @@
     "district": "gazipur",
     "factory_id": "F0057",
     "new_entrant": false,
-    "on_time_share": 0.9695561673592953,
     "proven": true,
     "qc_defect": 0.027144211883635333,
+    "record": {
+     "estimate": 0.9695561673592953,
+     "jobs": 5,
+     "on_time": 2
+    },
     "record_shared": null,
     "workers": 500
    },
@@ -2023,9 +2664,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1168",
     "new_entrant": false,
-    "on_time_share": 0.9803240780156058,
     "proven": true,
     "qc_defect": 0.051237401232523995,
+    "record": {
+     "estimate": 0.9803240780156058,
+     "jobs": 15,
+     "on_time": 13
+    },
     "record_shared": null,
     "workers": 1400
    },
@@ -2035,9 +2680,13 @@
     "district": "unknown",
     "factory_id": "F2239",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.02377104635116812,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 550
    },
@@ -2047,9 +2696,13 @@
     "district": "dhaka_city",
     "factory_id": "F2281",
     "new_entrant": false,
-    "on_time_share": 0.9750411801135545,
     "proven": true,
     "qc_defect": 0.006634057419534276,
+    "record": {
+     "estimate": 0.9750411801135545,
+     "jobs": 4,
+     "on_time": 4
+    },
     "record_shared": null,
     "workers": 2400
    },
@@ -2059,9 +2712,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1754",
     "new_entrant": false,
-    "on_time_share": 0.9737073920847105,
     "proven": true,
     "qc_defect": 0.03360227182773507,
+    "record": {
+     "estimate": 0.9737073920847105,
+     "jobs": 7,
+     "on_time": 5
+    },
     "record_shared": null,
     "workers": 850
    },
@@ -2071,9 +2728,13 @@
     "district": "gazipur",
     "factory_id": "F0196",
     "new_entrant": false,
-    "on_time_share": 0.964794326386668,
     "proven": false,
     "qc_defect": 0.07457357689134629,
+    "record": {
+     "estimate": 0.964794326386668,
+     "jobs": 1,
+     "on_time": 0
+    },
     "record_shared": null,
     "workers": 750
    },
@@ -2083,9 +2744,13 @@
     "district": "chattogram",
     "factory_id": "F0366",
     "new_entrant": false,
-    "on_time_share": 0.9766986204760989,
     "proven": true,
     "qc_defect": 0.0004707774606354096,
+    "record": {
+     "estimate": 0.9766986204760989,
+     "jobs": 14,
+     "on_time": 10
+    },
     "record_shared": null,
     "workers": 850
    },
@@ -2095,9 +2760,13 @@
     "district": "ashulia_savar",
     "factory_id": "F3086",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.013143121794066724,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 850
    },
@@ -2107,9 +2776,13 @@
     "district": "dhaka_city",
     "factory_id": "F0734",
     "new_entrant": false,
-    "on_time_share": 0.9728620821949535,
     "proven": true,
     "qc_defect": 0.03213873388603082,
+    "record": {
+     "estimate": 0.9728620821949535,
+     "jobs": 21,
+     "on_time": 16
+    },
     "record_shared": null,
     "workers": 1150
    },
@@ -2119,9 +2792,13 @@
     "district": "narayanganj",
     "factory_id": "F1328",
     "new_entrant": false,
-    "on_time_share": 0.9720650601391592,
     "proven": false,
     "qc_defect": 0.040498567857405326,
+    "record": {
+     "estimate": 0.9720650601391592,
+     "jobs": 2,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 1000
    },
@@ -2131,9 +2808,13 @@
     "district": "unknown",
     "factory_id": "F0909",
     "new_entrant": false,
-    "on_time_share": 0.977515112495049,
     "proven": true,
     "qc_defect": 0.01314028481939051,
+    "record": {
+     "estimate": 0.977515112495049,
+     "jobs": 20,
+     "on_time": 16
+    },
     "record_shared": null,
     "workers": 500
    },
@@ -2143,9 +2824,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1602",
     "new_entrant": false,
-    "on_time_share": 0.9664939790370526,
     "proven": true,
     "qc_defect": 0.0692314672840942,
+    "record": {
+     "estimate": 0.9664939790370526,
+     "jobs": 10,
+     "on_time": 5
+    },
     "record_shared": null,
     "workers": 1350
    },
@@ -2155,9 +2840,13 @@
     "district": "gazipur",
     "factory_id": "F2291",
     "new_entrant": false,
-    "on_time_share": 0.9750411801135545,
     "proven": true,
     "qc_defect": 0.00984950363326164,
+    "record": {
+     "estimate": 0.9750411801135545,
+     "jobs": 4,
+     "on_time": 4
+    },
     "record_shared": null,
     "workers": 1100
    },
@@ -2167,9 +2856,13 @@
     "district": "gazipur",
     "factory_id": "F0882",
     "new_entrant": true,
-    "on_time_share": 0.9705120724088101,
     "proven": false,
     "qc_defect": 0.03655545077472752,
+    "record": {
+     "estimate": 0.9705120724088101,
+     "jobs": 0,
+     "on_time": 0
+    },
     "record_shared": null,
     "workers": 650
    },
@@ -2179,9 +2872,13 @@
     "district": "gazipur",
     "factory_id": "F2756",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.008596014034369489,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 1650
    },
@@ -2191,9 +2888,13 @@
     "district": "narayanganj",
     "factory_id": "F1262",
     "new_entrant": false,
-    "on_time_share": 0.9713082984583878,
     "proven": true,
     "qc_defect": 0.0016972408854340896,
+    "record": {
+     "estimate": 0.9713082984583878,
+     "jobs": 6,
+     "on_time": 5
+    },
     "record_shared": null,
     "workers": 800
    },
@@ -2203,9 +2904,13 @@
     "district": "gazipur",
     "factory_id": "F2066",
     "new_entrant": false,
-    "on_time_share": 0.9775435096181445,
     "proven": true,
     "qc_defect": 0.04314900243917686,
+    "record": {
+     "estimate": 0.9775435096181445,
+     "jobs": 7,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 700
    },
@@ -2215,9 +2920,13 @@
     "district": "narayanganj",
     "factory_id": "F1705",
     "new_entrant": false,
-    "on_time_share": 0.9782593613549512,
     "proven": true,
     "qc_defect": 0.011242869636522724,
+    "record": {
+     "estimate": 0.9782593613549512,
+     "jobs": 8,
+     "on_time": 8
+    },
     "record_shared": null,
     "workers": 1400
    },
@@ -2227,9 +2936,13 @@
     "district": "gazipur",
     "factory_id": "F1642",
     "new_entrant": false,
-    "on_time_share": 0.9755742367911614,
     "proven": true,
     "qc_defect": 0.019654169115697867,
+    "record": {
+     "estimate": 0.9755742367911614,
+     "jobs": 7,
+     "on_time": 6
+    },
     "record_shared": null,
     "workers": 1000
    },
@@ -2239,9 +2952,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2515",
     "new_entrant": false,
-    "on_time_share": 0.9716757793241386,
     "proven": true,
     "qc_defect": 0.013537475023125956,
+    "record": {
+     "estimate": 0.9716757793241386,
+     "jobs": 5,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 800
    },
@@ -2251,9 +2968,13 @@
     "district": "mymensingh",
     "factory_id": "F1506",
     "new_entrant": false,
-    "on_time_share": 0.9704192502641701,
     "proven": true,
     "qc_defect": 0.021783825065495744,
+    "record": {
+     "estimate": 0.9704192502641701,
+     "jobs": 13,
+     "on_time": 10
+    },
     "record_shared": null,
     "workers": 700
    },
@@ -2263,9 +2984,13 @@
     "district": "dhaka_city",
     "factory_id": "F3089",
     "new_entrant": false,
-    "on_time_share": 0.9544323683669039,
     "proven": true,
     "qc_defect": 0.0028992837136544093,
+    "record": {
+     "estimate": 0.9544323683669039,
+     "jobs": 12,
+     "on_time": 5
+    },
     "record_shared": null,
     "workers": 400
    },
@@ -2275,9 +3000,13 @@
     "district": "gazipur",
     "factory_id": "F0167",
     "new_entrant": false,
-    "on_time_share": 0.9806821453037567,
     "proven": true,
     "qc_defect": 0.05910038903051181,
+    "record": {
+     "estimate": 0.9806821453037567,
+     "jobs": 14,
+     "on_time": 12
+    },
     "record_shared": null,
     "workers": 2900
    },
@@ -2287,9 +3016,13 @@
     "district": "narayanganj",
     "factory_id": "F0180",
     "new_entrant": false,
-    "on_time_share": 0.9705598245298744,
     "proven": true,
     "qc_defect": 0.05475418110036361,
+    "record": {
+     "estimate": 0.9705598245298744,
+     "jobs": 4,
+     "on_time": 2
+    },
     "record_shared": null,
     "workers": 2250
    },
@@ -2299,9 +3032,13 @@
     "district": "ashulia_savar",
     "factory_id": "F3079",
     "new_entrant": false,
-    "on_time_share": 0.9744444442156116,
     "proven": true,
     "qc_defect": 0.023635687824514938,
+    "record": {
+     "estimate": 0.9744444442156116,
+     "jobs": 17,
+     "on_time": 12
+    },
     "record_shared": null,
     "workers": 1300
    },
@@ -2311,9 +3048,13 @@
     "district": "gazipur",
     "factory_id": "F1626",
     "new_entrant": false,
-    "on_time_share": 0.9729897433972734,
     "proven": false,
     "qc_defect": 0.015345731592646862,
+    "record": {
+     "estimate": 0.9729897433972734,
+     "jobs": 2,
+     "on_time": 2
+    },
     "record_shared": null,
     "workers": 850
    },
@@ -2323,9 +3064,13 @@
     "district": "gazipur",
     "factory_id": "F1905",
     "new_entrant": false,
-    "on_time_share": 0.9690148322340487,
     "proven": false,
     "qc_defect": 0.015613209825800767,
+    "record": {
+     "estimate": 0.9690148322340487,
+     "jobs": 2,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 1250
    },
@@ -2335,9 +3080,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1735",
     "new_entrant": false,
-    "on_time_share": 0.9767566258173788,
     "proven": true,
     "qc_defect": 0.0015781763013170325,
+    "record": {
+     "estimate": 0.9767566258173788,
+     "jobs": 4,
+     "on_time": 2
+    },
     "record_shared": null,
     "workers": 700
    },
@@ -2347,9 +3096,13 @@
     "district": "dhaka_city",
     "factory_id": "F0004",
     "new_entrant": false,
-    "on_time_share": 0.979512768533783,
     "proven": true,
     "qc_defect": 0.005570105196708983,
+    "record": {
+     "estimate": 0.979512768533783,
+     "jobs": 11,
+     "on_time": 10
+    },
     "record_shared": null,
     "workers": 1300
    },
@@ -2359,9 +3112,13 @@
     "district": "ashulia_savar",
     "factory_id": "F2512",
     "new_entrant": false,
-    "on_time_share": 0.9797263203602304,
     "proven": true,
     "qc_defect": 0.026075499864404387,
+    "record": {
+     "estimate": 0.9797263203602304,
+     "jobs": 11,
+     "on_time": 10
+    },
     "record_shared": null,
     "workers": 850
    },
@@ -2371,9 +3128,13 @@
     "district": "gazipur",
     "factory_id": "F0354",
     "new_entrant": false,
-    "on_time_share": 0.9554225877919037,
     "proven": true,
     "qc_defect": 0.009983829892231236,
+    "record": {
+     "estimate": 0.9554225877919037,
+     "jobs": 15,
+     "on_time": 11
+    },
     "record_shared": null,
     "workers": 1100
    },
@@ -2383,9 +3144,13 @@
     "district": "ashulia_savar",
     "factory_id": "F1514",
     "new_entrant": false,
-    "on_time_share": 0.9740610586369224,
     "proven": true,
     "qc_defect": 0.06129511731839221,
+    "record": {
+     "estimate": 0.9740610586369224,
+     "jobs": 3,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 1000
    },
@@ -2395,9 +3160,13 @@
     "district": "narayanganj",
     "factory_id": "F0849",
     "new_entrant": false,
-    "on_time_share": 0.9742063160560299,
     "proven": true,
     "qc_defect": 0.03409995696505078,
+    "record": {
+     "estimate": 0.9742063160560299,
+     "jobs": 4,
+     "on_time": 3
+    },
     "record_shared": null,
     "workers": 700
    },
@@ -2407,9 +3176,13 @@
     "district": "ashulia_savar",
     "factory_id": "F0928",
     "new_entrant": false,
-    "on_time_share": 0.9718127202459215,
     "proven": false,
     "qc_defect": 0.027139938526019352,
+    "record": {
+     "estimate": 0.9718127202459215,
+     "jobs": 1,
+     "on_time": 1
+    },
     "record_shared": null,
     "workers": 200
    },
@@ -2419,9 +3192,13 @@
     "district": "chattogram",
     "factory_id": "F2613",
     "new_entrant": false,
-    "on_time_share": 0.9759420010133426,
     "proven": true,
     "qc_defect": 0.018355282880995576,
+    "record": {
+     "estimate": 0.9759420010133426,
+     "jobs": 5,
+     "on_time": 5
+    },
     "record_shared": null,
     "workers": 500
    },
@@ -2431,9 +3208,13 @@
     "district": "dhaka_city",
     "factory_id": "F2423",
     "new_entrant": false,
-    "on_time_share": 0.9718646605435954,
     "proven": true,
     "qc_defect": 0.023042682332605948,
+    "record": {
+     "estimate": 0.9718646605435954,
+     "jobs": 18,
+     "on_time": 15
+    },
     "record_shared": null,
     "workers": 350
    },
@@ -2443,9 +3224,13 @@
     "district": "narayanganj",
     "factory_id": "F1507",
     "new_entrant": false,
-    "on_time_share": 0.9765594962417937,
     "proven": true,
     "qc_defect": 0.02635048908772026,
+    "record": {
+     "estimate": 0.9765594962417937,
+     "jobs": 9,
+     "on_time": 7
+    },
     "record_shared": null,
     "workers": 300
    },
@@ -2455,9 +3240,13 @@
     "district": "narayanganj",
     "factory_id": "F2541",
     "new_entrant": false,
-    "on_time_share": 0.9675786585276606,
     "proven": true,
     "qc_defect": 0.02047127800993281,
+    "record": {
+     "estimate": 0.9675786585276606,
+     "jobs": 22,
+     "on_time": 21
+    },
     "record_shared": null,
     "workers": 550
    },
@@ -2467,9 +3256,13 @@
     "district": "narayanganj",
     "factory_id": "F3157",
     "new_entrant": false,
-    "on_time_share": 0.9763518847980666,
     "proven": true,
     "qc_defect": 0.002159686442935968,
+    "record": {
+     "estimate": 0.9763518847980666,
+     "jobs": 21,
+     "on_time": 16
+    },
     "record_shared": null,
     "workers": 350
    },
@@ -2479,9 +3272,13 @@
     "district": "ashulia_savar",
     "factory_id": "F0255",
     "new_entrant": false,
-    "on_time_share": 0.9781309485517776,
     "proven": true,
     "qc_defect": 0.02855735855271874,
+    "record": {
+     "estimate": 0.9781309485517776,
+     "jobs": 7,
+     "on_time": 6
+    },
     "record_shared": null,
     "workers": 500
    }
@@ -2557,6 +3354,7 @@
   "text": "Order confirmation: styles S03, S06, S07, S09, 6,720 pieces to cut at BDT 56.25 a piece, finished by 22 Jan 2027. Please confirm the order, or raise an issue, before production starts."
  },
  "GET /factory/F1558/record": {
+  "estimate_note": "Record: past jobs shipped on the promised date (synthetic history). Model estimate: the chance of shipping within 4 spare days; it rests on our assumption that a basic plan succeeds 90% of the time.",
   "factory_id": "F1558",
   "platform": {
    "acceptance_rate": 1.0,
@@ -2567,6 +3365,11 @@
    "orders_asked": 1,
    "qc_pass_rate": 0.9599415204678362,
    "took_work": 1
+  },
+  "record": {
+   "estimate": 0.9790361491349069,
+   "jobs": 18,
+   "on_time": 14
   },
   "record_shared": true,
   "synthetic_history": {
@@ -2601,7 +3404,7 @@
    "name": null,
    "plan_id": null,
    "trial_until": null,
-   "workspace_id": "563c63ee717cb526eeaf8cf57603335b"
+   "workspace_id": "091e861e6dd43bc8ecc631e206d7d508"
   }
  },
  "GET /meta": {
@@ -6111,6 +6914,7 @@
   "cost_production_bdt": 925545.6,
   "cost_total_bdt": 1765173.3302155132,
   "cost_transport_bdt": 1879.7302155130772,
+  "estimate_note": "Record: past jobs shipped on the promised date (synthetic history). Model estimate: the chance of shipping within 4 spare days; it rests on our assumption that a basic plan succeeds 90% of the time.",
   "expected_reject_pcs": 135.79649293633355,
   "expected_short_pcs": 811.6288449725539,
   "feasible": true,
@@ -6122,6 +6926,11 @@
     "fail_share": 0.5564720812182741,
     "pieces": 10080,
     "production_days": 12,
+    "record": {
+     "estimate": 0.9767733679430384,
+     "jobs": 6,
+     "on_time": 6
+    },
     "share": 0.6,
     "styles": [
      "S01",
@@ -6140,6 +6949,11 @@
     "fail_share": 0.4854060913705584,
     "pieces": 6720,
     "production_days": 14,
+    "record": {
+     "estimate": 0.9790361491349069,
+     "jobs": 18,
+     "on_time": 14
+    },
     "share": 0.4,
     "styles": [
      "S03",
@@ -6157,7 +6971,40 @@
   "status": "proposed",
   "target": 0.9,
   "target_met": true,
-  "whole_styles": true
+  "whole_styles": true,
+  "why": [
+   {
+    "factory_id": "F1558",
+    "pieces": 6720,
+    "rows": [
+     {
+      "cm_bdt_per_piece": 56.25,
+      "expected_bdt": 583160.1174097346,
+      "factory_id": "F1558",
+      "jobs": 18,
+      "on_time": 14,
+      "reject_rate": 0.004340115108106452
+     },
+     {
+      "cm_bdt_per_piece": 50.18,
+      "expected_bdt": 593260.1323862732,
+      "factory_id": "F2184",
+      "jobs": 6,
+      "on_time": 6,
+      "reject_rate": 0.0298539764128222
+     },
+     {
+      "cm_bdt_per_piece": 50.75,
+      "expected_bdt": 590553.1655859353,
+      "factory_id": "F2427",
+      "jobs": 11,
+      "on_time": 9,
+      "reject_rate": 0.010302754367381052
+     }
+    ],
+    "text": "A near tie. F2184 shipped 6 of 6 on time and is cheaper per piece, F1558 14 of 18. The planner chose F1558 on rejects: about 0.4% against 3.0%. All in, the gap is BDT 10,100 (1.7%). All of this history is synthetic."
+   }
+  ]
  },
  "GET /orders/{id}/qc": {
   "prefill": [
@@ -7246,7 +8093,7 @@
   }
  ],
  "POST /intake/documents@S01": {
-  "elapsed_s": 0.1,
+  "elapsed_s": 0.2,
   "fields": [
    {
     "kind": "text",
@@ -7331,7 +8178,7 @@
    }
   ],
   "issues": [],
-  "job_id": "84c59dabe2f03a42",
+  "job_id": "9e7a41737bd04345",
   "limit_s": 60.0,
   "message": null,
   "name": "S01.txt",
@@ -7881,7 +8728,7 @@
    }
   ],
   "issues": [],
-  "job_id": "c6a76f65cd7cf3aa",
+  "job_id": "70b7612a2570f139",
   "limit_s": 60.0,
   "message": null,
   "name": "S02.txt",
@@ -8431,7 +9278,7 @@
    }
   ],
   "issues": [],
-  "job_id": "6cb49f14a2fd5edb",
+  "job_id": "ef3e83ea3641f56b",
   "limit_s": 60.0,
   "message": null,
   "name": "S06.txt",
@@ -8896,7 +9743,7 @@
   }
  },
  "POST /intake/documents@S07": {
-  "elapsed_s": 0.1,
+  "elapsed_s": 0.2,
   "fields": [
    {
     "kind": "text",
@@ -8981,7 +9828,7 @@
    }
   ],
   "issues": [],
-  "job_id": "56dc12580c165ff6",
+  "job_id": "76e24a09dfaf9ab3",
   "limit_s": 60.0,
   "message": null,
   "name": "S07.txt",

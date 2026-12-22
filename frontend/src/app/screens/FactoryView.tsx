@@ -3,7 +3,7 @@
 // disputing a delay cause.
 import {useEffect, useState} from 'react';
 import {api, setWorkspace, type S} from '../api';
-import {Banner, Card, ErrorLine, Loaded, Loading, n, pct, useAction, useApp, useLoad} from '../ui';
+import {Banner, Card, ErrorLine, Loaded, Loading, n, pct, recordText, useAction, useApp, useLoad} from '../ui';
 import {Ratings} from './Record';
 
 export function FactoryView() {
@@ -236,10 +236,10 @@ function OwnRecord({fid}: {fid: string}) {
               <tr><td>Orders asked on Bunon</td><td className="r">{n(p.orders_asked)}</td></tr>
               <tr><td>On time (platform)</td><td className="r">{pct(p.on_time_rate)}</td></tr>
               <tr><td>QC pass (platform)</td><td className="r">{pct(p.qc_pass_rate, 1)}</td></tr>
-              <tr><td>Past jobs <span className="badge">synthetic history</span></td><td className="r">{n(h.jobs)}</td></tr>
-              <tr><td>On time, past jobs <span className="badge">synthetic</span></td><td className="r">{pct(h.on_time_rate)}</td></tr>
+              <tr><td>Past jobs, shipped on time <span className="badge">synthetic</span></td><td className="r">{recordText(r.record)}{h.on_time_rate !== null && ` (${pct(h.on_time_rate)})`}</td></tr>
+              <tr><td>Model estimate</td><td className="r">{pct(r.record.estimate)}</td></tr>
             </tbody></table>
-            <div className="body note">Platform figures are counted from this demo's rows (simulated factories). Past jobs are synthetic (seed 42).</div>
+            <div className="body note">{r.estimate_note} Platform figures are counted from this demo's rows (simulated factories). Past jobs are synthetic (seed 42).</div>
           </Card>
         );
       }}

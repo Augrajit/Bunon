@@ -556,6 +556,13 @@ def _styles_of(ln) -> list[str]:
     return [s for s, _ in ln.styles]
 
 
+def _on_time(fid: str, shared: bool | None) -> M.OnTime:
+    """The record a factory shares, and the model's estimate beside it."""
+    jobs, k = ENGINE.records().get(fid, (0, 0))
+    hidden = shared is False
+    return M.OnTime(jobs=None if hidden else jobs, on_time=None if hidden else k, estimate=ol.estimate(ENGINE.world, fid))
+
+
 @app.get("/orders/{order_id}/plan", response_model=M.PlanOut)
 def plan(order_id: str, c: Ctx = Depends(ctx)):
     oid = _order(c, order_id)
@@ -579,8 +586,15 @@ def plan(order_id: str, c: Ctx = Depends(ctx)):
                           pieces=ln.qty, share=ln.share, cm_bdt_per_piece=ln.unit_price_bdt,
                           transit_days=by_id[ln.factory_id].transit_days,
                           production_days=by_id[ln.factory_id].window_days,
-                          fail_share=(r.fail_contribution.get(ln.factory_id, 0.0) if r else 0.0))
-               for ln in p.lines])
+                          fail_share=(r.fail_contribution.get(ln.factory_id, 0.0) if r else 0.0),
+                          record=_on_time(ln.factory_id, c.book.record_shared(ln.factory_id)))
+               for ln in p.lines],
+        why=[M.WhyFactory(factory_id=w.chosen.factory_id, pieces=next(x.qty for x in p.lines if x.factory_id == w.chosen.factory_id),
+                          text=w.text, rows=[M.WhyRow(factory_id=x.factory_id, jobs=x.jobs, on_time=x.on_time,
+                                                      cm_bdt_per_piece=x.cm_bdt, reject_rate=x.reject_rate,
+                                                      expected_bdt=x.expected_bdt) for x in (w.chosen, *w.rivals)])
+             for w in ol.why_chosen(b, ENGINE.records(), lambda f: c.book.record_shared(f) is not False)],
+        estimate_note=ol.estimate_note())
 
 
 @app.get("/orders/{order_id}/memo", response_model=M.Memo)
@@ -1154,12 +1168,15 @@ def _cand(x) -> M.CandidateOut:
 def factories(order_id: str | None = None, c: Ctx = Depends(ctx)):
     b = (fl.bundle(ENGINE, c.book, _order(c, order_id)) if order_id else fl._remember(ENGINE.plans(op.demo_order())))
     new = {x.factory_id for x in sv.new_entrants(b)}
+    ranked = fl.ranked(b)
+    shared = {x.factory_id: c.book.record_shared(x.factory_id) for x in ranked}
     return M.FactoriesOut(factories=[M.FactoryCard(factory_id=x.factory_id, district=x.district, proven=x.proven,
                                                    capacity_risk_adj=x.window_capacity_risk_adj, workers=x.workers,
                                                    capability=x.capability, qc_defect=x.qc_defect,
-                                                   on_time_share=1.0 - x.p_fail,
-                                                   record_shared=c.book.record_shared(x.factory_id),
-                                                   new_entrant=x.factory_id in new) for x in fl.ranked(b)],
+                                                   record=_on_time(x.factory_id, shared[x.factory_id]),
+                                                   record_shared=shared[x.factory_id],
+                                                   new_entrant=x.factory_id in new) for x in ranked],
+                          estimate_note=ol.estimate_note(),
                           note="Ranked by capacity, then workers, then capability, then quality (interview). "
                                "Capacity, workers and history are synthetic.")
 
@@ -1217,7 +1234,8 @@ def factory_record(factory_id: str, c: Ctx = Depends(ctx)):
     return M.FactoryRecordOut(factory_id=factory_id, platform=c.book.factory_platform_record(factory_id),
                               synthetic_history=M.SyntheticRecord(**sv.factory_record(ENGINE.public["history"],
                                                                                       factory_id)),
-                              record_shared=c.book.record_shared(factory_id))
+                              record_shared=c.book.record_shared(factory_id),
+                              record=_on_time(factory_id, True), estimate_note=ol.estimate_note())   # its own page
 
 
 @app.post("/factory/{factory_id}/sharing", response_model=M.Ok)

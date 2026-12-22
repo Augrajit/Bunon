@@ -1821,6 +1821,8 @@ export interface components {
         };
         /** FactoriesOut */
         FactoriesOut: {
+            /** Estimate Note */
+            estimate_note: string;
             /** Factories */
             factories: components["schemas"]["FactoryCard"][];
             /** Note */
@@ -1838,15 +1840,11 @@ export interface components {
             factory_id: string;
             /** New Entrant */
             new_entrant: boolean;
-            /**
-             * On Time Share
-             * @description 1 - p_fail: chance it ships by its date (synthetic history)
-             */
-            on_time_share: number;
             /** Proven */
             proven: boolean;
             /** Qc Defect */
             qc_defect: number;
+            record: components["schemas"]["OnTime"];
             /** Record Shared */
             record_shared: boolean | null;
             /** Workers */
@@ -1902,6 +1900,8 @@ export interface components {
         };
         /** FactoryRecordOut */
         FactoryRecordOut: {
+            /** Estimate Note */
+            estimate_note: string;
             /** Factory Id */
             factory_id: string;
             /**
@@ -1911,6 +1911,7 @@ export interface components {
             platform: {
                 [key: string]: unknown;
             };
+            record: components["schemas"]["OnTime"];
             /** Record Shared */
             record_shared: boolean | null;
             synthetic_history: components["schemas"]["SyntheticRecord"];
@@ -2366,6 +2367,27 @@ export interface components {
              */
             ok: boolean;
         };
+        /**
+         * OnTime
+         * @description D52: a factory's own record and the model's estimate, two different things shown apart on every page.
+         */
+        OnTime: {
+            /**
+             * Estimate
+             * @description Model estimate: ships within the plan's spare days (see estimate_note)
+             */
+            estimate: number | null;
+            /**
+             * Jobs
+             * @description Past jobs (synthetic history); None when the factory does not share its record
+             */
+            jobs: number | null;
+            /**
+             * On Time
+             * @description Of those, shipped on the promised date
+             */
+            on_time: number | null;
+        };
         /** OrderAnswerIn */
         OrderAnswerIn: {
             /**
@@ -2571,6 +2593,7 @@ export interface components {
             pieces: number;
             /** Production Days */
             production_days: number;
+            record: components["schemas"]["OnTime"];
             /** Share */
             share: number;
             /** Styles */
@@ -2596,6 +2619,8 @@ export interface components {
             cost_total_bdt: number;
             /** Cost Transport Bdt */
             cost_transport_bdt: number;
+            /** Estimate Note */
+            estimate_note: string;
             /** Expected Reject Pcs */
             expected_reject_pcs: number | null;
             /** Expected Short Pcs */
@@ -2626,6 +2651,11 @@ export interface components {
             target_met: boolean;
             /** Whole Styles */
             whole_styles: boolean;
+            /**
+             * Why
+             * @description D52: planned factories whose own record is below 90% on time
+             */
+            why: components["schemas"]["WhyFactory"][];
         };
         /** PlansOut */
         PlansOut: {
@@ -3229,6 +3259,41 @@ export interface components {
         WarningOut: {
             /** @description None when the factories are on track */
             explanation: components["schemas"]["Explanation"] | null;
+        };
+        /**
+         * WhyFactory
+         * @description D52: why the plan uses a factory whose own record is not the best.
+         */
+        WhyFactory: {
+            /** Factory Id */
+            factory_id: string;
+            /** Pieces */
+            pieces: number;
+            /** Rows */
+            rows: components["schemas"]["WhyRow"][];
+            /** Text */
+            text: string;
+        };
+        /** WhyRow */
+        WhyRow: {
+            /** Cm Bdt Per Piece */
+            cm_bdt_per_piece: number;
+            /**
+             * Expected Bdt
+             * @description Rate, transport, expected short pieces and rejects, and lateness risk
+             */
+            expected_bdt: number;
+            /** Factory Id */
+            factory_id: string;
+            /** Jobs */
+            jobs: number;
+            /** On Time */
+            on_time: number;
+            /**
+             * Reject Rate
+             * @description Model estimate
+             */
+            reject_rate: number;
         };
         /** WorkspaceOut */
         WorkspaceOut: {

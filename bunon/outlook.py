@@ -126,3 +126,87 @@ def move_blocked_note(v) -> str | None:
     return (f"{room['factory_id']} can't take all the unstarted styles ({', '.join(room['styles'])}: {room['pieces']:,} pieces; "
             f"it has room for {room['room']:,}), and no second factory fits the rest within the plan's limits (smallest "
             "batch, district share).")
+
+
+# --- a factory's record and the model's estimate (two different things, always shown apart) --------------------------
+
+GOOD_RECORD, GOOD_RECORD_JOBS = 0.90, 5   # display rule: a rival "with a better record" has 90% on time over 5+ jobs
+
+
+def estimate_note() -> str:
+    from bunon import calibrate as cal
+    import json
+    target = json.loads(cal.PATH.read_text(encoding="utf-8"))["target"]
+    return (f"Record: past jobs shipped on the promised date (synthetic history). Model estimate: the chance of shipping within "
+            f"{C.PLANNED_SLACK_DAYS} spare days; it rests on our assumption that a basic plan succeeds {target:.0%} of the time.")
+
+
+def records(history) -> dict[str, tuple[int, int]]:
+    """factory_id -> (past jobs, jobs shipped on the promised date), counted from the same jobs the model is fitted on."""
+    from bunon import reliability as rl
+    d = rl.clean_jobs(history).groupby("factory_id")["delay_days"]
+    return {f: (int(n), int(k)) for f, n, k in zip(d.size().index, d.size(), d.apply(lambda x: (x <= 0).sum()))}
+
+
+def estimate(world, factory_id: str) -> float | None:
+    """The model's chance that the factory ships within the plan's spare days and does not fail (1 - p_fail)."""
+    from bunon import optimizer as op
+    fc = world.forecasts.get(factory_id)
+    return None if fc is None else 1.0 - op.risk_terms(fc, C.PLANNED_SLACK_DAYS)["p_fail"]
+
+
+@dataclass(frozen=True)
+class Rival:
+    factory_id: str
+    jobs: int
+    on_time: int
+    cm_bdt: float
+    reject_rate: float          # the model's estimate
+    expected_bdt: float         # what these pieces are expected to cost there, by the planner's own measure
+
+
+@dataclass(frozen=True)
+class Why:
+    chosen: Rival
+    rivals: tuple[Rival, ...]   # the closest one, and the best one with a clearly better record
+    text: str
+
+
+def why_chosen(b, rec: dict[str, tuple[int, int]], shared=lambda f: True) -> list[Why]:
+    """For each planned factory whose own record is below GOOD_RECORD: what the planner compared. The measure is the one
+    `optimizer.solve_styles` minimises for one factory: rate, transport, expected short pieces and rejects, and its
+    lateness risk times the loss on cancellation. Rivals are the factories that could make the same pieces alone."""
+    from bunon import optimizer as op
+    if not b.params.styles or b.rec.risk is None:
+        return []
+    by_id = {c.factory_id: c for c in b.cands}
+    used = {ln.factory_id for ln in b.rec.plan.lines}
+    loss, value = op.loss_on_failure_bdt(b.order), b.params.short_piece_value_bdt
+
+    def rival(c, q) -> Rival:
+        n, k = rec.get(c.factory_id, (0, 0))
+        return Rival(c.factory_id, n, k, c.unit_price_bdt, c.qc_defect,
+                     (c.unit_price_bdt + c.transport_bdt_per_piece + value * c.short_share) * q + loss * c.p_fail)
+    good = lambda r: r.jobs >= GOOD_RECORD_JOBS and r.on_time / r.jobs >= GOOD_RECORD  # noqa: E731
+    out = []
+    for ln in b.rec.plan.lines:
+        me = rival(by_id[ln.factory_id], ln.qty)
+        if not me.jobs or me.on_time / me.jobs >= GOOD_RECORD or not shared(ln.factory_id):
+            continue
+        rest = sorted((rival(c, ln.qty) for c in b.cands if c.factory_id not in used
+                       and c.window_capacity_risk_adj >= ln.qty >= c.min_batch and shared(c.factory_id)), key=lambda r: (r.expected_bdt, r.factory_id))
+        if not rest:
+            continue
+        better = next((r for r in rest if good(r)), None)
+        rivals = tuple(dict.fromkeys(r for r in (better, rest[0]) if r is not None))
+        r = rivals[0]
+        gap = r.expected_bdt - me.expected_bdt
+        near = gap <= me.expected_bdt * C.TIE_PCT
+        why = (f"on rejects: about {me.reject_rate:.1%} against {r.reject_rate:.1%}" if me.reject_rate < r.reject_rate
+               else "on price, short pieces and lateness together")
+        text = (f"{'A near tie' if near else 'Not the best record'}. {r.factory_id} shipped {r.on_time} of {r.jobs} on time"
+                f"{' and is cheaper per piece' if r.cm_bdt < me.cm_bdt else ''}, {me.factory_id} {me.on_time} of {me.jobs}. The "
+                f"planner chose {me.factory_id} {why}. All in, the gap is BDT {gap:,.0f} "
+                f"({gap / me.expected_bdt:.1%}). All of this history is synthetic.")
+        out.append(Why(me, rivals, text))
+    return out

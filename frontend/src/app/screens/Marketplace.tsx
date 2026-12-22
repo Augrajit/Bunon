@@ -2,7 +2,7 @@
 // (vouches, site visits) and whether a new entrant may take a trial style. Capacity, workers and history are synthetic.
 import {useState} from 'react';
 import {api} from '../api';
-import {Card, Loaded, n, pct, useLoad} from '../ui';
+import {Card, Loaded, n, RecordCell, useLoad} from '../ui';
 
 export function Marketplace() {
   const orders = useLoad(() => api.orders());
@@ -37,20 +37,19 @@ export function Marketplace() {
                 <div className="scroll-x">
                   <table>
                     <thead><tr><th>#</th><th>Factory</th><th>District</th><th className="r">Capacity</th><th className="r hide-sm">Workers</th>
-                      <th className="r hide-sm">Capability</th><th className="r">Ships on time</th><th>Record</th></tr></thead>
+                      <th className="r hide-sm">Capability</th><th>Record, then model estimate</th></tr></thead>
                     <tbody>{shown.map((f) => (
                       <tr key={f.factory_id} className={open === f.factory_id ? 'sel' : ''}>
                         <td className="note">{l.factories.indexOf(f) + 1}</td>
                         <td><button className="link" type="button" onClick={() => setOpen(f.factory_id)}>{f.factory_id}</button>
                           {f.new_entrant && <> <span className="badge">New entrant</span></>}</td>
                         <td>{f.district}</td><td className="r">{n(f.capacity_risk_adj)}</td><td className="r hide-sm">{n(f.workers)}</td>
-                        <td className="r hide-sm">{f.capability} of 3</td><td className="r">{pct(f.on_time_share)}</td>
-                        <td>{f.record_shared === false ? 'not shared' : f.proven ? 'proven' : 'no past jobs'}</td></tr>
+                        <td className="r hide-sm">{f.capability} of 3</td><td><RecordCell r={f.record} /></td></tr>
                     ))}</tbody>
                   </table>
                 </div>
                 {!showAll && rows.length > 50 && <div className="actions"><button className="secondary" type="button" onClick={() => setShowAll(true)}>Show all {rows.length}</button></div>}
-                <div className="body note">{l.note}</div>
+                <div className="body note">{l.estimate_note} {l.note}</div>
               </Card>
             </div>
           );

@@ -102,6 +102,10 @@ class Engine:
                 self._public = load_public()
             return self._public
 
+    def records(self) -> dict[str, tuple[int, int]]:
+        """D52: each factory's past jobs and how many shipped on the promised date (synthetic history), counted once."""
+        return self._cached(("records",), "Counting past jobs", lambda: ol.records(self.public["history"]))
+
     def report(self) -> dict:
         meta = self.public["meta"]
         return json.loads(meta.loc[meta["key"] == "report", "value"].iloc[0])

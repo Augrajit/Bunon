@@ -542,3 +542,19 @@ def test_no_correction_after_a_rescue_was_chosen(api):
     v("post", f"/orders/{oid}/rescue/choice", PM, json={"kind": "move"})
     r = v("post", f"/orders/{oid}/floor-report", FLOOR, ok=409, json={"factory_id": "F1558", "pieces_done": 1_500})
     assert "a rescue was already chosen" in r["detail"]
+
+
+def test_every_page_shows_the_same_record_and_estimate(walk):
+    """D52, judge fix 3: F1558 read 98% in the Marketplace and 78% on its own page. Now: 14 of 18, and the estimate."""
+    v, oid = walk["v"], walk["oid"]
+    want = {"jobs": 18, "on_time": 14, "estimate": pytest.approx(0.979, abs=5e-4)}
+    plan = v("get", f"/orders/{oid}/plan")
+    market = v("get", f"/factories?order_id={oid}")
+    own = v("get", "/factory/F1558/record")
+    assert next(x for x in plan["lines"] if x["factory_id"] == "F1558")["record"] == want
+    assert next(x for x in market["factories"] if x["factory_id"] == "F1558")["record"] == want
+    assert own["record"] == want and own["synthetic_history"]["on_time_rate"] == pytest.approx(14 / 18)
+    assert plan["estimate_note"] == market["estimate_note"] == own["estimate_note"]
+    assert [w["factory_id"] for w in plan["why"]] == ["F1558"]
+    hidden = [f["record"] for f in market["factories"] if f["record_shared"] is False]
+    assert all(r["jobs"] is None and r["on_time"] is None for r in hidden)

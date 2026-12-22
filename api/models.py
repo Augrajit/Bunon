@@ -287,6 +287,30 @@ class Event(_M):
     source: str | None
 
 
+class OnTime(_M):
+    """D52: a factory's own record and the model's estimate, two different things shown apart on every page."""
+    jobs: int | None = Field(description="Past jobs (synthetic history); None when the factory does not share its record")
+    on_time: int | None = Field(description="Of those, shipped on the promised date")
+    estimate: float | None = Field(description="Model estimate: ships within the plan's spare days (see estimate_note)")
+
+
+class WhyRow(_M):
+    factory_id: str
+    jobs: int
+    on_time: int
+    cm_bdt_per_piece: float
+    reject_rate: float = Field(description="Model estimate")
+    expected_bdt: float = Field(description="Rate, transport, expected short pieces and rejects, and lateness risk")
+
+
+class WhyFactory(_M):
+    """D52: why the plan uses a factory whose own record is not the best."""
+    factory_id: str
+    pieces: int
+    text: str
+    rows: list[WhyRow]
+
+
 class PlanLine(_M):
     factory_id: str
     district: str
@@ -297,6 +321,7 @@ class PlanLine(_M):
     transit_days: int
     production_days: int
     fail_share: float = Field(description="Share of failed simulations in which this factory was late or short")
+    record: OnTime
 
 
 class PlanOut(_M):
@@ -320,6 +345,8 @@ class PlanOut(_M):
     naive_chance: float | None
     whole_styles: bool
     lines: list[PlanLine]
+    why: list[WhyFactory] = Field(description="D52: planned factories whose own record is below 90% on time")
+    estimate_note: str
 
 
 class Memo(_M):
@@ -892,6 +919,8 @@ class FactoryRecordOut(_M):
     factory_id: str
     platform: dict = Field(description="Counted from platform rows (simulated factories in the demo)")
     synthetic_history: SyntheticRecord
+    record: OnTime
+    estimate_note: str
     record_shared: bool | None
 
 
@@ -903,13 +932,14 @@ class FactoryCard(_M):
     workers: int
     capability: int
     qc_defect: float
-    on_time_share: float = Field(description="1 - p_fail: chance it ships by its date (synthetic history)")
+    record: OnTime
     record_shared: bool | None
     new_entrant: bool
 
 
 class FactoriesOut(_M):
     factories: list[FactoryCard]
+    estimate_note: str
     note: str
 
 

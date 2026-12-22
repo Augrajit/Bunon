@@ -10,7 +10,13 @@ import {ApiError, ComputingError, type S} from './api';
 // --- formatting ----------------------------------------------------------------------------------------------------
 export const n = (v: number | null | undefined) => (v === null || v === undefined ? '—' : Math.round(v).toLocaleString('en-US'));
 export const pct = (v: number | null | undefined, d = 0) => (v === null || v === undefined ? '—' : `${(v * 100).toFixed(d)}%`);
-export const bdt = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `৳ ${n(v)}`);
+export const bdt = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `৳\u00a0${n(v)}`);
+// D52: a factory's own record first, the model's estimate second, worded the same on every page
+export const recordText = (r: S['OnTime']) => (r.jobs === null ? 'Record not shared' : r.jobs === 0 ? 'No record yet' : `${r.on_time} of ${r.jobs} on time`);
+export function RecordCell({r}: {r: S['OnTime']}) {
+  return <><div>{recordText(r)}{!!r.jobs && <> <span className="badge">synthetic</span></>}</div>
+    {r.estimate !== null && <div className="note">Model estimate: {pct(r.estimate)}</div>}</>;
+}
 export const dayDate = (iso: string) =>
   new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'});
 export const fullDate = (iso: string) =>

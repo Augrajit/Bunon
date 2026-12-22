@@ -9,7 +9,7 @@ Written 26 Nov 2026 on branch `v2`, brought up to date on 30 Nov 2026 (after D36
 - **The story:**
   - **Plan:** F0288 six styles, F1558 four, 92.1%, plus a new entrant F0882 with a priced trial style.
   - **Day 12:** F1558 at 64% of its daily target after a power cut, and the floor representative's count (42 of 60 workers) flagged.
-  - **Rescue:** move S07 and S09 to F2829.
+  - **Rescue:** move S07 and S09 to F2829. The screen leads with the expected loss in taka (D52).
   - **Then:** QC, the track record and the timeline.
 - **Cache:** everything replays offline from the LLM cache.
 - **Persona text:** written by the developer and labelled so in the app (D33).
@@ -116,7 +116,8 @@ The login page has a "Continue as demo exporter" button; nothing typed there is 
 6. One exporter per visitor store: "an exporter it has not worked with" is simulated (D26).
 7. Attribution evidence is entered by hand. The automatic news check is roadmap only.
 8. Same-day forecast rows: `record_forecast` writes once per day and factory (D22). The drop rule reads only earlier days, so it is unaffected.
-9. **Backlog, not fixed (found 15 Dec 2026, D51):** after a factory falls behind, the engine treats its projected pieces as certain (`loop._certain`), so it can no longer be late in the simulation. The on-time chance can then show 100% while a factory is still thousands of pieces short. Example: on day 14, with both factories updated, the chance is 100% and F0288 is projected 3,840 of 10,080 pieces short. The short pieces appear only in the short-piece cost. Whoever picks this up should decide how uncertain a projection is (a research question, not a tuning one), then re-pin the published numbers and re-warm the cache.
+9. **Backlog, not fixed (found 15 Dec 2026, D51):** after a factory falls behind, the engine treats its projected pieces as certain (`loop._certain`), so it can no longer be late in the simulation. The on-time chance can then show 100% while a factory is still thousands of pieces short. Example: on day 14, with both factories updated, the chance is 100% and F0288 is projected 3,840 of 10,080 pieces short. The short pieces appear only in the short-piece cost. Since D52 the day-12 screen leads with that cost and says the percentage counts dates only; the engine is unchanged. Whoever picks this up should decide how uncertain a projection is (a research question, not a tuning one), then re-pin the published numbers and re-warm the cache.
+10. **Waiting for the product owner (D52):** the standby quantity (10,080 instead of 15,300), a check of FACTORY_BANGLA.md by a Bangla speaker, and whether to regenerate the cached memo that still says "naive plan".
 
 **Privacy (real documents):**
 - **Where they live:** the real PDFs, the style-sheet OCR archive and the interview notes are only in the ignored `data/Documents/` on the developer's machine.

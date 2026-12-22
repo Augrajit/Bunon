@@ -1097,7 +1097,7 @@ def register_update(order_id: str, body: M.RegisterIn, c: Ctx = Depends(ctx)):
 def fabric(order_id: str, c: Ctx = Depends(ctx)):
     oid = _order(c, order_id)
     return M.FabricOut(rows=[M.FabricRow(**r) for r in fl.fabric_view(ENGINE, c.book, oid)], needed_by_day=lp.REPLY_DAY,
-                       note="Booked = the approved split's cut pieces x the delivery orders' fabric per piece (with the "
+                       note="Booked = the approved split's cut pieces x Bunon's standard fabric per piece (with the "
                             "waste allowance). Fabric is needed when production starts.")
 
 

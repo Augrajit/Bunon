@@ -547,7 +547,7 @@ def test_no_correction_after_a_rescue_was_chosen(api):
 def test_every_page_shows_the_same_record_and_estimate(walk):
     """D52, judge fix 3: F1558 read 98% in the Marketplace and 78% on its own page. Now: 14 of 18, and the estimate."""
     v, oid = walk["v"], walk["oid"]
-    want = {"jobs": 18, "on_time": 14, "estimate": pytest.approx(0.979, abs=5e-4)}
+    want = {"jobs": 18, "thin": False, "on_time": 14, "estimate": pytest.approx(0.979, abs=5e-4)}
     plan = v("get", f"/orders/{oid}/plan")
     market = v("get", f"/factories?order_id={oid}")
     own = v("get", "/factory/F1558/record")

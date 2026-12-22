@@ -1067,3 +1067,29 @@ Reproduced and checked with a local server on Neon's test branch in `bunon_test_
 **Known issue found:** on day 14 the on-time chance shows 100% while F0288 is projected 3,840 pieces short (HANDOFF.md §4, known issue 9). The tools return a note that explains the figure; the engine is not changed.
 
 **Tests:** `tests/test_mcp.py` (9): each tool against the pinned numbers, wrong inputs, no LLM or order store, and a real stdio session. 312 unit tests.
+
+### D52: 22 Dec 2026: fixes from walking the live site as a judge
+
+**Why:** the product owner walked the live site as a judge and listed ten problems. Rules for the fixes: never tune data, seeds or calibration; no engine change without asking; no live AI on the demo path. `loop.py`, `simulation.py`, `optimizer.py`, `reliability.py` and `data/` are unchanged.
+
+**What changed:**
+1. **Day 12 leads with taka.** Three cards: do nothing, the cheapest rescue the exporter can decide alone, ask the buyer. Each shows the expected loss (extra cash + short pieces and rejects), the cancellation risk (chance of a late factory x 4,400,000 BDT, an **assumption**, said beside the figure) and their total. Totals within 2% are called about the same. The working is in one fold-out, "How this is worked out" (`bunon/outlook.py`).
+2. **The floor count visibly matters.** A before/after card; today's count can be corrected (each count stays on the timeline); an empty box is never read as zero.
+3. **A factory's own record comes first,** the model's estimate second. "Why F1558?" explains the near tie with F2184 by the planner's own measure.
+4. **"No record yet"** with no percentage for a factory without past jobs. Under 3 jobs (`THIN_HISTORY_JOBS`) the screen says the estimate is mostly the average.
+5. **The factory page in Bangla or English** (`factoryText.ts`; every string is in FACTORY_BANGLA.md, not yet checked by the team). Messages keep the language they were written in.
+6. **The standby quantity: proposed, not changed** (see below).
+7. **A power cut starts as "unclear",** even with a broken generator (`attribution.apply_power_rule`, code after the cached AI answer). A recorded outage in the district still makes it an outside event. The prompt `attribution_v2` is unchanged: its rule (b) still reads a failed generator as the factory's side, and the screen says that the AI did.
+8. **S01's fabric rate.** Its delivery order says .1 kg a dozen for 4/6X (149 kg). Bunon has always booked every style at one standard rate per size range (204 kg for S01); the screen now says so and asks for a check with the buyer. The other nine styles match their documents.
+9. **"Jump to day 12"** (`flow.jump_to_day12`, `POST /demo/jump`): demo workspaces and exporter roles only, the normal steps with default choices, a timeline entry, a stop before the floor report. A test compares it with the steps by hand: same forecast, same events.
+10. **Polish:** place names and compliance as words; no table scrolls sideways at 1024 px; the intake reading survives a visit to another page.
+
+**Also:** the plan page shows expected short pieces and rejects (233,571 against the basic plan's 459,502 BDT) and cash cost (1,765,173 against 1,618,480 BDT). "Naive plan" reads "basic plan" in the web app; the cached decision memo still says "naive".
+
+**No live AI in a demo workspace.** Cached answers or labelled templates only. Two things a visitor starts can still call it: reading an email they changed or a PDF they uploaded, and a free question to Ask Bunon. Real accounts are unchanged.
+
+**Item 6, proposal:** the standby F2314 is asked for 15,300 pieces, its whole risk-adjusted capacity, on a 16,800-piece order. 10,080 is enough: it is F0288's load, the larger of the two, and the most one district may hold (60%). Measured offline: the split is the same at 15,300 and at 10,080 when both planned factories accept (92.1%, 1,765,173 BDT) and when F0288 declines (F2314 takes its six styles: 91.6%, 1,796,147 BDT). At 6,720 a declining F0288 leaves no plan. If F1558 declines, there is no plan at any of the three quantities. The new message and the reading of the reply are not in the cache, so they need one live call each, or a template and hand entry.
+
+**Numbers unchanged:** 714,469 / 228,192 / 582,686 / 172,914 / 92.1% / 90.0% / 459,502 / 233,571. The MCP server's fields and numbers are unchanged.
+
+**Tests:** API tests for each item; no live AI on any rescue path; the browser sweep adds the whole path with the network off in live mode (every outside connection refused and logged: none was tried; each click timed) and every page at 1024 px.

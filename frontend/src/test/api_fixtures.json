@@ -3606,7 +3606,7 @@
    "name": null,
    "plan_id": null,
    "trial_until": null,
-   "workspace_id": "cbcc119c095f1ebd59441107a0484682"
+   "workspace_id": "447217504e4fd0fc9b31bf2c28afc7d8"
   }
  },
  "GET /meta": {
@@ -3707,7 +3707,7 @@
  ],
  "GET /orders/{id}/fabric": {
   "needed_by_day": 2,
-  "note": "Booked = the approved split's cut pieces x the delivery orders' fabric per piece (with the waste allowance). Fabric is needed when production starts.",
+  "note": "Booked = the approved split's cut pieces x Bunon's standard fabric per piece (with the waste allowance). Fabric is needed when production starts.",
   "rows": [
    {
     "booked_kg": 204.0,
@@ -8396,7 +8396,7 @@
    }
   ],
   "issues": [],
-  "job_id": "9fedc75519742da5",
+  "job_id": "2d3d657e83bd09b8",
   "limit_s": 60.0,
   "message": null,
   "name": "S01.txt",
@@ -8946,7 +8946,7 @@
    }
   ],
   "issues": [],
-  "job_id": "cf8ba10c47ee68dc",
+  "job_id": "c7c83053f9a18a28",
   "limit_s": 60.0,
   "message": null,
   "name": "S02.txt",
@@ -9496,7 +9496,7 @@
    }
   ],
   "issues": [],
-  "job_id": "2a328d2e553cc743",
+  "job_id": "d89e0b5682616bee",
   "limit_s": 60.0,
   "message": null,
   "name": "S06.txt",
@@ -10046,7 +10046,7 @@
    }
   ],
   "issues": [],
-  "job_id": "5d07db8887608c6d",
+  "job_id": "ff9cd2e458df580e",
   "limit_s": 60.0,
   "message": null,
   "name": "S07.txt",

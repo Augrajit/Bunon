@@ -175,7 +175,7 @@ def test_the_demo_jump_and_the_no_live_rule_are_for_demo_workspaces_only(api, mo
     from api.main import Ctx
     monkeypatch.setenv(C.LLM_MODE_ENV, "live")
     a = client(api)
-    call(a, "post", "/auth/signup", json={"email": "real@example.com", "password": "a long password", "kind": "exporter"})
+    call(a, "post", "/auth/signup", json={"email": "jump-check@example.com", "password": "a long password", "kind": "exporter"})
     call(a, "post", "/demo/jump", EXPORTER, ok=403)
     u = ac.user_for_token(a.cookies.get(ac.COOKIE))
     assert Ctx(u.workspace_id, EXPORTER, u).client().mode == "live"

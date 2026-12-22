@@ -66,7 +66,7 @@ export function Fabric({order}: {order: S['OrderOut']}) {
           </div>
         </Card>
       )}
-      <Card>
+      {(order.day < 12 || waiting.length > 0 || !can || act.error) && <Card>
         <div className="actions">
           {order.day < 12 && <button className="primary" type="button" disabled={act.busy || !can || waiting.length > 0 || conf.data === null}
                                      onClick={() => act.run(() => api.advance(id, 'update'))}>Next: day 12, the daily updates arrive</button>}
@@ -74,7 +74,7 @@ export function Fabric({order}: {order: S['OrderOut']}) {
           {!can && <span className="note">Switch to an exporter role to record fabric or move on.</span>}
           <ErrorLine error={act.error} />
         </div>
-      </Card>
+      </Card>}
     </>
   );
 }

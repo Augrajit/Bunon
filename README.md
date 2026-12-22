@@ -148,14 +148,14 @@ Then ask, for example, "How is factory F1558 doing on day 12, and what are the r
 | Whole-style engine (D30): a binary style-to-factory MIP, over-cut per style, per-style success in the simulation, rescue by moving an unstarted style / overtime / accepting a shortfall within tolerance / renegotiating the date | done |
 | Real delivery orders anonymised on the local machine (`bunon/anonymise.py`, D29); the raw PDFs are never committed or sent to the LLM | done |
 | Interview calibration (D31): ship-by-date success, quality as a cost, attendance in the daily update, the floor representative, ranking, new entrants; `python -m bunon.calibrate` | done |
-| Tests: 240 (`pytest -q`) + 31 app click-throughs: 24 extreme settings, the factory app, the floor representative, the story-clock jumps (`pytest -m sweep`) | passing |
+| Tests: 345 (`pytest -q`) + the Streamlit click-throughs (24 extreme settings, the factory app, the floor representative, the story-clock jumps) and 6 browser tests of the web app, one with the network off (`pytest -m sweep`) | passing |
 | Real values for the placeholder assumptions (fill/lateness, costs; see RESEARCH_ASKS.md) | waiting for research |
 
 **The 3-minute demo** (branch `v2`; numbers in [VIDEO_NOTES.md](VIDEO_NOTES.md)):
 1. **Continue as demo exporter** → **Start a new order** → **Read the email**. The 10 attached delivery orders are read in code (no AI).
 2. **Confirm order.** The plan gives F0288 six styles and F1558 four. A box shows the new entrant F0882: no history, but a vouch and a recent site visit, and the price of a trial style for it. **Approve** the plan.
 3. **Approve and send the requests** → **Next: day 2** (the simulated factories reply) → **Approve** the split. Each factory now gets its order to confirm: choose **Factory owner** under "Acting as" (the factory's app opens), **Confirm the order** for F0288, then for F1558, and switch back to **Merchandiser**. Production (day 12) waits for both. (New web app only; the Streamlit backup skips this step.)
-4. **Next: day 12.** F1558's Banglish update: "1800 pcs sewn; no power all day yesterday and the generator was down too, 1 day lost" (the AI suggests "factory": the factory's own generator was down too, so the power cut alone does not explain it). That is 64% of its daily target, a warning, and the last rescue day is today.
+4. **Next: day 12.** F1558's Banglish update: "1800 pcs sewn; no power all day yesterday and the generator was down too, 1 day lost" (the suggested cause is "unclear": a power cut, even with a broken generator, stays unclear until there is more evidence; a person decides). That is 64% of its daily target, a warning, and the last rescue day is today.
 5. Switch the role to **Exporter · Floor representative** and **Post floor report**. The count of 1,600 differs from the factory's 1,800, so it is flagged, and the forecast uses the floor's count. Switch back to **Merchandiser**.
 6. **Choose: Move an unstarted style to another factory** (S07 and S09 to F2829) → **Approve** → **Approve and send the rescue requests**.
 7. **Next: day 26** → switch to **Exporter · Quality inspector** → **Record QC** → the **Track record** and the **Timeline**.
@@ -164,7 +164,9 @@ Other paths:
 - **Wait: day 14.** F0288 says its fabric came late, which adds a second shortfall. By then no outside factory can take whole styles. "Our side (exporter)" is suggested as the cause only if a challan recorded in Fabric & handover shows the fabric after the planned handover (D45).
 - **Factory · Floor supervisor:** a factory's phone. Pick F0882 to see its profile.
 - **Show the maths:** the ranked candidates (capacity, workers, capability, quality), the plan comparison, steering and the what-ifs.
-- **Jump ahead** buttons (Day 2, Day 12, Day 14, Day 26) press the buttons for you with the default choices.
+- **Jump to day 12** (left menu, demo workspaces only) takes the normal steps with their default choices and stops before the floor report. It is recorded on the timeline.
+- **বাংলা** on the factory page switches its labels, buttons and form fields to Bangla (strings to check: [FACTORY_BANGLA.md](FACTORY_BANGLA.md)).
+- Streamlit backup only: **Jump ahead** buttons (Day 2, Day 12, Day 14, Day 26) press the buttons for you with the default choices.
 
 Every step replays from the cache.
 

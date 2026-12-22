@@ -2,8 +2,8 @@
 // Every number on screen comes from the API (./api.ts); this file only routes.
 import {useCallback, useEffect, useState} from 'react';
 import {BarChart3, Briefcase, Factory, Menu, Moon, Store, Sun, Tag, X} from 'lucide-react';
-import {api, currentSession, forgetSession, newSession, setRole as setApiRole, setWorkspace, STREAMLIT_BACKUP, type S} from './api';
-import {Banner, Ctx, Loading, Logo, useLoad, type AppState} from './ui';
+import {api, ComputingError, currentSession, forgetSession, newSession, setRole as setApiRole, setWorkspace, STREAMLIT_BACKUP, type S} from './api';
+import {Banner, Ctx, ErrorLine, forgetKept, Loading, Logo, timing, useKept, useLoad, type AppState} from './ui';
 import {Login} from './screens/Login';
 import {Intake} from './screens/Intake';
 import {Negotiation} from './screens/Negotiation';
@@ -87,6 +87,7 @@ export default function App() {
     return v && VIEWS.includes(v) ? v : 'exporter';
   });
   const [menu, setMenu] = useState(false);
+  const [run, setRun] = useState(0);
   const [me, setMe] = useState<S['MeOut'] | null>(null);
   const [checked, setChecked] = useState(false);
   const [entered, setEntered] = useState<boolean>(() => currentSession() !== null);
@@ -172,13 +173,16 @@ export default function App() {
     setMe(null);
     forgetSession();
     setWorkspace(null);
+    forgetKept();
     if (signedIn) await api.logOut().catch(() => {});
   };
+  // the exporter's screens start afresh: nothing typed or read for the old order stays
+  const restart = () => { forgetKept(); setRun((x) => x + 1); refresh(); };
   const resetDemo = async () => {
     if (!window.confirm('Reset the demo? Its orders and timeline go back to the start.')) return;
     await api.resetDemo();
+    restart();
     reloadMe();
-    refresh();
   };
   const shown: View = nav.some((n) => n.key === view) ? view : nav[0].key;
   const canReset = account ? !!me?.workspace?.is_demo && account.kind !== 'factory_owner' : true;
@@ -213,6 +217,7 @@ export default function App() {
         <button className="toggle" type="button" onClick={toggleMode}>
           {mode === 'light' ? <Moon aria-hidden /> : <Sun aria-hidden />}{mode === 'light' ? 'Dark mode' : 'Light mode'}
         </button>
+        {canReset && exporterRoles.includes(role) && <JumpToDay12 onDone={() => { restart(); setView('exporter'); setMenu(false); }} />}
         {canReset && <button className="toggle" type="button" onClick={resetDemo}>Reset demo</button>}
         <button className="toggle" type="button" onClick={leave}>{account ? 'Log out' : 'Start over'}</button>
       </div>
@@ -225,7 +230,7 @@ export default function App() {
         {side}
         <div className="main">
           <div className="topbar"><Logo /><button type="button" aria-label="Open menu" onClick={() => setMenu(true)}><Menu aria-hidden /></button></div>
-          {shown === 'exporter' && <Exporter />}
+          {shown === 'exporter' && <Exporter key={run} />}
           {shown === 'factory' && <FactoryView />}
           {shown === 'marketplace' && <Marketplace />}
           {shown === 'maths' && <Maths />}
@@ -237,6 +242,43 @@ export default function App() {
   );
 }
 
+// D52: the presenter's shortcut, in demo workspaces only: the normal steps with their default choices, up to day 12
+function JumpToDay12({onDone}: {onDone: () => void}) {
+  const orders = useLoad(() => api.orders());
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const last = orders.data?.[orders.data.length - 1];
+  if (orders.data === null || (last && last.day >= 12)) return null;
+  const jump = async () => {
+    setBusy(true);
+    setError(null);
+    const t0 = Date.now();
+    for (;;) {
+      try {
+        await api.jumpToDay12();
+        onDone();
+        break;
+      } catch (e) {
+        if (e instanceof ComputingError && Date.now() - t0 < timing.LOAD_TIMEOUT_MS) {   // a cold server: ask again
+          await new Promise((r) => setTimeout(r, timing.POLL_MS));
+          continue;
+        }
+        setError(e instanceof Error ? e.message : String(e));
+        break;
+      }
+    }
+    setBusy(false);
+  };
+  return (
+    <div className="shortcut">
+      <div>Demo shortcut</div>
+      <button className="toggle" type="button" disabled={busy} onClick={jump}
+              title="Takes every step up to day 12 with its default choice, and stops before the floor report">{busy ? 'Jumping…' : 'Jump to day 12'}</button>
+      <ErrorLine error={error} />
+    </div>
+  );
+}
+
 function Notice() {
   const meta = useLoad(() => api.meta());
   return <footer>{meta.data?.notice ?? 'Prototype: factories are pseudonymous; capacity, price and history are synthetic.'}</footer>;
@@ -245,7 +287,7 @@ function Notice() {
 // Exporter view: order tabs, the step bar (derived by the API), and the screen of the step being viewed.
 function Exporter() {
   const orders = useLoad(() => api.orders());
-  const [selected, setSelected] = useState<string | 'new' | null>(null);
+  const [selected, setSelected] = useKept<string | 'new' | null>('exporter.selected', null);
   const [viewing, setViewing] = useState<S['OrderOut']['step'] | null>(null);
   const list = orders.data ?? [];
   const current = selected === 'new' ? null : list.find((o) => o.order_id === selected) ?? list[list.length - 1] ?? null;

@@ -1,7 +1,7 @@
 // Step 2, negotiation (days 0-2): the plan and its memo, a new entrant's priced trial style, the sourcing round
 // (drafts a person approves), the factories' replies read under the quote rule, and the split a person approves.
 import {api, type S} from '../api';
-import {Banner, bdt, bold, Card, ErrorLine, Loaded, Markdown, Metric, n, pct, RecordCell, Simulated, Source, useAction, useApp, useLoad} from '../ui';
+import {Banner, bdt, bold, Card, ErrorLine, Loaded, Markdown, Metric, n, pct, place, RecordCell, Simulated, Source, useAction, useApp, useLoad} from '../ui';
 
 const approved = (s: string | null | undefined) => s === 'approved' || s === 'superseded';
 
@@ -54,7 +54,7 @@ function PlanCard({order, plan: p}: {order: S['OrderOut']; plan: S['PlanOut']}) 
             <thead><tr><th>Factory, its record, the model estimate</th><th>Styles</th><th className="r">Pieces</th>
               <th className="r hide-xs">CM, ৳ per piece</th><th className="r hide-sm">Late or short in failed runs</th></tr></thead>
             <tbody>{p.lines.map((l) => (
-              <tr key={l.factory_id}><td><b>{l.factory_id}</b> <span className="note">{l.district}</span><RecordCell r={l.record} /></td><td>{l.styles.join(', ')}</td>
+              <tr key={l.factory_id}><td><b>{l.factory_id}</b> <span className="note">{place(l.district)}</span><RecordCell r={l.record} /></td><td>{l.styles.join(', ')}</td>
                 <td className="r">{n(l.pieces)}</td><td className="r hide-xs">{l.cm_bdt_per_piece.toFixed(1)}</td>
                 <td className="r hide-sm">{pct(l.fail_share)}</td></tr>
             ))}</tbody>
@@ -85,7 +85,7 @@ function PlanCard({order, plan: p}: {order: S['OrderOut']; plan: S['PlanOut']}) 
       </div>
       <Loaded q={entrants} what="Checking new factories…">
         {(es) => <>{es.map((e) => (
-          <Card key={e.factory_id} title={<>New entrant: {e.factory_id} ({e.district}) · no past jobs {e.simulated && <span className="badge">Simulated profile</span>}</>}>
+          <Card key={e.factory_id} title={<>New entrant: {e.factory_id} ({place(e.district)}) · no past jobs {e.simulated && <span className="badge">Simulated profile</span>}</>}>
             <div className="body stack">
               <div className="note">Owner: {e.owner_background}</div>
               {e.vouches.map((v) => <div key={v.date + v.who} className="note">Vouched for by {v.who} on {v.date}: {v.note}</div>)}

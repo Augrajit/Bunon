@@ -3553,6 +3553,7 @@
   "text": "Order confirmation: styles S03, S06, S07, S09, 6,720 pieces to cut at BDT 56.25 a piece, finished by 22 Jan 2027. Please confirm the order, or raise an issue, before production starts."
  },
  "GET /factory/F1558/record": {
+  "assumed_target": 0.9,
   "estimate_note": "Record: past jobs shipped on the promised date (synthetic history). Model estimate: the chance of shipping within 4 spare days; it rests on our assumption that a basic plan succeeds 90% of the time.",
   "factory_id": "F1558",
   "platform": {
@@ -3572,6 +3573,7 @@
    "thin": false
   },
   "record_shared": true,
+  "spare_days": 4,
   "synthetic_history": {
    "accept_rate": 0.8571428571428571,
    "full_rate": 0.5,
@@ -3604,7 +3606,7 @@
    "name": null,
    "plan_id": null,
    "trial_until": null,
-   "workspace_id": "649e3aa0d37092cafd65a9d435825676"
+   "workspace_id": "cbcc119c095f1ebd59441107a0484682"
   }
  },
  "GET /meta": {
@@ -8309,7 +8311,7 @@
   }
  ],
  "POST /intake/documents@S01": {
-  "elapsed_s": 0.2,
+  "elapsed_s": 0.1,
   "fields": [
    {
     "kind": "text",
@@ -8394,7 +8396,7 @@
    }
   ],
   "issues": [],
-  "job_id": "cfb89799627be0ba",
+  "job_id": "9fedc75519742da5",
   "limit_s": 60.0,
   "message": null,
   "name": "S01.txt",
@@ -8859,7 +8861,7 @@
   }
  },
  "POST /intake/documents@S02": {
-  "elapsed_s": 0.2,
+  "elapsed_s": 0.1,
   "fields": [
    {
     "kind": "text",
@@ -8944,7 +8946,7 @@
    }
   ],
   "issues": [],
-  "job_id": "6d01d6953fef1510",
+  "job_id": "cf8ba10c47ee68dc",
   "limit_s": 60.0,
   "message": null,
   "name": "S02.txt",
@@ -9494,7 +9496,7 @@
    }
   ],
   "issues": [],
-  "job_id": "1aecf8d3adbc583b",
+  "job_id": "2a328d2e553cc743",
   "limit_s": 60.0,
   "message": null,
   "name": "S06.txt",
@@ -10044,7 +10046,7 @@
    }
   ],
   "issues": [],
-  "job_id": "8cee098a57f43a72",
+  "job_id": "5d07db8887608c6d",
   "limit_s": 60.0,
   "message": null,
   "name": "S07.txt",
@@ -10578,7 +10580,7 @@
     "note": "",
     "quote": "RSC-covered or hold a valid amfori BSCI audit",
     "status": "ok",
-    "value": "['RSC', 'BSCI']"
+    "value": "RSC, BSCI"
    }
   ],
   "issues": [],

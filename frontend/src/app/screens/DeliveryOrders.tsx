@@ -5,7 +5,7 @@
 // decides and confirms the styles. Nothing is computed here: the checks come from the API.
 import {useEffect, useRef, useState} from 'react';
 import {api, type S} from '../api';
-import {Banner, Card, ErrorLine, Loading, useLoad} from '../ui';
+import {Banner, Card, ErrorLine, Loading, useKept, useLoad} from '../ui';
 
 type Job = S['DocJobOut'];
 type Line = S['DocLine'];
@@ -86,12 +86,12 @@ export function DeliveryOrders({readingEnabled, canConfirm, onStyles}: {
   readingEnabled: boolean; canConfirm: boolean; onStyles: (s: S['StyleIn'][] | null) => void;
 }) {
   const demos = useLoad(() => api.demoDocs());
-  const [jobs, setJobs] = useState<Record<string, Job>>({});
-  const [vals, setVals] = useState<Record<string, Job>>({});
+  const [jobs, setJobs] = useKept<Record<string, Job>>('docs.jobs', {});
+  const [vals, setVals] = useKept<Record<string, Job>>('docs.values', {});
   const [error, setError] = useState<string | null>(null);
   const [findings, setFindings] = useState<S['DocFinding'][] | null>(null);
   const [checkError, setCheckError] = useState<string | null>(null);
-  const [used, setUsed] = useState<string[] | null>(null);
+  const [used, setUsed] = useKept<string[] | null>('docs.used', null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const got = (key: string, j: Job) => {

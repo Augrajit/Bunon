@@ -345,6 +345,26 @@ def demo_logins():
             for a in ac.DEMO_ACCOUNTS]
 
 
+@app.post("/demo/jump", response_model=M.OrderOut)
+def demo_jump(c: Ctx = Depends(ctx)):
+    """D52, demo workspaces only: take the latest order (or the demo order, when there is none) to day 12 through the normal
+    steps with their default choices, stopping before the floor report. Labelled on the timeline."""
+    role = c.need_role()
+    if not c.demo or (c.user is not None and c.user.kind == "factory_owner"):
+        raise HTTPException(403, "the jump to day 12 works only in a demo workspace")
+    ids = c.book.store.order_ids()
+    if ids:
+        oid = ids[-1]
+    else:
+        order = fl.demo_intake_order()
+        if order is None:
+            raise HTTPException(409, "the demo email has no stored reading")
+        oid = c.book.confirm_order(order, role, sv.PlanSettings(), "cache", buyer="fictional demo buyer")
+    fl.jump_to_day12(ENGINE, c.book, oid, role, c.client())
+    ac.link_factories(c.session, oid, list(c.book.requests(oid)), c.book.day(oid))
+    return _order_out(c, oid)
+
+
 @app.get("/plans", response_model=M.PlansOut)
 def plans():
     return M.PlansOut(plans=[M.Plan(plan_id=p["plan_id"], name=p["name"], price_bdt_month=p["price_bdt_month"],
@@ -404,7 +424,8 @@ def demo_email():
 
 
 def _intake_out(intake) -> M.IntakeOut:
-    fields = [M.Field_(name=k, value=None if f.value is None else str(f.value), quote=f.source_span,
+    text = lambda x: ", ".join(map(str, x)) if isinstance(x, (list, tuple)) else str(x)  # noqa: E731
+    fields = [M.Field_(name=k, value=None if f.value is None else text(f.value), quote=f.source_span,
                        status=f.status, note=f.note) for k, f in intake.fields.items()]
     pre = {}
     for k in ("total_qty", "deadline", "fob_usd_per_piece", "late_penalty_pct_per_week", "quality_aql"):
@@ -672,9 +693,7 @@ def decide(order_id: str, body: M.DecisionIn, c: Ctx = Depends(ctx)):
         pt, label = opt.replan.new, "Rescue: move the shortfall"
     if pt.risk is None:
         raise HTTPException(409, "no feasible plan to decide")
-    summary = (f"{len(pt.plan.lines)} factories, {pt.plan.total_allocated:,} pcs, P {pt.risk.p_meet_qty:.3f}, "
-               f"{pt.plan.cost_total:,.0f} BDT")
-    c.book.decide(oid, body.step, pt, label, body.decision, role, summary)
+    c.book.decide(oid, body.step, pt, label, body.decision, role, fl.plan_summary(pt))
     if body.step == "split" and body.decision == "approved":   # D49: each factory confirms its order next
         c.book.send_order_confirmations(oid, [ln.model_dump() for ln in pt.plan.lines], role)
     return M.Ok(detail=f"{label} {body.decision}")
@@ -1262,7 +1281,8 @@ def factory_record(factory_id: str, c: Ctx = Depends(ctx)):
                               synthetic_history=M.SyntheticRecord(**sv.factory_record(ENGINE.public["history"],
                                                                                       factory_id)),
                               record_shared=c.book.record_shared(factory_id),
-                              record=_on_time(factory_id, True), estimate_note=ol.estimate_note())   # its own page
+                              record=_on_time(factory_id, True), estimate_note=ol.estimate_note(),
+                              spare_days=C.PLANNED_SLACK_DAYS, assumed_target=ol.assumed_target())   # its own page
 
 
 @app.post("/factory/{factory_id}/sharing", response_model=M.Ok)

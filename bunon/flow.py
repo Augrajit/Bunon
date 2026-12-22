@@ -437,6 +437,46 @@ def advance(book: sv.OrderBook, oid: str, to: str, role: str | None) -> int:
     return book.advance_to(oid, day, reason, role)
 
 
+def plan_summary(pt) -> str:
+    return (f"{len(pt.plan.lines)} factories, {pt.plan.total_allocated:,} pcs, P {pt.risk.p_meet_qty:.3f}, "
+            f"{pt.plan.cost_total:,.0f} BDT")
+
+
+JUMP_NOTE = "Demo shortcut used: every step up to day 12 taken with its default choice; the factories' confirmations are simulated"
+
+
+def jump_to_day12(engine: Engine, book: sv.OrderBook, oid: str, role: str, client) -> None:
+    """D52, demo workspaces only: the presenter's shortcut. Takes the steps left before day 12 through the same functions
+    as the buttons, each with its default choice (approve the plan, send the drafts, approve the split, both factories
+    confirm), and stops when the daily updates arrive, before any floor report. Safe to call again after Computing."""
+    from bunon.store import FACTORY_ROLES
+    sv._require_exporter(role, "use the demo shortcut")
+    if book.day(oid) >= lp.UPDATE_DAY:
+        raise ValueError(f"this order is already on day {book.day(oid)}")
+    b = bundle(engine, book, oid)
+    if b.rec.risk is None:
+        raise ValueError("no feasible plan, so there is nothing to jump to")
+    if not any(e["kind"] == "demo_shortcut" for e in book.timeline(oid)):
+        book._event(oid, "demo_shortcut", JUMP_NOTE, role)
+    if not was_approved(book, oid, b.rec.plan.plan_id):
+        book.decide(oid, "plan", b.rec, "Initial plan", "approved", role, plan_summary(b.rec))
+    if not book.round_sent(oid):
+        book.draft_round(oid, b, personas(), client)
+        book.approve_round(oid, role)
+    if book.day(oid) < lp.REPLY_DAY:
+        advance(book, oid, "replies", role)
+    if not split_approved(book, oid):
+        res, _, _, _ = split(engine, book, oid, client)
+        if res is None or res.recommended.risk is None:
+            raise ValueError("the factories that said yes cannot cover the order")
+        book.decide(oid, "split", res.recommended, "Split from offers", "approved", role, plan_summary(res.recommended))
+        book.send_order_confirmations(oid, [ln.model_dump() for ln in res.recommended.plan.lines], role)
+    for c in book.order_confirmations(oid):
+        if c["status"] != "confirmed":
+            book.answer_order(oid, c["factory_id"], "confirm", "", FACTORY_ROLES[0])
+    advance(book, oid, "update", role)
+
+
 # --- step 2: offers ----------------------------------------------------------------------------------------------------
 
 def simulated_tag(msg: dict) -> str | None:

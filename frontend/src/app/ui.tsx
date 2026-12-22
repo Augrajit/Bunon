@@ -17,13 +17,18 @@ export function RecordCell({r}: {r: S['OnTime']}) {
   return <><div>{recordText(r)}{!!r.jobs && <> <span className="badge">synthetic</span></>}</div>
     {r.estimate !== null && <div className="note">Model estimate: {pct(r.estimate)}{r.thin && ' (few jobs: mostly the average of all factories)'}</div>}</>;
 }
+// District codes as people write them; the same in the API's sentences (an AI memo may carry a code)
+const PLACES: Record<string, string> = {ashulia_savar: 'Ashulia/Savar', dhaka_city: 'Dhaka city', unknown: 'Not listed'};
+export const place = (d: string) => PLACES[d] ?? d.charAt(0).toUpperCase() + d.slice(1).replace(/_/g, ' ');
+export const tidy = (t: string) => t.replace(/\b(ashulia_savar|dhaka_city)\b/g, (d) => PLACES[d])
+  .replace(/\((gazipur|narayanganj|chattogram|mymensingh|narsingdi|cumilla|manikganj|unknown)\)/g, (_, d: string) => `(${place(d)})`);
 export const dayDate = (iso: string) =>
   new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'});
 export const fullDate = (iso: string) =>
   new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
 
 // The API's text marks factory IDs as **F0123** (Markdown bold): show them bold, never as raw asterisks.
-export const bold = (t: string) => t.split(/\*\*(.+?)\*\*/g).map((x, i) => (i % 2 ? <strong key={i}>{x}</strong> : x));
+export const bold = (t: string) => tidy(t).split(/\*\*(.+?)\*\*/g).map((x, i) => (i % 2 ? <strong key={i}>{x}</strong> : x));
 
 // A small Markdown subset for memos and analyst answers (headings, bullets, bold); text only, no HTML injection.
 export function Markdown({text}: {text: string}) {
@@ -128,6 +133,22 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []): Load<T> 
   }, [version, attempt, inputs]);
   const retry = useCallback(() => setAttempt((a) => a + 1), []);
   return {data, error, loading, computing, retry};
+}
+
+// State that survives a visit to another page (D52), until the order is confirmed, the demo reset or the visitor leaves.
+// Updates go to the store first, so an answer that arrives while the page is closed is kept too.
+const kept = new Map<string, unknown>();
+export const forgetKept = () => kept.clear();
+export function useKept<T>(key: string, init: T): [T, (x: T | ((old: T) => T)) => void] {
+  const [v, setV] = useState<T>(() => (kept.has(key) ? kept.get(key) as T : init));
+  const set = useCallback((x: T | ((old: T) => T)) => {
+    const old = kept.has(key) ? kept.get(key) as T : init;
+    const next = typeof x === 'function' ? (x as (old: T) => T)(old) : x;
+    kept.set(key, next);
+    setV(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return [v, set];
 }
 
 // An action button: runs the call, shows its error, refreshes every view on success.

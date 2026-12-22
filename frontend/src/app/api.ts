@@ -105,6 +105,7 @@ export const api = {
   logOut: () => call<S['Ok']>('POST', '/auth/logout', undefined, false),
   factoryRequests: () => call<S['FactoryRequest'][]>('GET', '/me/factory-requests', undefined, false),
   demoLogins: () => call<S['DemoLogin'][]>('GET', '/demo/logins', undefined, false),
+  jumpToDay12: () => call<S['OrderOut']>('POST', '/demo/jump'),
   resetDemo: () => call<S['Ok']>('POST', '/demo/reset'),
   plans: () => call<S['PlansOut']>('GET', '/plans', undefined, false),
   startTrial: (plan_id: string) => call<S['WorkspaceOut']>('POST', '/account/trial', {plan_id}),

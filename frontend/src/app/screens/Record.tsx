@@ -2,7 +2,8 @@
 // and QC), the exporter's payments, and, beside it but never mixed in, the ratings both sides gave after QC.
 import {useState} from 'react';
 import {api, type S} from '../api';
-import {bdt, Card, ErrorLine, Loaded, n, pct, Simulated, useAction, useApp, useLoad} from '../ui';
+import {type T, type TextKey, texts, translate} from '../factoryText';
+import {bdt, Card, ErrorLine, Loaded, n, pct, Simulated, tidy, useAction, useApp, useLoad} from '../ui';
 
 export function Record({order}: {order: S['OrderOut']}) {
   const id = order.order_id;
@@ -59,7 +60,7 @@ export function Record({order}: {order: S['OrderOut']}) {
         {(t) => (
           <Card title="Timeline">
             <table><thead><tr><th className="r">Day</th><th>What happened</th><th className="hide-sm">Who (role)</th></tr></thead>
-              <tbody>{t.map((e, i) => <tr key={i}><td className="r">{e.day}</td><td>{e.summary}</td><td className="hide-sm">{e.role ?? (e.source === 'simulated_persona' ? 'simulated factory' : 'Bunon')}</td></tr>)}</tbody></table>
+              <tbody>{t.map((e, i) => <tr key={i}><td className="r">{e.day}</td><td>{tidy(e.summary)}</td><td className="hide-sm">{e.role ?? (e.source === 'simulated_persona' ? 'simulated factory' : 'Bunon')}</td></tr>)}</tbody></table>
           </Card>
         )}
       </Loaded>
@@ -67,19 +68,21 @@ export function Record({order}: {order: S['OrderOut']}) {
   );
 }
 
-export function Stars({value, onChange, label}: {value: number; onChange?: (v: number) => void; label: string}) {
+export function Stars({value, onChange, label, t}: {value: number; onChange?: (v: number) => void; label: string; t: T}) {
   return (
     <div className="stars" role={onChange ? 'radiogroup' : undefined} aria-label={label}>
       {[1, 2, 3, 4, 5].map((k) => (
         <button key={k} type="button" aria-pressed={k === value} disabled={!onChange} onClick={() => onChange?.(k)}
-                aria-label={`${k} of 5`}>{k}</button>
+                aria-label={t('rate.of5', {k})}>{k}</button>
       ))}
     </div>
   );
 }
 
 // Ratings: opinions, both ways, after QC only. Shown apart from the verified record above.
-export function Ratings({order, factoryId}: {order: S['OrderOut']; factoryId?: string}) {
+// On the factory's page they follow its language (`t`).
+export const question = (t: T, k: string, label: string) => (`q.${k}` in texts.en ? t(`q.${k}` as TextKey) : label);
+export function Ratings({order, factoryId, t = translate('en')}: {order: S['OrderOut']; factoryId?: string; t?: T}) {
   const id = order.order_id;
   const {role, exporterRoles, factoryRoles} = useApp();
   const q = useLoad(() => api.ratings(id), [id]);
@@ -91,12 +94,12 @@ export function Ratings({order, factoryId}: {order: S['OrderOut']; factoryId?: s
         const rows = r.ratings.filter((x) => !factoryId || x.factory_id === factoryId);
         const toRate = isExporter ? r.open_for_exporter : isFactory && factoryId && r.open_for_factory.includes(factoryId) ? [factoryId] : [];
         return (
-          <Card title="Ratings after delivery (opinions, kept apart from the record)">
+          <Card title={t('rate.title')}>
             <div className="body stack">
-              {rows.length === 0 && <p className="note">No ratings yet.</p>}
-              {rows.map((x) => <RatingRow key={x.rating_id} id={id} x={x} questions={r.questions[x.side]} />)}
+              {rows.length === 0 && <p className="note">{t('rate.none')}</p>}
+              {rows.map((x) => <RatingRow key={x.rating_id} id={id} x={x} questions={r.questions[x.side]} t={t} />)}
               {toRate.map((f) => <RateForm key={f} id={id} factoryId={f} side={isExporter ? 'exporter' : 'factory'}
-                                           questions={r.questions[isExporter ? 'exporter' : 'factory']} />)}
+                                           questions={r.questions[isExporter ? 'exporter' : 'factory']} t={t} />)}
             </div>
           </Card>
         );
@@ -105,24 +108,24 @@ export function Ratings({order, factoryId}: {order: S['OrderOut']; factoryId?: s
   );
 }
 
-function RatingRow({id, x, questions}: {id: string; x: S['Rating']; questions: Record<string, string>}) {
+function RatingRow({id, x, questions, t}: {id: string; x: S['Rating']; questions: Record<string, string>; t: T}) {
   const {role, exporterRoles, factoryRoles} = useApp();
   const [text, setText] = useState('');
   const act = useAction();
   const canReply = !x.reply && (x.side === 'exporter' ? factoryRoles.includes(role) : exporterRoles.includes(role));
   return (
     <div className="msg">
-      <div className="row"><b>{x.side === 'exporter' ? `The exporter rated ${x.factory_id}` : `${x.factory_id} rated the exporter`}</b>
-        <Simulated tag={x.simulated} /><span className="note">day {x.day}</span></div>
+      <div className="row"><b>{t(x.side === 'exporter' ? 'rate.byexporter' : 'rate.byfactory', {f: x.factory_id})}</b>
+        <Simulated tag={x.simulated} /><span className="note">{t('day', {d: x.day})}</span></div>
       <table><tbody>{Object.entries(questions).map(([k, label]) => (
-        <tr key={k}><td>{label}</td><td className="r">{x.scores[k]} of 5</td></tr>
+        <tr key={k}><td>{question(t, k, label)}</td><td className="r">{t('rate.of5', {k: x.scores[k]})}</td></tr>
       ))}</tbody></table>
       {x.comment && <p className="quote">“{x.comment}”</p>}
-      {x.reply && <p><b>Reply</b> ({x.reply_role}): {x.reply}</p>}
+      {x.reply && <p><b>{t('rate.reply')}</b> ({x.reply_role}): {x.reply}</p>}
       {canReply && (
         <div className="row">
-          <input aria-label="Reply" placeholder="Reply once, in your own words" value={text} onChange={(e) => setText(e.target.value)} style={{flex: 1}} />
-          <button className="secondary" type="button" disabled={act.busy || !text.trim()} onClick={() => act.run(() => api.replyRating(id, {rating_id: x.rating_id, text}))}>Reply</button>
+          <input aria-label={t('rate.reply')} placeholder={t('rate.replyhint')} value={text} onChange={(e) => setText(e.target.value)} style={{flex: 1}} />
+          <button className="secondary" type="button" disabled={act.busy || !text.trim()} onClick={() => act.run(() => api.replyRating(id, {rating_id: x.rating_id, text}))}>{t('rate.reply')}</button>
           <ErrorLine error={act.error} />
         </div>
       )}
@@ -130,22 +133,22 @@ function RatingRow({id, x, questions}: {id: string; x: S['Rating']; questions: R
   );
 }
 
-function RateForm({id, factoryId, side, questions}: {id: string; factoryId: string; side: 'exporter' | 'factory'; questions: Record<string, string>}) {
+function RateForm({id, factoryId, side, questions, t}: {id: string; factoryId: string; side: 'exporter' | 'factory'; questions: Record<string, string>; t: T}) {
   const [scores, setScores] = useState<Record<string, number>>({});
   const [comment, setComment] = useState('');
   const act = useAction();
   const complete = Object.keys(questions).every((k) => scores[k]);
   return (
     <div className="msg out stack">
-      <b>{side === 'exporter' ? `Rate ${factoryId}` : 'Rate the exporter'}</b>
+      <b>{side === 'exporter' ? `Rate ${factoryId}` : t('rate.do')}</b>
       {Object.entries(questions).map(([k, label]) => (
-        <div key={k} className="row"><span style={{minWidth: 220}}>{label}</span>
-          <Stars label={label} value={scores[k] ?? 0} onChange={(v) => setScores({...scores, [k]: v})} /></div>
+        <div key={k} className="row"><span style={{minWidth: 220}}>{question(t, k, label)}</span>
+          <Stars t={t} label={question(t, k, label)} value={scores[k] ?? 0} onChange={(v) => setScores({...scores, [k]: v})} /></div>
       ))}
-      <input aria-label="Comment" placeholder="A comment (optional)" value={comment} onChange={(e) => setComment(e.target.value)} />
+      <input aria-label={t('rate.comment')} placeholder={t('rate.comment')} value={comment} onChange={(e) => setComment(e.target.value)} />
       <div className="row">
         <button className="primary" type="button" disabled={act.busy || !complete}
-                onClick={() => act.run(() => api.rate(id, {factory_id: factoryId, side, scores, comment}))}>Save rating</button>
+                onClick={() => act.run(() => api.rate(id, {factory_id: factoryId, side, scores, comment}))}>{t('rate.save')}</button>
         <ErrorLine error={act.error} />
       </div>
     </div>

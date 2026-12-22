@@ -7,6 +7,7 @@ import {describe, expect, it} from 'vitest';
 import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import App from '../app/App';
 import {forgetSession} from '../app/api';
+import {texts} from '../app/factoryText';
 import {mock} from './setup';
 
 function enter(stage: typeof mock.stage) {
@@ -31,6 +32,36 @@ describe('login and intake', () => {
     expect(await screen.findByText(/Attached delivery orders: 10 styles, 16,800 pieces/)).toBeTruthy();
     expect(screen.getByRole('button', {name: 'Confirm order'})).toBeTruthy();
     expect(mock.calls.some((c) => c.method === 'POST' && c.path.endsWith('/session'))).toBe(true);
+  });
+});
+
+describe('D52: the intake reading and the demo shortcut', () => {
+  it('keeps what was read when the visitor looks at another page', async () => {
+    enter('intake');
+    await waitFor(() => expect((screen.getByLabelText('Buyer email') as HTMLTextAreaElement).value).toContain('16,800'));
+    fireEvent.click(screen.getByRole('button', {name: 'Read the email'}));
+    expect(await screen.findByText('RSC, BSCI')).toBeTruthy();       // words, never a Python list
+    fireEvent.change(screen.getByLabelText('Late penalty (% of FOB per week)'), {target: {value: '7'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Plans'}));
+    await screen.findByText(/no payment taken/);
+    expect(screen.queryByText('What the email says')).toBeNull();
+    fireEvent.click(screen.getByRole('button', {name: 'Exporter'}));
+    expect(await screen.findByText('What the email says')).toBeTruthy();
+    expect((screen.getByLabelText('Late penalty (% of FOB per week)') as HTMLInputElement).value).toBe('7');
+    expect(mock.calls.filter((c) => c.path.endsWith('/intake/parse')).length).toBe(1);
+  });
+
+  it('offers the jump before day 12 only, labelled as a demo shortcut', async () => {
+    enter('intake');
+    expect(await screen.findByText('Demo shortcut')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: 'Jump to day 12'}));
+    await waitFor(() => expect(mock.calls.some((c) => c.path.endsWith('/demo/jump'))).toBe(true));
+  });
+
+  it('has no jump once the order is on day 12', async () => {
+    enter('follow_up');
+    await screen.findByText(/F1558 is heading for/);
+    expect(screen.queryByText('Demo shortcut')).toBeNull();
   });
 });
 
@@ -98,9 +129,37 @@ describe('the other views', () => {
     expect(await screen.findByText(/Your last update \(day 12\): 1,800 finished/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'Marketplace'}));
     expect(await screen.findByText(/Ranked by capacity/)).toBeTruthy();
+    expect(screen.getAllByText('Ashulia/Savar').length).toBeGreaterThan(0);
+    expect(document.body.textContent).not.toMatch(/ashulia_savar|dhaka_city/);
     fireEvent.click(screen.getByRole('button', {name: 'Show the maths'}));
     expect(await screen.findByText("Bunon's plan")).toBeTruthy();
     expect(screen.getAllByText('92.1%').length).toBeGreaterThan(0);
+  });
+});
+
+describe('D52: the factory page in Bangla', () => {
+  it('switches every label and button, keeps the figures, and remembers the choice', async () => {
+    enter('track_record');
+    await screen.findByText('The record from this order');
+    fireEvent.click(screen.getByRole('button', {name: 'Factory'}));
+    await screen.findByText("The factory's app");
+    fireEvent.click(screen.getByRole('button', {name: 'বাংলা'}));
+    expect(await screen.findByText('কারখানার অ্যাপ')).toBeTruthy();
+    expect(await screen.findByText('নতুন এক্সপোর্টারদের জন্য আপনার রেকর্ড')).toBeTruthy();
+    expect(await screen.findByText(/আপনার শেষ আপডেট \(দিন 12\): 1,800 পিস শেষ/)).toBeTruthy();
+    const main = document.querySelector('main')!.cloneNode(true) as HTMLElement;
+    main.querySelectorAll('.msg:not(.stack) > div:last-child, .quote, option, .langs').forEach((x) => x.remove());   // messages keep their own language
+    const seen = main.textContent!;
+    for (const [k, v] of Object.entries(texts.en)) if (v.length > 9 && !v.includes('{')) expect(seen, k).not.toContain(v);
+    expect(localStorage.getItem('bunon.factoryLang')).toBe('bn');
+  });
+
+  it('has a Bangla text with the same placeholders for every English one', () => {
+    const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+    for (const k of Object.keys(texts.en) as (keyof typeof texts.en)[]) {
+      expect(texts.bn[k], k).toMatch(/[\u0980-\u09FF]/);
+      expect(holes(texts.bn[k]), k).toBe(holes(texts.en[k]));
+    }
   });
 });
 

@@ -2096,6 +2096,11 @@
    "FactoryRecordOut": {
     "additionalProperties": false,
     "properties": {
+     "assumed_target": {
+      "description": "The assumed success rate of a basic plan (calibration anchor)",
+      "title": "Assumed Target",
+      "type": "number"
+     },
      "estimate_note": {
       "title": "Estimate Note",
       "type": "string"
@@ -2124,6 +2129,11 @@
       ],
       "title": "Record Shared"
      },
+     "spare_days": {
+      "description": "The plan's spare days, for the note in the page's own language",
+      "title": "Spare Days",
+      "type": "integer"
+     },
      "synthetic_history": {
       "$ref": "#/components/schemas/SyntheticRecord"
      }
@@ -2134,6 +2144,8 @@
      "synthetic_history",
      "record",
      "estimate_note",
+     "spare_days",
+     "assumed_target",
      "record_shared"
     ],
     "title": "FactoryRecordOut",
@@ -6599,6 +6611,101 @@
      }
     },
     "summary": "Demo Email"
+   }
+  },
+  "/demo/jump": {
+   "post": {
+    "description": "D52, demo workspaces only: take the latest order (or the demo order, when there is none) to day 12 through the normal\nsteps with their default choices, stopping before the floor report. Labelled on the timeline.",
+    "operationId": "demo_jump_demo_jump_post",
+    "parameters": [
+     {
+      "description": "One-click demo: 32-hex visitor id from POST /session",
+      "in": "header",
+      "name": "x-bunon-session",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "One-click demo: 32-hex visitor id from POST /session",
+       "title": "X-Bunon-Session"
+      }
+     },
+     {
+      "description": "Role to act in (GET /me lists an account's roles)",
+      "in": "header",
+      "name": "x-bunon-role",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Role to act in (GET /me lists an account's roles)",
+       "title": "X-Bunon-Role"
+      }
+     },
+     {
+      "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+      "in": "header",
+      "name": "x-bunon-workspace",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests)",
+       "title": "X-Bunon-Workspace"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Computing"
+        }
+       }
+      },
+      "description": "Still computing: ask again (D41)"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Demo Jump"
    }
   },
   "/demo/logins": {

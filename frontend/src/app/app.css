@@ -52,6 +52,7 @@ button { font: inherit; }
 .nav button[aria-current="page"] { background: var(--accent); color: var(--accent-text); font-weight: 600; }
 .nav svg { width: 18px; height: 18px; flex: none; }
 .side-foot { margin-top: auto; display: grid; gap: 10px; border-top: 1px solid var(--border); padding-top: 14px; }
+.shortcut { display: grid; gap: 4px; border: 1px dashed var(--muted); border-radius: 8px; padding: 8px; font-size: 14px; color: var(--muted); }
 .side-foot label { font-size: 14px; color: var(--muted); display: grid; gap: 4px; }
 select, input, textarea, .toggle { font: inherit; font-size: 15px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; min-height: 40px; }
 textarea { width: 100%; min-height: 180px; resize: vertical; line-height: 1.45; }
@@ -158,6 +159,12 @@ footer { padding: 0 32px 28px; font-size: 14px; color: var(--muted); max-width: 
 }
 .login .logo svg { height: 72px; }
 .login h1 { font-size: 30px; margin: 12px 0 8px; }
+
+/* the factory page's language switch (D52) */
+.langs { display: inline-flex; gap: 0; justify-self: end; margin-bottom: -12px; }
+.langs button { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 14px; min-height: 40px; cursor: pointer; }
+.langs button:first-child { border-radius: 8px 0 0 8px; } .langs button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+.langs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); font-weight: 600; }
 
 /* factory phone view */
 .phone { max-width: 420px; border: 1px solid var(--border); border-radius: 24px; padding: 16px; background: var(--bg); display: grid; gap: 14px; }

@@ -3,6 +3,7 @@
 import {afterEach, beforeEach, vi} from 'vitest';
 import {cleanup} from '@testing-library/react';
 import fixtures from './api_fixtures.json';
+import {forgetKept} from '../app/ui';
 
 type Stage = 'intake' | 'negotiation' | 'follow_up' | 'gate_qc' | 'track_record';
 export const mock: {stage: Stage; calls: {method: string; path: string; headers: Record<string, string>; body?: unknown}[];
@@ -28,6 +29,7 @@ export function respond(method: string, url: string): unknown {
 }
 
 beforeEach(() => {
+  forgetKept();
   mock.stage = 'intake';
   mock.calls = [];
   mock.overrides = [];

@@ -2,7 +2,7 @@
 // (vouches, site visits) and whether a new entrant may take a trial style. Capacity, workers and history are synthetic.
 import {useState} from 'react';
 import {api} from '../api';
-import {Card, Loaded, n, RecordCell, useLoad} from '../ui';
+import {Card, Loaded, n, place, RecordCell, useLoad} from '../ui';
 
 export function Marketplace() {
   const orders = useLoad(() => api.orders());
@@ -28,7 +28,7 @@ export function Marketplace() {
             <div className="stack">
               <div className="row toolbar">
                 <label className="note">District <select aria-label="District" value={district} onChange={(e) => setDistrict(e.target.value)}>
-                  <option value="">All districts</option>{districts.map((d) => <option key={d}>{d}</option>)}</select></label>
+                  <option value="">All districts</option>{districts.map((d) => <option key={d} value={d}>{place(d)}</option>)}</select></label>
                 <label className="note check"><input type="checkbox" checked={newOnly} onChange={(e) => setNewOnly(e.target.checked)} /> New entrants only</label>
                 <span className="note">{rows.length} of {l.factories.length} factories</span>
               </div>
@@ -43,7 +43,7 @@ export function Marketplace() {
                         <td className="note">{l.factories.indexOf(f) + 1}</td>
                         <td><button className="link" type="button" onClick={() => setOpen(f.factory_id)}>{f.factory_id}</button>
                           {f.new_entrant && <> <span className="badge">New entrant</span></>}</td>
-                        <td>{f.district}</td><td className="r">{n(f.capacity_risk_adj)}</td><td className="r hide-sm">{n(f.workers)}</td>
+                        <td>{place(f.district)}</td><td className="r">{n(f.capacity_risk_adj)}</td><td className="r hide-sm">{n(f.workers)}</td>
                         <td className="r hide-sm">{f.capability} of 3</td><td><RecordCell r={f.record} /></td></tr>
                     ))}</tbody>
                   </table>

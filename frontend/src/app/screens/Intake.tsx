@@ -1,8 +1,8 @@
 // Step 1, intake: the buyer's email is read by the AI under the quote rule (every value must be quoted from the email
 // and checked by code); the attached styles come from the delivery orders, read in code. A person confirms.
-import {useEffect, useState} from 'react';
+import {useEffect} from 'react';
 import {api, type S} from '../api';
-import {Banner, Card, ErrorLine, Loaded, Source, useAction, useApp, useLoad} from '../ui';
+import {Banner, Card, ErrorLine, forgetKept, Loaded, Source, useAction, useApp, useKept, useLoad} from '../ui';
 import {DeliveryOrders} from './DeliveryOrders';
 
 const LABELS: Record<string, string> = {
@@ -16,10 +16,10 @@ export function Intake({onConfirmed}: {onConfirmed: (o: S['OrderOut']) => void})
   const email = useLoad(() => api.demoEmail());
   const programme = useLoad(() => api.programme());
   const meta = useLoad(() => api.meta());
-  const [docStyles, setDocStyles] = useState<S['StyleIn'][] | null>(null);
-  const [text, setText] = useState('');
-  const [intake, setIntake] = useState<S['IntakeOut'] | null>(null);
-  const [form, setForm] = useState<Record<string, string>>({});
+  const [docStyles, setDocStyles] = useKept<S['StyleIn'][] | null>('intake.styles', null);
+  const [text, setText] = useKept('intake.text', '');
+  const [intake, setIntake] = useKept<S['IntakeOut'] | null>('intake.read', null);
+  const [form, setForm] = useKept<Record<string, string>>('intake.form', {});
   const read = useAction();
   const confirm = useAction();
 
@@ -124,6 +124,7 @@ export function Intake({onConfirmed}: {onConfirmed: (o: S['OrderOut']) => void})
                       const o = await api.confirm({email: text, total_qty: num('total_qty')!, own_capacity_qty: num('own') ?? 0,
                         deadline: form.deadline, fob_usd_per_piece: num('fob'), late_penalty_pct_per_week: num('penalty'),
                         quality_aql: num('aql'), styles: docStyles});
+                      forgetKept();
                       onConfirmed(o);
                     })}>Confirm order</button>
             {!canConfirm && <span className="note">Switch to an exporter role to confirm.</span>}

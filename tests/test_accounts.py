@@ -168,3 +168,18 @@ def test_the_laptop_run_always_uses_local_sqlite(monkeypatch):
     bat = (C.ROOT / "run_local.bat").read_text(encoding="utf-8").splitlines()
     first = next(i for i, l in enumerate(bat) if l.strip() == 'set "BUNON_STORAGE=local"')
     assert first < min(i for i, l in enumerate(bat) if "python " in l and not l.startswith("rem"))   # before any Python
+
+
+def test_the_demo_jump_and_the_no_live_rule_are_for_demo_workspaces_only(api, monkeypatch):
+    """D52: a real account's workspace has no shortcut, and keeps the live AI its own orders may need."""
+    from api.main import Ctx
+    monkeypatch.setenv(C.LLM_MODE_ENV, "live")
+    a = client(api)
+    call(a, "post", "/auth/signup", json={"email": "real@example.com", "password": "a long password", "kind": "exporter"})
+    call(a, "post", "/demo/jump", EXPORTER, ok=403)
+    u = ac.user_for_token(a.cookies.get(ac.COOKIE))
+    assert Ctx(u.workspace_id, EXPORTER, u).client().mode == "live"
+    ac.ensure_workspace("0" * 32, "visitor")
+    assert Ctx("0" * 32, EXPORTER, None).client().mode == "offline"
+    demo = ac.workspace(ac.DEMO_ORG)
+    assert demo["is_demo"] and Ctx(ac.DEMO_ORG, EXPORTER, u).client().mode == "offline"

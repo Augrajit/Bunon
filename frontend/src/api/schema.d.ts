@@ -112,6 +112,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/demo/jump": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Demo Jump
+         * @description D52, demo workspaces only: take the latest order (or the demo order, when there is none) to day 12 through the normal
+         *     steps with their default choices, stopping before the floor report. Labelled on the timeline.
+         */
+        post: operations["demo_jump_demo_jump_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/demo/logins": {
         parameters: {
             query?: never;
@@ -1905,6 +1926,11 @@ export interface components {
         };
         /** FactoryRecordOut */
         FactoryRecordOut: {
+            /**
+             * Assumed Target
+             * @description The assumed success rate of a basic plan (calibration anchor)
+             */
+            assumed_target: number;
             /** Estimate Note */
             estimate_note: string;
             /** Factory Id */
@@ -1919,6 +1945,11 @@ export interface components {
             record: components["schemas"]["OnTime"];
             /** Record Shared */
             record_shared: boolean | null;
+            /**
+             * Spare Days
+             * @description The plan's spare days, for the note in the page's own language
+             */
+            spare_days: number;
             synthetic_history: components["schemas"]["SyntheticRecord"];
         };
         /** FactoryReplyIn */
@@ -3566,6 +3597,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Computing"];
+                };
+            };
+        };
+    };
+    demo_jump_demo_jump_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description One-click demo: 32-hex visitor id from POST /session */
+                "x-bunon-session"?: string | null;
+                /** @description Role to act in (GET /me lists an account's roles) */
+                "x-bunon-role"?: string | null;
+                /** @description Factory-owner accounts: the exporter workspace whose request is open (GET /me/factory-requests) */
+                "x-bunon-workspace"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Still computing: ask again (D41) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Computing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

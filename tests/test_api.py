@@ -647,3 +647,39 @@ def test_the_fabric_page_says_s01s_rate_was_not_followed_and_the_cause_starts_un
     d = v("get", f"/orders/{oid}/attribution")["delays"][0]
     assert d["factory_id"] == "F1558" and d["suggested"] == "unclear" and d["decided"] is None
     assert any("power cut" in x for x in d["notes"])
+
+
+# --- D52, item 9: the demo shortcut --------------------------------------------------------------------------------------
+
+def test_jump_to_day_12_equals_the_steps_by_hand_and_stops_before_the_floor_report(api, monkeypatch):
+    asked = _all_live(monkeypatch)
+    hand, jump = Visitor(api), Visitor(api)
+    a = hand.confirm()
+    hand.to_day12(a)
+    o = jump("post", "/demo/jump", EXPORTER)            # no order yet: the demo order is confirmed first
+    b = o["order_id"]
+    assert o["day"] == 12 and o["step"] == "follow_up"
+    fa, fb = hand("get", f"/orders/{a}/forecast"), jump("get", f"/orders/{b}/forecast")
+    assert fa == fb and fb["before"] is None and round(fb["loss"]["do_nothing"]["total_bdt"]) == 541_303
+    assert jump("get", f"/orders/{b}/updates")["floor_reports"] == []
+    kinds = lambda v, oid: [e["kind"] for e in v("get", f"/orders/{oid}/timeline")]  # noqa: E731
+    assert [k for k in kinds(jump, b) if k != "demo_shortcut"] == kinds(hand, a)
+    assert kinds(jump, b).count("demo_shortcut") == 1
+    assert "already on day 12" in jump("post", "/demo/jump", EXPORTER, ok=409)["detail"]
+    assert asked == []
+
+
+def test_jump_continues_a_half_done_order_and_needs_an_exporter(api):
+    v = Visitor(api)
+    oid = v.confirm()
+    v("get", f"/orders/{oid}/plan")
+    v("post", f"/orders/{oid}/decisions", EXPORTER, json={"step": "plan", "decision": "approved"})
+    v("post", "/demo/jump", FACTORY, ok=403)
+    o = v("post", "/demo/jump", EXPORTER)
+    assert o["order_id"] == oid and o["day"] == 12
+    assert len([e for e in v("get", f"/orders/{oid}/timeline") if e["summary"].startswith("Initial plan approved")]) == 1
+
+
+def test_compliance_reads_as_words(api):
+    f = {x["name"]: x["value"] for x in Visitor(api)("post", "/intake/parse", json={"text": api.get("/demo/email").json()["text"]})["fields"]}
+    assert f["compliance_required"] == "RSC, BSCI"

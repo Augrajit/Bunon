@@ -925,6 +925,8 @@ class FactoryRecordOut(_M):
     synthetic_history: SyntheticRecord
     record: OnTime
     estimate_note: str
+    spare_days: int = Field(description="The plan's spare days, for the note in the page's own language")
+    assumed_target: float = Field(description="The assumed success rate of a basic plan (calibration anchor)")
     record_shared: bool | None
 
 

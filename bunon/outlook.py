@@ -135,10 +135,14 @@ def move_blocked_note(v) -> str | None:
 GOOD_RECORD, GOOD_RECORD_JOBS = 0.90, 5   # display rule: a rival "with a better record" has 90% on time over 5+ jobs
 
 
-def estimate_note() -> str:
+def assumed_target() -> float:
     from bunon import calibrate as cal
     import json
-    target = json.loads(cal.PATH.read_text(encoding="utf-8"))["target"]
+    return json.loads(cal.PATH.read_text(encoding="utf-8"))["target"]
+
+
+def estimate_note() -> str:
+    target = assumed_target()
     return (f"Record: past jobs shipped on the promised date (synthetic history). Model estimate: the chance of shipping within "
             f"{C.PLANNED_SLACK_DAYS} spare days; it rests on our assumption that a basic plan succeeds {target:.0%} of the time.")
 

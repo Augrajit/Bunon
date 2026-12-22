@@ -18,8 +18,10 @@ from dataclasses import dataclass
 from bunon import config as C
 from bunon import loop as lp
 from bunon import optimizer as op
+from bunon import outlook as ol
 from bunon import personas as ps
 from bunon import service as sv
+from bunon.llm import offline_copy
 from bunon.data_gen import load_public
 from bunon.schemas import OrderConstraints
 
@@ -558,6 +560,8 @@ class FollowUp:
     mismatches: list[dict]
     bundle: sv.PlanBundle
     split_point: object
+    days_to_act: int | None = None      # D52: outlook.level
+    loss: object | None = None          # D52: outlook.Losses (whole styles)
 
 
 def follow_up(engine: Engine, book: sv.OrderBook, oid: str, client) -> FollowUp | None:
@@ -577,9 +581,9 @@ def follow_up(engine: Engine, book: sv.OrderBook, oid: str, client) -> FollowUp 
     prev = book.previous_p(oid, fc.day)
     for f in v.forecasts:
         book.record_forecast(oid, f, v.last_day)
-    level = lp.warning_level(fc, b.settings.target, prev)
+    level, left = ol.level(fc, v.last_day, prev)
     mm = [x for x in book.report_mismatches(oid) if x["factory_id"] == fc.factory_id and x["day"] == fc.day]
-    return FollowUp(v, ups, terms, prev, level, mm, b, v.point)
+    return FollowUp(v, ups, terms, prev, level, mm, b, v.point, left, ol.losses(v, b.order) if fc.whole_styles else None)
 
 
 def explanation(fu: FollowUp, client) -> dict | None:
@@ -588,8 +592,13 @@ def explanation(fu: FollowUp, client) -> dict | None:
     fc = fu.view.forecasts[0]
     if fu.level == "on track":
         return None
+    if fc.whole_styles and fc.order_shortfall <= 0:   # D52: slower than planned, but the spare days still cover it
+        return {"kind": "brief", "decision": f"Output at **{fc.factory_id}** is below its daily target, but its spare days "
+                "still cover every piece.", "bullets": ["No rescue is needed yet; check the next count."], "headline": None,
+                "text": None, "source": "template", "level": fu.level}
     if fc.whole_styles:
-        br = sv.brief(fu.view, any(x["flagged"] for x in fu.mismatches), client)
+        # D52: cached AI text or the code's text; a judge's own floor count must never wait for a live call
+        br = sv.brief(fu.view, any(x["flagged"] for x in fu.mismatches), offline_copy(client), loss=fu.loss)
         return {"kind": "brief", "decision": br.decision, "bullets": list(br.bullets), "headline": None,
                 "text": None, "source": br.source, "level": fu.level}
     fcount = fu.mismatches[0]["factory_count"] if fu.mismatches and fc.reporter == "floor_rep" else None

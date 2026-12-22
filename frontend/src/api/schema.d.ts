@@ -2001,10 +2001,17 @@ export interface components {
             chance_after: number;
             /** Chance Before */
             chance_before: number;
+            /**
+             * Chance Note
+             * @description D52: what the percentage measures and why it moved
+             */
+            chance_note: string;
             /** Date */
             date: string;
             /** Day */
             day: number;
+            /** Days To Act */
+            days_to_act: number | null;
             /** Forecasts */
             forecasts: components["schemas"]["FactoryForecast"][];
             /** Last Rescue By */
@@ -2013,8 +2020,13 @@ export interface components {
             last_rescue_date: string | null;
             /** Last Rescue Day */
             last_rescue_day: number | null;
-            /** Level */
+            /**
+             * Level
+             * @description act today / act soon / behind target / watch / on track (from pieces and days left)
+             */
             level: string;
+            /** @description Whole-style orders only */
+            loss: components["schemas"]["LossOut"] | null;
             /** Order Shortfall */
             order_shortfall: number;
             /** Output Warn Ratio */
@@ -2112,6 +2124,63 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** LossChoice */
+        LossChoice: {
+            /** Kind */
+            kind: string;
+            /**
+             * Risk Bdt
+             * @description Cancellation risk: (1 - chance) x cancel_loss_bdt (an assumption)
+             */
+            risk_bdt: number;
+            /** Title */
+            title: string;
+            /**
+             * Total Bdt
+             * @description Extra cash plus expected short pieces and rejects, if the order ships
+             */
+            total_bdt: number;
+            /** With Risk Bdt */
+            with_risk_bdt: number;
+        };
+        /**
+         * LossOut
+         * @description D52: the expected loss of doing nothing against the rescues the exporter can decide alone.
+         */
+        LossOut: {
+            /**
+             * Best
+             * @description The option kinds the verdict is about
+             */
+            best: string[];
+            /** @description Needs the buyer's agreement; any discount asked for is not included */
+            buyer: components["schemas"]["LossChoice"] | null;
+            /** Cancel Loss Bdt */
+            cancel_loss_bdt: number;
+            /**
+             * Delay Bdt
+             * @description The part of 'do nothing' the delay adds
+             */
+            delay_bdt: number | null;
+            do_nothing: components["schemas"]["LossChoice"];
+            /**
+             * Normal Bdt
+             * @description Expected even with every updated factory on target: not caused by the delay
+             */
+            normal_bdt: number | null;
+            /**
+             * Own
+             * @description Rescues the exporter can decide alone, cheapest first (without the risk)
+             */
+            own: components["schemas"]["LossChoice"][];
+            /** Tie Pct */
+            tie_pct: number;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "none" | "clear" | "same" | "depends";
         };
         /** MathsOut */
         MathsOut: {
@@ -2750,12 +2819,22 @@ export interface components {
         RescueOpt: {
             /** Allowed */
             allowed: boolean;
+            /**
+             * Cancel Risk Bdt
+             * @description D52: (1 - chance) x the loss on cancellation (an assumption)
+             */
+            cancel_risk_bdt?: number | null;
             /** Cash Cost Bdt */
             cash_cost_bdt: number | null;
             /** Chance */
             chance: number | null;
             /** Kind */
             kind: string;
+            /**
+             * Needs Buyer
+             * @default false
+             */
+            needs_buyer: boolean;
             /** Note */
             note: string;
             /** Plan Id */
@@ -2771,6 +2850,11 @@ export interface components {
         };
         /** RescueOut */
         RescueOut: {
+            /**
+             * Cancel Loss Bdt
+             * @description The assumed loss when a late factory cancels the order
+             */
+            cancel_loss_bdt?: number | null;
             /** Chosen */
             chosen: string | null;
             /** Needed */

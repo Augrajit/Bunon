@@ -6,7 +6,13 @@ import {PhotoReader} from './PhotoReader';
 import {api, type S} from '../api';
 import {Banner, bdt, bold, Card, ErrorLine, Loaded, n, pct, Simulated, Source, useAction, useApp, useLoad, dayDate} from '../ui';
 
-const LEVEL: Record<string, string> = {'on track': 'ok', watch: 'watch', 'below target': 'bad'};
+// D52: the level comes from the pieces short and the days left to act (the API), never from the percentage
+const LEVEL: Record<string, string> = {'act today': 'bad', 'act soon': 'watch', 'behind target': 'watch', watch: 'watch', 'on track': 'ok'};
+export const CHANCE_LABEL = 'Chance every factory ships on its date (possibly short)';
+function levelText(f: S['ForecastOut']): string {
+  if (f.level === 'act soon') return `Short, ${f.days_to_act} ${f.days_to_act === 1 ? 'day' : 'days'} to act`;
+  return ({'act today': 'Act today', 'behind target': 'Behind target', watch: 'Watch', 'on track': 'On track'} as Record<string, string>)[f.level] ?? f.level;
+}
 
 export function FollowUp({order}: {order: S['OrderOut']}) {
   const id = order.order_id;
@@ -32,15 +38,18 @@ function Headline({f}: {f: S['ForecastOut']}) {
   const fc = f.forecasts[0];
   const lastToday = f.last_rescue_day === f.day;
   return (
-    <section>
-      <h1 className="head">{fc.factory_id} is at {pct(fc.output_ratio)} of its daily target
-        <span className={`status ${LEVEL[f.level] ?? 'watch'}`}>{f.level === 'on track' ? 'On track' : f.level === 'watch' ? 'Watch' : 'Below target'}</span></h1>
-      <p className="lead num">Day {f.day}, {dayDate(f.date)}. {n(fc.pieces_done)} of {n(fc.planned)} pieces done
-        {fc.workers_present !== null && fc.workers_planned ? `, ${fc.workers_present} of ${fc.workers_planned} workers present` : ''}
-        {fc.reporter === 'floor_rep' ? ' (counted by your floor representative)' : ''}. At this rate it makes {n(fc.projected)} by
-        its ship-by date, {n(fc.shortfall)} short. The chance every style ships on time is {pct(f.chance_after, 1)}{' '}
-        (it was {pct(f.chance_before, 1)}). Last day to rescue: {f.last_rescue_day === null ? 'none left'
-          : lastToday ? 'today' : `day ${f.last_rescue_day}`}.</p>
+    <section className="stack">
+      <div>
+        <h1 className="head">{f.order_shortfall > 0 ? <>{fc.factory_id} is heading for {n(fc.shortfall)} pieces short</>
+          : <>{fc.factory_id} is at {pct(fc.output_ratio)} of its daily target</>}
+          <span className={`status ${LEVEL[f.level] ?? 'watch'}`}>{levelText(f)}</span></h1>
+        <p className="lead num">Day {f.day}, {dayDate(f.date)}. {n(fc.pieces_done)} of {n(fc.planned)} pieces done
+          {fc.workers_present !== null && fc.workers_planned ? `, ${fc.workers_present} of ${fc.workers_planned} workers present` : ''}
+          {fc.reporter === 'floor_rep' ? ' (counted by your floor representative)' : ''}: {pct(fc.output_ratio)} of its daily
+          target. At this rate it makes {n(fc.projected)} by its ship-by date.
+          {f.order_shortfall > 0 && <> Last day to rescue: {f.last_rescue_day === null ? 'none left' : lastToday ? 'today' : `day ${f.last_rescue_day}`}.</>}</p>
+      </div>
+      {f.loss && <LossHeadline f={f} l={f.loss} />}
       {f.forecasts.length > 1 && (
         <Card title={`${f.forecasts.length} factories sent updates`}>
           <table><thead><tr><th>Factory</th><th className="r">Done</th><th className="r">Output vs target</th><th className="r">By ship-by day</th><th className="r">Short</th></tr></thead>
@@ -48,7 +57,46 @@ function Headline({f}: {f: S['ForecastOut']}) {
               <td className="r">{pct(x.output_ratio)}</td><td className="r">{n(x.projected)}</td><td className="r">{n(x.shortfall)}</td></tr>)}</tbody></table>
         </Card>
       )}
+      <p className="note num">{CHANCE_LABEL}: <b>{pct(f.chance_after, 1)}</b>{f.chance_after !== f.chance_before && <> (planned: {pct(f.chance_before, 1)})</>}. {f.chance_note}</p>
     </section>
+  );
+}
+
+const SHORT: Record<string, string> = {move: 'Move the unstarted styles', surge: 'Overtime', accept_shortfall: 'Do nothing'};
+
+// D52: the headline is the expected loss in taka: doing nothing against the rescues the exporter can decide alone. When
+// two options cannot be told apart (or the cancellation risk changes the order), both are shown and no winner is named.
+function LossHeadline({f, l}: {f: S['ForecastOut']; l: S['LossOut']}) {
+  if (f.order_shortfall <= 0) {
+    return <p className="num">Expected loss: <b>{bdt(l.do_nothing.total_bdt)}</b>, the normal level for this order (a few short pieces and
+      rejects). No rescue is needed.</p>;
+  }
+  const named = l.own.filter((o) => l.best.includes(o.kind));
+  const open = l.verdict === 'same' || l.verdict === 'depends';
+  const shown = open ? l.own : named.length ? named : l.own.slice(0, 1);
+  const lo = shown[0], hi = shown[shown.length - 1];
+  return (
+    <div className="grid3 losses">
+      <div className="card"><div className="metric"><div className="k">If you do nothing: expected loss</div>
+        <div className="v flag">{bdt(l.do_nothing.total_bdt)}</div>
+        {l.normal_bdt !== null && <div className="s">About {bdt(l.normal_bdt)} is normal for this order even on target. The delay adds {bdt(l.delay_bdt)}.</div>}
+        <div className="s">+ {bdt(l.do_nothing.risk_bdt)} cancellation risk*</div></div></div>
+      <div className="card"><div className="metric"><div className="k">{open ? 'Rescues you can decide alone' : 'Cheapest rescue you can decide alone'}</div>
+        {shown.length === 0 ? <><div className="v">None today</div><div className="s">See why under Rescue options.</div></> : (
+          <>
+            <div className="v okt">{lo === hi ? bdt(lo.total_bdt) : <>{bdt(lo.total_bdt)}–{n(hi.total_bdt)}</>}</div>
+            {shown.map((o) => <div key={o.kind} className="s">{SHORT[o.kind] ?? o.title}{lo !== hi && <>: {bdt(o.total_bdt)}</>}, + {bdt(o.risk_bdt)} cancellation risk*</div>)}
+            {l.verdict === 'same' && <div className="s"><b>{l.best.map((k) => SHORT[k]).join(' and ')} cost about the same</b> once that risk is included: your call.</div>}
+            {l.verdict === 'depends' && <div className="s"><b>{SHORT[l.best[0]]} is lower without that risk, {SHORT[l.best[1]].toLowerCase()} with it</b>: your call.</div>}
+          </>
+        )}</div></div>
+      <div className="card"><div className="metric"><div className="k">Ask the buyer for a new date</div>
+        <div className="v">{l.buyer ? bdt(l.buyer.total_bdt) : '—'}</div>
+        <div className="s"><b>Needs the buyer's agreement.</b> Any discount they ask for is not included.</div>
+        {l.buyer && <div className="s">+ {bdt(l.buyer.risk_bdt)} cancellation risk*</div>}</div></div>
+      <p className="note num wide-row">*Cancellation risk is an assumption: {bdt(l.cancel_loss_bdt)} lost if a late factory makes the buyer cancel the order,
+        times the chance of that. Options within {pct(l.tie_pct)} of each other, risk included, are called about the same.</p>
+    </div>
   );
 }
 
@@ -129,7 +177,7 @@ function Brief({id}: {id: string}) {
             if (!e) return <p>Every factory that sent an update is on track. No rescue needed.</p>;
             return e.kind === 'brief' ? (
               <><p className="decision">{bold(e.decision ?? '')}</p><ul>{e.bullets.map((b) => <li key={b}>{bold(b)}</li>)}</ul>
-                <Source source={e.source} noNumbers /><div className="src">Level set by code: {e.level}. You choose what to do.</div></>
+                <Source source={e.source} noNumbers /><div className="src">Level set by code from the pieces short and the days left: {e.level}. You choose what to do.</div></>
             ) : (
               <><p className="decision">{bold(e.headline ?? '')}</p><p>{bold(e.text ?? '')}</p>
                 <Source source={e.source} /><div className="src">Level set by code: {e.level}. Every number comes from the engine.</div></>
@@ -161,18 +209,22 @@ function Rescue({order, f}: {order: S['OrderOut']; f: S['ForecastOut']}) {
             {r.needed && (
               <Card title="Rescue options">
                 <table>
-                  <thead><tr><th aria-label="Choose" /><th>Option</th><th className="r">Chance it ships on time</th>
-                    <th className="r hide-xs">Extra cost</th><th className="r hide-sm">Short pieces</th><th className="r">Total</th><th className="hide-sm">Details</th></tr></thead>
+                  <thead><tr><th aria-label="Choose" /><th>Option</th><th className="r hide-xs">Extra cash</th>
+                    <th className="r hide-sm">Short pieces</th><th className="r">Expected loss</th><th className="r hide-xs">Cancellation risk*</th>
+                    <th className="r hide-sm">Every factory ships on its date</th></tr></thead>
                   <tbody>{r.options.map((o) => (
                     <tr key={o.kind} className={!o.allowed ? 'disabled' : (chosen ? chosen.kind : sel) === o.kind ? 'sel' : ''}>
                       <td><input type="radio" name="rescue" aria-label={o.title} disabled={!o.allowed || !!chosen}
                                  checked={(chosen ? chosen.kind : sel) === o.kind} onChange={() => setPick(o.kind)} /></td>
-                      <td>{o.title}</td><td className="r">{pct(o.chance, 1)}</td>
+                      <td>{o.title}{o.kind === 'accept_shortfall' && ' (do nothing)'}{o.needs_buyer && <> <span className="badge">needs the buyer's agreement</span></>}
+                        <div className="note">{o.note}</div></td>
                       <td className="r hide-xs">{o.allowed ? bdt(o.cash_cost_bdt) : '—'}</td>
-                      <td className="r hide-sm">{bdt(o.short_cost_bdt)}</td><td className="r">{bdt(o.total_cost_bdt)}</td>
-                      <td className="hide-sm note">{o.note}</td></tr>
+                      <td className="r hide-sm">{bdt(o.short_cost_bdt)}</td><td className="r"><b>{bdt(o.total_cost_bdt)}</b></td>
+                      <td className="r hide-xs">{bdt(o.cancel_risk_bdt)}</td><td className="r hide-sm">{pct(o.chance, 1)}</td></tr>
                   ))}</tbody>
                 </table>
+                {r.cancel_loss_bdt && <div className="body note num">Expected loss = extra cash + short pieces and rejects, if the order ships. *Cancellation risk
+                  is an assumption: {bdt(r.cancel_loss_bdt)} per cancelled order. The last column counts dates only, never the pieces short.</div>}
                 <div className="actions">
                   {!chosen && <button className="primary" type="button" disabled={act.busy || !can || !sel}
                                       onClick={() => act.run(() => api.chooseRescue(id, sel!))}>Choose this rescue</button>}

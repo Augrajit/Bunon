@@ -52,7 +52,7 @@ describe('the exporter steps', () => {
 
   it('follow-up shows the forecast, the flagged floor count, the brief without numbers and the rescue costs', async () => {
     enter('follow_up');
-    expect(await screen.findByText(/F1558 is at 57% of its daily target/)).toBeTruthy();
+    expect(await screen.findByText(/F1558 is heading for 1,920 pieces short/)).toBeTruthy();
     expect(screen.getByText(/1,600 of 6,720 pieces done/)).toBeTruthy();
     expect(await screen.findByText(/Counts differ at F1558 by 11%/)).toBeTruthy();
     const brief = await screen.findByRole('region', {name: 'What it means'});

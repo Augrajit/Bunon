@@ -236,6 +236,36 @@ class ForecastView:
     options: list
     point: BufferPoint
     cands: list
+    # D52, for the screen only: the loss expected even with every updated factory on target, and, when unstarted styles
+    # exist but no move is offered, the outside factory with the most room
+    normal_loss_bdt: float | None = None
+    move_room: dict | None = None
+
+
+def _normal_loss(world: op.World, b: PlanBundle, pt: BufferPoint, cands: list, fc) -> float | None:
+    """The same simulation with every updated factory making all its planned pieces: the short pieces and rejects
+    expected anyway, so they are not blamed on the delay."""
+    if not fc.whole_styles:
+        return None
+    qty = {ln.factory_id: ln.qty for ln in pt.plan.lines if ln.factory_id in fc.projections}
+    return op.quality_cost_bdt(lp._risk_with(world, b, pt, cands, qty), b.params)
+
+
+def _move_room(world: op.World, b: PlanBundle, pt: BufferPoint, fc, opts: list, excl: set, last_by: str | None) -> dict | None:
+    if fc.shortfall <= 0 or not fc.whole_styles or any(o.kind == "move" and o.allowed for o in opts):
+        return None
+    left = lp.unstarted_styles(pt, fc.factory_id, fc.pieces_done)
+    if not left:
+        return None
+    p = b.params.model_copy(update={"excluded_ids": sorted(set(b.params.excluded_ids) | set(excl))})
+    room = {c.factory_id: c.window_capacity_risk_adj
+            for c in op.build_candidates(world, b.order, p, as_of=C.AS_OF + timedelta(days=fc.day))}
+    if not room:
+        return None
+    f = last_by if last_by in room else max(sorted(room), key=room.get)
+    total = sum(q for _, q in left)
+    return {"factory_id": f, "room": int(room[f]), "styles": [s for s, _ in left], "pieces": int(total)} \
+        if room[f] < total else None
 
 
 def forecast_view(world: op.World, b: PlanBundle, offers: list, updates: list) -> ForecastView:
@@ -250,7 +280,8 @@ def forecast_view(world: op.World, b: PlanBundle, offers: list, updates: list) -
     else:
         last, last_by = lp.last_rescue_day(world, b, fc.order_shortfall, excl, today=fc.day)
     opts = lp.rescue_options(world, b, pt, cands, fc, declined, fc.day)
-    return ForecastView(fcs, last, last_by, opts, pt, cands)
+    return ForecastView(fcs, last, last_by, opts, pt, cands, _normal_loss(world, b, pt, cands, fc),
+                        _move_room(world, b, pt, fc, opts, excl, last_by))
 
 
 def _short_styles(v: ForecastView) -> str | None:
@@ -275,10 +306,13 @@ def warning(b: PlanBundle, v: ForecastView, updates: list, prev_p: float | None,
     return ag.write_warning(fs, client)
 
 
-def brief(v: ForecastView, mismatch: bool, client=None):
+def brief(v: ForecastView, mismatch: bool, client=None, *, loss=None):
     """The short "What it means" box for whole styles (brief_v1): one decision line and at most two bullets, no
-    numbers. Which option is cheapest without the buyer is decided by code, not the LLM."""
+    numbers. Which option is cheapest without the buyer is decided by code, not the LLM. `loss` (outlook.Losses, D52): when
+    it names no winner, or no move can be offered, the box is written by code, so no AI text can name one."""
     fc = v.forecasts[0]
+    if loss is not None and (loss.verdict in ("same", "depends") or v.move_room is not None):
+        return ag.code_brief(loss, v.move_room is not None, mismatch)
     own = [o for o in v.options if o.allowed and o.quality_cost_bdt is not None and o.kind != "renegotiate_date"]
     cheapest = min(own, key=lambda o: (o.cost_delta_bdt or 0.0) + o.quality_cost_bdt).title if own else None
     buyer = any(o.kind == "renegotiate_date" and o.allowed for o in v.options)
@@ -836,8 +870,8 @@ class OrderBook:
             "order_id": order_id, "story_day": fc.day, "factory_id": fc.factory_id,
             "expected_good_by_deadline": fc.expected_good_after, "p_meet_order": fc.p_after,
             "last_rescue_day": last_day, "projected": fc.projected})
-        self._event(order_id, "warning", f"{fc.factory_id} projected short by {fc.shortfall:,} pcs; chance of "
-                    f"success {fc.p_before:.1%} -> {fc.p_after:.1%}"
+        self._event(order_id, "warning", f"{fc.factory_id} projected short by {fc.shortfall:,} pcs (chance every "
+                    f"factory ships on its date {fc.p_before:.1%} -> {fc.p_after:.1%})"
                     + (f"; last day to rescue: day {last_day}" if last_day is not None else ""), None,
                     subject=fc.factory_id)
 

@@ -33,6 +33,7 @@ from bunon import flow as fl
 from bunon import llm
 from bunon import loop as lp
 from bunon import optimizer as op
+from bunon import outlook as ol
 from bunon import profiles as fprof
 from bunon import programme as pg
 from bunon import service as sv
@@ -744,6 +745,17 @@ def _follow_up(c: Ctx, order_id: str) -> fl.FollowUp:
     return fu
 
 
+def _choice(x: ol.Choice | None) -> M.LossChoice | None:
+    return None if x is None else M.LossChoice(kind=x.kind, title=x.title, total_bdt=x.total_bdt, risk_bdt=x.risk_bdt,
+                                               with_risk_bdt=x.with_risk)
+
+
+def _loss_out(x: ol.Losses | None) -> M.LossOut | None:
+    return None if x is None else M.LossOut(
+        do_nothing=_choice(x.do_nothing), normal_bdt=x.normal_bdt, delay_bdt=x.delay_bdt, own=[_choice(o) for o in x.own],
+        buyer=_choice(x.buyer), verdict=x.verdict, best=list(x.best), cancel_loss_bdt=x.cancel_loss_bdt, tie_pct=C.TIE_PCT)
+
+
 @app.get("/orders/{order_id}/forecast", response_model=M.ForecastOut)
 def forecast(order_id: str, c: Ctx = Depends(ctx)):
     fu = _follow_up(c, order_id)
@@ -759,6 +771,7 @@ def forecast(order_id: str, c: Ctx = Depends(ctx)):
                                      styles=[s for s, _ in lp.styles_at(v.point, f.factory_id)])
                    for f in v.forecasts],
         chance_before=fc.p_before, chance_after=fc.p_after, previous_chance=fu.prev_p, level=fu.level,
+        chance_note=ol.chance_note(v), days_to_act=fu.days_to_act, loss=_loss_out(fu.loss),
         output_warn_ratio=C.OUTPUT_WARN_RATIO, last_rescue_day=v.last_day,
         last_rescue_date=_iso(c.book.date_of(v.last_day)) if v.last_day is not None else None,
         last_rescue_by=v.last_by, order_shortfall=fc.order_shortfall,
@@ -777,15 +790,20 @@ def rescue(order_id: str, c: Ctx = Depends(ctx)):
     fu = _follow_up(c, order_id)
     opt = fl.chosen_option(c.book, order_id, fu)
     out = []
+    blocked, loss = ol.move_blocked_note(fu.view), fu.loss
     for o in fu.view.options:
         pid = o.replan.new.plan.plan_id if o.replan is not None else None
         out.append(M.RescueOpt(kind=o.kind, title=o.title, allowed=o.allowed, chance=o.p_after,
                                cash_cost_bdt=o.cost_delta_bdt, short_cost_bdt=o.quality_cost_bdt,
                                total_cost_bdt=None if o.quality_cost_bdt is None
-                               else (o.cost_delta_bdt or 0.0) + o.quality_cost_bdt, note=o.note, plan_id=pid,
+                               else (o.cost_delta_bdt or 0.0) + o.quality_cost_bdt,
+                               cancel_risk_bdt=ol.cancel_risk_bdt(o.p_after, loss.cancel_loss_bdt) if loss else None,
+                               needs_buyer=o.kind == "renegotiate_date",
+                               note=blocked if o.kind == "move" and not o.allowed and blocked else o.note, plan_id=pid,
                                plan_status=fl.status_of(c.book, order_id, pid) if pid else None))
     return M.RescueOut(options=out, chosen=opt.kind if opt else None,
-                       needed=fu.view.forecasts[0].order_shortfall > 0)
+                       needed=fu.view.forecasts[0].order_shortfall > 0,
+                       cancel_loss_bdt=loss.cancel_loss_bdt if loss else None)
 
 
 @app.post("/orders/{order_id}/rescue/choice", response_model=M.Ok)

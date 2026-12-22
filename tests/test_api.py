@@ -193,7 +193,7 @@ def test_day12_forecast_and_rescue_match_the_published_demo(walk):
     fc = f["forecasts"][0]
     assert (fc["factory_id"], fc["pieces_done"], fc["projected"], fc["shortfall"]) == ("F1558", 1_800, 5_400, 1_320)
     assert round(fc["output_ratio"], 2) == 0.64 and (fc["workers_present"], fc["workers_planned"]) == (None, None)  # D50: no attendance in the text
-    assert f["chance_after"] == pytest.approx(0.9555, abs=0.0005) and f["level"] == "watch"
+    assert f["chance_after"] == pytest.approx(0.9555, abs=0.0005) and f["level"] == "act today"
     assert (f["last_rescue_day"], f["last_rescue_by"]) == (12, "F2829")
     o = {x["kind"]: x for x in walk["rescue"]["options"]}
     assert o["move"]["note"] == "S07, S09 to F2829 (+3,300 pcs)" and o["move"]["chance"] == pytest.approx(0.9182, abs=5e-4)

@@ -205,13 +205,17 @@ def test_web_default_demo_path(page):
     see(page, "Fabric to the factories")
     expect(page.get_by_text("Confirmed on day 2")).to_have_count(2)
     click(page, "Next: day 12, the daily updates arrive")
-    see(page, "F1558 is at 64% of its daily target")
-    for s in ("1,800 of 6,720 pieces done", "5,400", "1,320 short", "95.5%", "Last day to rescue: today",
+    see(page, "F1558 is heading for 1,320 pieces short")
+    see(page, "Act today")
+    see(page, "541,303")
+    see(page, "cost about the same")
+    for s in ("1,800 of 6,720 pieces done", "5,400", "64% of its daily", "95.5%", "Last day to rescue: today",
               "F1558 reports 1 day late", "Choose this rescue"):
         see(page, s)
     role(page, "Floor representative")
     click(page, "Post floor report")
-    see(page, "F1558 is at 57% of its daily target")
+    see(page, "F1558 is heading for 1,920 pieces short")
+    see(page, "714,469")
     see(page, "Counts differ at F1558 by 11%")
     role(page, "Merchandiser")
     row = page.get_by_role("row").filter(has_text="Move an unstarted style to another factory")

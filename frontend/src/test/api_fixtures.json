@@ -2601,7 +2601,7 @@
    "name": null,
    "plan_id": null,
    "trial_until": null,
-   "workspace_id": "7d3478955dafce9a9191fcbff7e66b4c"
+   "workspace_id": "f7a44d04055d1b2ca5e3cc39aacc61ca"
   }
  },
  "GET /meta": {
@@ -2797,8 +2797,10 @@
  "GET /orders/{id}/forecast": {
   "chance_after": 0.9555,
   "chance_before": 0.9212,
+  "chance_note": "It counts only shipping dates, never the pieces short. It rose because F1558 reported: Bunon now takes its projected pieces as certain to ship, so only the risk that F0288 is late is left in it.",
   "date": "2027-01-15",
   "day": 12,
+  "days_to_act": 0,
   "forecasts": [
    {
     "factory_id": "F1558",
@@ -2823,7 +2825,47 @@
   "last_rescue_by": "F2829",
   "last_rescue_date": "2027-01-15",
   "last_rescue_day": 12,
-  "level": "watch",
+  "level": "act today",
+  "loss": {
+   "best": [
+    "move"
+   ],
+   "buyer": {
+    "kind": "renegotiate_date",
+    "risk_bdt": 73260.00000000023,
+    "title": "Renegotiate the date with the buyer",
+    "total_bdt": 172914.00760316348,
+    "with_risk_bdt": 246174.0076031637
+   },
+   "cancel_loss_bdt": 4400000.0,
+   "delay_bdt": 554132.6292576536,
+   "do_nothing": {
+    "kind": "accept_shortfall",
+    "risk_bdt": 195799.99999999994,
+    "title": "Ship short on the date",
+    "total_bdt": 714469.24421032,
+    "with_risk_bdt": 910269.2442103198
+   },
+   "normal_bdt": 160336.6149526663,
+   "own": [
+    {
+     "kind": "move",
+     "risk_bdt": 359919.99999999994,
+     "title": "Move an unstarted style to another factory",
+     "total_bdt": 228192.42714130724,
+     "with_risk_bdt": 588112.4271413072
+    },
+    {
+     "kind": "surge",
+     "risk_bdt": 195799.99999999994,
+     "title": "Overtime at the same factory",
+     "total_bdt": 582686.0868959065,
+     "with_risk_bdt": 778486.0868959064
+    }
+   ],
+   "tie_pct": 0.02,
+   "verdict": "clear"
+  },
   "order_shortfall": 1920,
   "output_warn_ratio": 0.9,
   "previous_chance": null,
@@ -6264,14 +6306,17 @@
   "payment_term_days": 30
  },
  "GET /orders/{id}/rescue": {
+  "cancel_loss_bdt": 4400000.0,
   "chosen": null,
   "needed": true,
   "options": [
    {
     "allowed": true,
+    "cancel_risk_bdt": 359919.99999999994,
     "cash_cost_bdt": 31376.18174624932,
     "chance": 0.9182,
     "kind": "move",
+    "needs_buyer": false,
     "note": "S07, S09 to F2829 (+3,300 pcs)",
     "plan_id": "optimised-b0-S4-83da2d",
     "plan_status": null,
@@ -6281,9 +6326,11 @@
    },
    {
     "allowed": true,
+    "cancel_risk_bdt": 195799.99999999994,
     "cash_cost_bdt": 6750.0,
     "chance": 0.9555,
     "kind": "surge",
+    "needs_buyer": false,
     "note": "F1558 +480 with overtime (480 of 1,920 short)",
     "plan_id": null,
     "plan_status": null,
@@ -6293,9 +6340,11 @@
    },
    {
     "allowed": true,
+    "cancel_risk_bdt": 195799.99999999994,
     "cash_cost_bdt": 0.0,
     "chance": 0.9555,
     "kind": "accept_shortfall",
+    "needs_buyer": false,
     "note": "S07 at F1558: 1,380 of 1,920 projected; S09 at F1558: 0 of 1,380 projected",
     "plan_id": null,
     "plan_status": null,
@@ -6305,9 +6354,11 @@
    },
    {
     "allowed": true,
+    "cancel_risk_bdt": 73260.00000000023,
     "cash_cost_bdt": null,
     "chance": 0.98335,
     "kind": "renegotiate_date",
+    "needs_buyer": true,
     "note": "ask for 6 more days (to 06 Feb 2027); the chance holds only if the buyer agrees",
     "plan_id": null,
     "plan_status": null,
@@ -6317,9 +6368,11 @@
    },
    {
     "allowed": false,
+    "cancel_risk_bdt": null,
     "cash_cost_bdt": null,
     "chance": null,
     "kind": "split_running",
+    "needs_buyer": false,
     "note": "not offered: waiting for the interviewee to confirm this ever happens",
     "plan_id": null,
     "plan_status": null,
@@ -6347,14 +6400,17 @@
   "replies": []
  },
  "GET /orders/{id}/rescue@chosen": {
+  "cancel_loss_bdt": 4400000.0,
   "chosen": "move",
   "needed": true,
   "options": [
    {
     "allowed": true,
+    "cancel_risk_bdt": 359919.99999999994,
     "cash_cost_bdt": 31376.18174624932,
     "chance": 0.9182,
     "kind": "move",
+    "needs_buyer": false,
     "note": "S07, S09 to F2829 (+3,300 pcs)",
     "plan_id": "optimised-b0-S4-83da2d",
     "plan_status": "approved",
@@ -6364,9 +6420,11 @@
    },
    {
     "allowed": true,
+    "cancel_risk_bdt": 195799.99999999994,
     "cash_cost_bdt": 6750.0,
     "chance": 0.9555,
     "kind": "surge",
+    "needs_buyer": false,
     "note": "F1558 +480 with overtime (480 of 1,920 short)",
     "plan_id": null,
     "plan_status": null,
@@ -6376,9 +6434,11 @@
    },
    {
     "allowed": true,
+    "cancel_risk_bdt": 195799.99999999994,
     "cash_cost_bdt": 0.0,
     "chance": 0.9555,
     "kind": "accept_shortfall",
+    "needs_buyer": false,
     "note": "S07 at F1558: 1,380 of 1,920 projected; S09 at F1558: 0 of 1,380 projected",
     "plan_id": null,
     "plan_status": null,
@@ -6388,9 +6448,11 @@
    },
    {
     "allowed": true,
+    "cancel_risk_bdt": 73260.00000000023,
     "cash_cost_bdt": null,
     "chance": 0.98335,
     "kind": "renegotiate_date",
+    "needs_buyer": true,
     "note": "ask for 6 more days (to 06 Feb 2027); the chance holds only if the buyer agrees",
     "plan_id": null,
     "plan_status": null,
@@ -6400,9 +6462,11 @@
    },
    {
     "allowed": false,
+    "cancel_risk_bdt": null,
     "cash_cost_bdt": null,
     "chance": null,
     "kind": "split_running",
+    "needs_buyer": false,
     "note": "not offered: waiting for the interviewee to confirm this ever happens",
     "plan_id": null,
     "plan_status": null,
@@ -6604,7 +6668,7 @@
    "kind": "warning",
    "role": null,
    "source": "platform",
-   "summary": "F1558 projected short by 1,920 pcs; chance of success 92.1% -> 95.5%; last day to rescue: day 12"
+   "summary": "F1558 projected short by 1,920 pcs (chance every factory ships on its date 92.1% -> 95.5%); last day to rescue: day 12"
   },
   {
    "date": "2027-01-15",
@@ -6774,7 +6838,7 @@
    "decision": "Determine whether to approve the cheapest internal rescue or seek buyer renegotiation for **F1558** today.",
    "headline": null,
    "kind": "brief",
-   "level": "watch",
+   "level": "act today",
    "source": "cache",
    "text": null
   }
@@ -7214,7 +7278,7 @@
    }
   ],
   "issues": [],
-  "job_id": "22b8a8468b6e030a",
+  "job_id": "03d0dcd350f0177f",
   "limit_s": 60.0,
   "message": null,
   "name": "S01.txt",
@@ -7764,7 +7828,7 @@
    }
   ],
   "issues": [],
-  "job_id": "ae0e99001d68d4f2",
+  "job_id": "f8d23964b48f6df5",
   "limit_s": 60.0,
   "message": null,
   "name": "S02.txt",
@@ -8314,7 +8378,7 @@
    }
   ],
   "issues": [],
-  "job_id": "7204bf30fb17c480",
+  "job_id": "46974f1f4f2c8e8d",
   "limit_s": 60.0,
   "message": null,
   "name": "S06.txt",
@@ -8864,7 +8928,7 @@
    }
   ],
   "issues": [],
-  "job_id": "0b42cfcb6fe40c14",
+  "job_id": "14c38c08aa3b6a64",
   "limit_s": 60.0,
   "message": null,
   "name": "S07.txt",

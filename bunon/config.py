@@ -221,6 +221,7 @@ SURGE_PRICE_FACTOR = 1.25      # PLACEHOLDER: CM premium paid on overtime pieces
 # happens; it is listed as a disabled rescue option. Do not switch this on without that confirmation.
 RESCUE_SPLIT_RUNNING_STYLE = False
 # D31 (interview): the warning signal is output against the daily target; attendance is reported with it.
+TIE_PCT = 0.02                 # display rule (D52, product owner): options within 2% are "about the same"
 OUTPUT_WARN_RATIO = 0.90       # PLACEHOLDER: warn when a factory makes less than 90% of its planned daily output
 REPORT_MISMATCH_PCT = 0.05     # PLACEHOLDER: flag when the floor representative's count and the factory's differ by more
 NEW_ENTRANT_VISIT_DAYS = 90    # PLACEHOLDER: a site visit at most this many days old makes a new factory eligible

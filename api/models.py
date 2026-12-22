@@ -510,6 +510,27 @@ class ShortStyle(_M):
     ordered: int
 
 
+class LossChoice(_M):
+    kind: str
+    title: str
+    total_bdt: float = Field(description="Extra cash plus expected short pieces and rejects, if the order ships")
+    risk_bdt: float = Field(description="Cancellation risk: (1 - chance) x cancel_loss_bdt (an assumption)")
+    with_risk_bdt: float
+
+
+class LossOut(_M):
+    """D52: the expected loss of doing nothing against the rescues the exporter can decide alone."""
+    do_nothing: LossChoice
+    normal_bdt: float | None = Field(description="Expected even with every updated factory on target: not caused by the delay")
+    delay_bdt: float | None = Field(description="The part of 'do nothing' the delay adds")
+    own: list[LossChoice] = Field(description="Rescues the exporter can decide alone, cheapest first (without the risk)")
+    buyer: LossChoice | None = Field(description="Needs the buyer's agreement; any discount asked for is not included")
+    verdict: Literal["none", "clear", "same", "depends"]
+    best: list[str] = Field(description="The option kinds the verdict is about")
+    cancel_loss_bdt: float
+    tie_pct: float
+
+
 class ForecastOut(_M):
     day: int
     date: str
@@ -517,7 +538,10 @@ class ForecastOut(_M):
     chance_before: float
     chance_after: float
     previous_chance: float | None
-    level: str
+    chance_note: str = Field(description="D52: what the percentage measures and why it moved")
+    level: str = Field(description="act today / act soon / behind target / watch / on track (from pieces and days left)")
+    days_to_act: int | None
+    loss: LossOut | None = Field(description="Whole-style orders only")
     output_warn_ratio: float
     last_rescue_day: int | None
     last_rescue_date: str | None
@@ -549,6 +573,8 @@ class RescueOpt(_M):
     cash_cost_bdt: float | None
     short_cost_bdt: float | None
     total_cost_bdt: float | None
+    cancel_risk_bdt: float | None = Field(None, description="D52: (1 - chance) x the loss on cancellation (an assumption)")
+    needs_buyer: bool = False
     note: str
     plan_id: str | None
     plan_status: str | None
@@ -558,6 +584,7 @@ class RescueOut(_M):
     options: list[RescueOpt]
     chosen: str | None
     needed: bool
+    cancel_loss_bdt: float | None = Field(None, description="The assumed loss when a late factory cancels the order")
 
 
 class ChoiceIn(_M):

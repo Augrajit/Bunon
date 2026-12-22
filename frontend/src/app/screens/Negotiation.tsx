@@ -39,7 +39,7 @@ function PlanCard({order, plan: p}: {order: S['OrderOut']; plan: S['PlanOut']}) 
   return (
     <>
       <div className="grid3">
-        <Metric k="Chance every style ships on time" v={pct(p.chance, 1)} s={`Naive plan (declared capacity, lowest price): ${pct(p.naive_chance, 1)}`} />
+        <Metric k="Chance every factory ships on its date" v={pct(p.chance, 1)} s={`Naive plan (declared capacity, lowest price): ${pct(p.naive_chance, 1)}`} />
         <Metric k="Pieces allocated" v={n(p.pieces)} s={p.buffer_pcs ? `+${n(p.buffer_pcs)} over-cut` : 'No over-cut needed'} />
         <Metric k="Cash cost" v={bdt(p.cost_total_bdt)} s={p.short_cost_bdt !== null ? `Expected short pieces and rejects: ${bdt(p.short_cost_bdt)}` : undefined} />
       </div>

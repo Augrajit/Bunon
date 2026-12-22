@@ -2369,6 +2369,11 @@
       "title": "Chance Before",
       "type": "number"
      },
+     "chance_note": {
+      "description": "D52: what the percentage measures and why it moved",
+      "title": "Chance Note",
+      "type": "string"
+     },
      "date": {
       "title": "Date",
       "type": "string"
@@ -2376,6 +2381,17 @@
      "day": {
       "title": "Day",
       "type": "integer"
+     },
+     "days_to_act": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Days To Act"
      },
      "forecasts": {
       "items": {
@@ -2418,8 +2434,20 @@
       "title": "Last Rescue Day"
      },
      "level": {
+      "description": "act today / act soon / behind target / watch / on track (from pieces and days left)",
       "title": "Level",
       "type": "string"
+     },
+     "loss": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LossOut"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Whole-style orders only"
      },
      "order_shortfall": {
       "title": "Order Shortfall",
@@ -2459,7 +2487,10 @@
      "chance_before",
      "chance_after",
      "previous_chance",
+     "chance_note",
      "level",
+     "days_to_act",
+     "loss",
      "output_warn_ratio",
      "last_rescue_day",
      "last_rescue_date",
@@ -2713,6 +2744,133 @@
      "password"
     ],
     "title": "LogInIn",
+    "type": "object"
+   },
+   "LossChoice": {
+    "additionalProperties": false,
+    "properties": {
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "risk_bdt": {
+      "description": "Cancellation risk: (1 - chance) x cancel_loss_bdt (an assumption)",
+      "title": "Risk Bdt",
+      "type": "number"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "total_bdt": {
+      "description": "Extra cash plus expected short pieces and rejects, if the order ships",
+      "title": "Total Bdt",
+      "type": "number"
+     },
+     "with_risk_bdt": {
+      "title": "With Risk Bdt",
+      "type": "number"
+     }
+    },
+    "required": [
+     "kind",
+     "title",
+     "total_bdt",
+     "risk_bdt",
+     "with_risk_bdt"
+    ],
+    "title": "LossChoice",
+    "type": "object"
+   },
+   "LossOut": {
+    "additionalProperties": false,
+    "description": "D52: the expected loss of doing nothing against the rescues the exporter can decide alone.",
+    "properties": {
+     "best": {
+      "description": "The option kinds the verdict is about",
+      "items": {
+       "type": "string"
+      },
+      "title": "Best",
+      "type": "array"
+     },
+     "buyer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LossChoice"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Needs the buyer's agreement; any discount asked for is not included"
+     },
+     "cancel_loss_bdt": {
+      "title": "Cancel Loss Bdt",
+      "type": "number"
+     },
+     "delay_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The part of 'do nothing' the delay adds",
+      "title": "Delay Bdt"
+     },
+     "do_nothing": {
+      "$ref": "#/components/schemas/LossChoice"
+     },
+     "normal_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Expected even with every updated factory on target: not caused by the delay",
+      "title": "Normal Bdt"
+     },
+     "own": {
+      "description": "Rescues the exporter can decide alone, cheapest first (without the risk)",
+      "items": {
+       "$ref": "#/components/schemas/LossChoice"
+      },
+      "title": "Own",
+      "type": "array"
+     },
+     "tie_pct": {
+      "title": "Tie Pct",
+      "type": "number"
+     },
+     "verdict": {
+      "enum": [
+       "none",
+       "clear",
+       "same",
+       "depends"
+      ],
+      "title": "Verdict",
+      "type": "string"
+     }
+    },
+    "required": [
+     "do_nothing",
+     "normal_bdt",
+     "delay_bdt",
+     "own",
+     "buyer",
+     "verdict",
+     "best",
+     "cancel_loss_bdt",
+     "tie_pct"
+    ],
+    "title": "LossOut",
     "type": "object"
    },
    "MathsOut": {
@@ -4617,6 +4775,18 @@
       "title": "Allowed",
       "type": "boolean"
      },
+     "cancel_risk_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "D52: (1 - chance) x the loss on cancellation (an assumption)",
+      "title": "Cancel Risk Bdt"
+     },
      "cash_cost_bdt": {
       "anyOf": [
        {
@@ -4642,6 +4812,11 @@
      "kind": {
       "title": "Kind",
       "type": "string"
+     },
+     "needs_buyer": {
+      "default": false,
+      "title": "Needs Buyer",
+      "type": "boolean"
      },
      "note": {
       "title": "Note",
@@ -4714,6 +4889,18 @@
    "RescueOut": {
     "additionalProperties": false,
     "properties": {
+     "cancel_loss_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The assumed loss when a late factory cancels the order",
+      "title": "Cancel Loss Bdt"
+     },
      "chosen": {
       "anyOf": [
        {

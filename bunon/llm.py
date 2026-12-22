@@ -120,6 +120,15 @@ def photo_reading_enabled() -> bool:
     return os.environ.get(C.GEMINI_PAID_ENV, "") == "1"
 
 
+def offline_copy(client: "LLMClient | None") -> "LLMClient":
+    """The same client, replaying cached answers only (D52: steps a visitor drives with any number must not wait for,
+    or pay for, a live call)."""
+    import copy
+    c = copy.copy(client) if client is not None else LLMClient(mode="offline")
+    c.mode = "offline"
+    return c
+
+
 def image_digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 

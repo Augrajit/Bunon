@@ -237,7 +237,7 @@ function OwnRecord({fid}: {fid: string}) {
               <tr><td>On time (platform)</td><td className="r">{pct(p.on_time_rate)}</td></tr>
               <tr><td>QC pass (platform)</td><td className="r">{pct(p.qc_pass_rate, 1)}</td></tr>
               <tr><td>Past jobs, shipped on time <span className="badge">synthetic</span></td><td className="r">{recordText(r.record)}{h.on_time_rate !== null && ` (${pct(h.on_time_rate)})`}</td></tr>
-              <tr><td>Model estimate</td><td className="r">{pct(r.record.estimate)}</td></tr>
+              <tr><td>Model estimate</td><td className="r">{r.record.estimate === null ? 'None before the first job' : pct(r.record.estimate)}</td></tr>
             </tbody></table>
             <div className="body note">{r.estimate_note} Platform figures are counted from this demo's rows (simulated factories). Past jobs are synthetic (seed 42).</div>
           </Card>

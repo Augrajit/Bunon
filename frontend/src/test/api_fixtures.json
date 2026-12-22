@@ -109,7 +109,8 @@
     "record": {
      "estimate": 0.9702783880928204,
      "jobs": 9,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": true,
     "workers": 2800
@@ -125,7 +126,8 @@
     "record": {
      "estimate": 0.976456230201083,
      "jobs": 12,
-     "on_time": 10
+     "on_time": 10,
+     "thin": false
     },
     "record_shared": true,
     "workers": 3550
@@ -141,7 +143,8 @@
     "record": {
      "estimate": 0.9664870448831734,
      "jobs": 2,
-     "on_time": 0
+     "on_time": 0,
+     "thin": true
     },
     "record_shared": null,
     "workers": 11700
@@ -157,7 +160,8 @@
     "record": {
      "estimate": 0.9735203625508227,
      "jobs": 8,
-     "on_time": 6
+     "on_time": 6,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1850
@@ -173,7 +177,8 @@
     "record": {
      "estimate": 0.970780898590042,
      "jobs": 1,
-     "on_time": 0
+     "on_time": 0,
+     "thin": true
     },
     "record_shared": null,
     "workers": 6800
@@ -189,7 +194,8 @@
     "record": {
      "estimate": 0.9768147601816921,
      "jobs": 7,
-     "on_time": 6
+     "on_time": 6,
+     "thin": false
     },
     "record_shared": null,
     "workers": 5250
@@ -205,7 +211,8 @@
     "record": {
      "estimate": 0.9775435096181445,
      "jobs": 7,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 5050
@@ -221,7 +228,8 @@
     "record": {
      "estimate": 0.9794332223930269,
      "jobs": 23,
-     "on_time": 19
+     "on_time": 19,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3500
@@ -237,7 +245,8 @@
     "record": {
      "estimate": 0.9314372515060815,
      "jobs": 16,
-     "on_time": 10
+     "on_time": 10,
+     "thin": false
     },
     "record_shared": null,
     "workers": 4750
@@ -253,7 +262,8 @@
     "record": {
      "estimate": 0.9777411131468646,
      "jobs": 8,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": true,
     "workers": 3100
@@ -269,7 +279,8 @@
     "record": {
      "estimate": 0.9736846865051443,
      "jobs": 13,
-     "on_time": 10
+     "on_time": 10,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3500
@@ -285,7 +296,8 @@
     "record": {
      "estimate": 0.981130120985194,
      "jobs": 14,
-     "on_time": 13
+     "on_time": 13,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2950
@@ -301,7 +313,8 @@
     "record": {
      "estimate": 0.9729897433972734,
      "jobs": 2,
-     "on_time": 2
+     "on_time": 2,
+     "thin": true
     },
     "record_shared": null,
     "workers": 3000
@@ -317,7 +330,8 @@
     "record": {
      "estimate": 0.970780898590042,
      "jobs": 1,
-     "on_time": 0
+     "on_time": 0,
+     "thin": true
     },
     "record_shared": null,
     "workers": 5500
@@ -333,7 +347,8 @@
     "record": {
      "estimate": 0.9679644746936306,
      "jobs": 4,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 5000
@@ -349,7 +364,8 @@
     "record": {
      "estimate": 0.9752654124205048,
      "jobs": 5,
-     "on_time": 4
+     "on_time": 4,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3000
@@ -365,7 +381,8 @@
     "record": {
      "estimate": 0.9823002928176748,
      "jobs": 16,
-     "on_time": 15
+     "on_time": 15,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3000
@@ -381,7 +398,8 @@
     "record": {
      "estimate": 0.9704228242043628,
      "jobs": 7,
-     "on_time": 4
+     "on_time": 4,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2000
@@ -397,7 +415,8 @@
     "record": {
      "estimate": 0.9703074923499809,
      "jobs": 13,
-     "on_time": 10
+     "on_time": 10,
+     "thin": false
     },
     "record_shared": null,
     "workers": 4200
@@ -413,7 +432,8 @@
     "record": {
      "estimate": 0.9691100007594015,
      "jobs": 8,
-     "on_time": 6
+     "on_time": 6,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3200
@@ -429,7 +449,8 @@
     "record": {
      "estimate": 0.9811732479059907,
      "jobs": 13,
-     "on_time": 8
+     "on_time": 8,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2000
@@ -445,7 +466,8 @@
     "record": {
      "estimate": 0.9783258730871441,
      "jobs": 15,
-     "on_time": 13
+     "on_time": 13,
+     "thin": false
     },
     "record_shared": true,
     "workers": 4950
@@ -461,7 +483,8 @@
     "record": {
      "estimate": 0.9767733679430384,
      "jobs": 6,
-     "on_time": 6
+     "on_time": 6,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3850
@@ -477,7 +500,8 @@
     "record": {
      "estimate": 0.9791091934457381,
      "jobs": 10,
-     "on_time": 9
+     "on_time": 9,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3000
@@ -493,7 +517,8 @@
     "record": {
      "estimate": 0.9783594834678111,
      "jobs": 16,
-     "on_time": 13
+     "on_time": 13,
+     "thin": false
     },
     "record_shared": null,
     "workers": 4450
@@ -509,7 +534,8 @@
     "record": {
      "estimate": 0.9752539820709587,
      "jobs": 8,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 6800
@@ -525,7 +551,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 3550
@@ -541,7 +568,8 @@
     "record": {
      "estimate": 0.9767733679430384,
      "jobs": 6,
-     "on_time": 6
+     "on_time": 6,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3000
@@ -557,7 +585,8 @@
     "record": {
      "estimate": 0.9576229545962464,
      "jobs": 7,
-     "on_time": 2
+     "on_time": 2,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1900
@@ -573,7 +602,8 @@
     "record": {
      "estimate": 0.9726004944613771,
      "jobs": 1,
-     "on_time": 0
+     "on_time": 0,
+     "thin": true
     },
     "record_shared": null,
     "workers": 2950
@@ -589,7 +619,8 @@
     "record": {
      "estimate": 0.9770031080207853,
      "jobs": 8,
-     "on_time": 6
+     "on_time": 6,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1750
@@ -605,7 +636,8 @@
     "record": {
      "estimate": 0.9732384179562077,
      "jobs": 8,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1800
@@ -621,7 +653,8 @@
     "record": {
      "estimate": 0.97126607803051,
      "jobs": 7,
-     "on_time": 5
+     "on_time": 5,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2000
@@ -637,7 +670,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 1500
@@ -653,7 +687,8 @@
     "record": {
      "estimate": 0.9767733679430384,
      "jobs": 6,
-     "on_time": 6
+     "on_time": 6,
+     "thin": false
     },
     "record_shared": true,
     "workers": 3450
@@ -669,7 +704,8 @@
     "record": {
      "estimate": 0.97029351371205,
      "jobs": 13,
-     "on_time": 9
+     "on_time": 9,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3000
@@ -685,7 +721,8 @@
     "record": {
      "estimate": 0.9728109704407399,
      "jobs": 13,
-     "on_time": 10
+     "on_time": 10,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2050
@@ -701,7 +738,8 @@
     "record": {
      "estimate": 0.9750411801135545,
      "jobs": 4,
-     "on_time": 4
+     "on_time": 4,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1500
@@ -717,7 +755,8 @@
     "record": {
      "estimate": 0.9595379952557294,
      "jobs": 2,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 9500
@@ -733,7 +772,8 @@
     "record": {
      "estimate": 0.9709712117936304,
      "jobs": 9,
-     "on_time": 8
+     "on_time": 8,
+     "thin": false
     },
     "record_shared": null,
     "workers": 6200
@@ -749,7 +789,8 @@
     "record": {
      "estimate": 0.9713082984583878,
      "jobs": 6,
-     "on_time": 5
+     "on_time": 5,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2750
@@ -765,7 +806,8 @@
     "record": {
      "estimate": 0.9775435096181445,
      "jobs": 7,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2600
@@ -781,7 +823,8 @@
     "record": {
      "estimate": 0.9663490494682621,
      "jobs": 2,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 2450
@@ -797,7 +840,8 @@
     "record": {
      "estimate": 0.981843474637759,
      "jobs": 15,
-     "on_time": 14
+     "on_time": 14,
+     "thin": false
     },
     "record_shared": null,
     "workers": 850
@@ -813,7 +857,8 @@
     "record": {
      "estimate": 0.9790128073800682,
      "jobs": 9,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2250
@@ -829,7 +874,8 @@
     "record": {
      "estimate": 0.9747039074677424,
      "jobs": 19,
-     "on_time": 15
+     "on_time": 15,
+     "thin": false
     },
     "record_shared": null,
     "workers": 950
@@ -845,7 +891,8 @@
     "record": {
      "estimate": 0.9729897433972734,
      "jobs": 2,
-     "on_time": 2
+     "on_time": 2,
+     "thin": true
     },
     "record_shared": null,
     "workers": 3000
@@ -861,7 +908,8 @@
     "record": {
      "estimate": 0.9567893154072922,
      "jobs": 8,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1250
@@ -877,7 +925,8 @@
     "record": {
      "estimate": 0.9755506645262015,
      "jobs": 13,
-     "on_time": 10
+     "on_time": 10,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1450
@@ -893,7 +942,8 @@
     "record": {
      "estimate": 0.9812036053308245,
      "jobs": 13,
-     "on_time": 13
+     "on_time": 13,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3250
@@ -909,7 +959,8 @@
     "record": {
      "estimate": 0.9760238606442421,
      "jobs": 13,
-     "on_time": 9
+     "on_time": 9,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1400
@@ -925,7 +976,8 @@
     "record": {
      "estimate": 0.9801976546421831,
      "jobs": 11,
-     "on_time": 9
+     "on_time": 9,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2250
@@ -941,7 +993,8 @@
     "record": {
      "estimate": 0.972857232731304,
      "jobs": 2,
-     "on_time": 0
+     "on_time": 0,
+     "thin": true
     },
     "record_shared": null,
     "workers": 3750
@@ -957,7 +1010,8 @@
     "record": {
      "estimate": 0.9757533529852666,
      "jobs": 11,
-     "on_time": 9
+     "on_time": 9,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3000
@@ -973,7 +1027,8 @@
     "record": {
      "estimate": 0.9729897433972734,
      "jobs": 2,
-     "on_time": 2
+     "on_time": 2,
+     "thin": true
     },
     "record_shared": null,
     "workers": 1300
@@ -989,7 +1044,8 @@
     "record": {
      "estimate": 0.9790019023696287,
      "jobs": 15,
-     "on_time": 14
+     "on_time": 14,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3500
@@ -1005,7 +1061,8 @@
     "record": {
      "estimate": 0.9728478540258636,
      "jobs": 6,
-     "on_time": 2
+     "on_time": 2,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1400
@@ -1021,7 +1078,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 4000
@@ -1037,7 +1095,8 @@
     "record": {
      "estimate": 0.974295355493717,
      "jobs": 4,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3150
@@ -1053,7 +1112,8 @@
     "record": {
      "estimate": 0.9769793009887758,
      "jobs": 7,
-     "on_time": 6
+     "on_time": 6,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1200
@@ -1069,7 +1129,8 @@
     "record": {
      "estimate": 0.9782549639087967,
      "jobs": 9,
-     "on_time": 8
+     "on_time": 8,
+     "thin": false
     },
     "record_shared": null,
     "workers": 5150
@@ -1085,7 +1146,8 @@
     "record": {
      "estimate": 0.9745194162817833,
      "jobs": 5,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1650
@@ -1101,7 +1163,8 @@
     "record": {
      "estimate": 0.9771315899035075,
      "jobs": 19,
-     "on_time": 16
+     "on_time": 16,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1350
@@ -1117,7 +1180,8 @@
     "record": {
      "estimate": 0.9750411801135545,
      "jobs": 4,
-     "on_time": 4
+     "on_time": 4,
+     "thin": false
     },
     "record_shared": null,
     "workers": 900
@@ -1133,7 +1197,8 @@
     "record": {
      "estimate": 0.9740610586369224,
      "jobs": 3,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1950
@@ -1149,7 +1214,8 @@
     "record": {
      "estimate": 0.9775602202184391,
      "jobs": 8,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1050
@@ -1165,7 +1231,8 @@
     "record": {
      "estimate": 0.9664939790370526,
      "jobs": 10,
-     "on_time": 5
+     "on_time": 5,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3250
@@ -1181,7 +1248,8 @@
     "record": {
      "estimate": 0.9763741842895161,
      "jobs": 15,
-     "on_time": 11
+     "on_time": 11,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2450
@@ -1197,7 +1265,8 @@
     "record": {
      "estimate": 0.9792845284445212,
      "jobs": 11,
-     "on_time": 9
+     "on_time": 9,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1600
@@ -1213,7 +1282,8 @@
     "record": {
      "estimate": 0.9788617807429283,
      "jobs": 14,
-     "on_time": 12
+     "on_time": 12,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1550
@@ -1229,7 +1299,8 @@
     "record": {
      "estimate": 0.9737351229748403,
      "jobs": 2,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 1800
@@ -1245,7 +1316,8 @@
     "record": {
      "estimate": 0.9782593613549512,
      "jobs": 8,
-     "on_time": 8
+     "on_time": 8,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1600
@@ -1261,7 +1333,8 @@
     "record": {
      "estimate": 0.9750411801135545,
      "jobs": 4,
-     "on_time": 4
+     "on_time": 4,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1500
@@ -1277,7 +1350,8 @@
     "record": {
      "estimate": 0.9750411801135545,
      "jobs": 4,
-     "on_time": 4
+     "on_time": 4,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2400
@@ -1293,7 +1367,8 @@
     "record": {
      "estimate": 0.9846814691097969,
      "jobs": 23,
-     "on_time": 22
+     "on_time": 22,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1400
@@ -1309,7 +1384,8 @@
     "record": {
      "estimate": 0.9601996886912226,
      "jobs": 11,
-     "on_time": 10
+     "on_time": 10,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2000
@@ -1325,7 +1401,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 1300
@@ -1341,7 +1418,8 @@
     "record": {
      "estimate": 0.9790361491349069,
      "jobs": 18,
-     "on_time": 14
+     "on_time": 14,
+     "thin": false
     },
     "record_shared": true,
     "workers": 2000
@@ -1357,7 +1435,8 @@
     "record": {
      "estimate": 0.9711359257607217,
      "jobs": 11,
-     "on_time": 8
+     "on_time": 8,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1950
@@ -1373,7 +1452,8 @@
     "record": {
      "estimate": 0.9772274575884706,
      "jobs": 21,
-     "on_time": 13
+     "on_time": 13,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2000
@@ -1389,7 +1469,8 @@
     "record": {
      "estimate": 0.9790125169191126,
      "jobs": 15,
-     "on_time": 12
+     "on_time": 12,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1050
@@ -1405,7 +1486,8 @@
     "record": {
      "estimate": 0.9823887623326676,
      "jobs": 26,
-     "on_time": 22
+     "on_time": 22,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1200
@@ -1421,7 +1503,8 @@
     "record": {
      "estimate": 0.9740610586369224,
      "jobs": 3,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 650
@@ -1437,7 +1520,8 @@
     "record": {
      "estimate": 0.978100381026817,
      "jobs": 12,
-     "on_time": 11
+     "on_time": 11,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3000
@@ -1453,7 +1537,8 @@
     "record": {
      "estimate": 0.9611793250321471,
      "jobs": 11,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1000
@@ -1469,7 +1554,8 @@
     "record": {
      "estimate": 0.9726152543637131,
      "jobs": 8,
-     "on_time": 5
+     "on_time": 5,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2750
@@ -1485,7 +1571,8 @@
     "record": {
      "estimate": 0.9681626421330888,
      "jobs": 7,
-     "on_time": 5
+     "on_time": 5,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2750
@@ -1501,7 +1588,8 @@
     "record": {
      "estimate": 0.964887723668564,
      "jobs": 12,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 5000
@@ -1517,7 +1605,8 @@
     "record": {
      "estimate": 0.9767713246120676,
      "jobs": 10,
-     "on_time": 9
+     "on_time": 9,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1150
@@ -1533,7 +1622,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 2600
@@ -1549,7 +1639,8 @@
     "record": {
      "estimate": 0.981130120985194,
      "jobs": 14,
-     "on_time": 13
+     "on_time": 13,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1000
@@ -1565,7 +1656,8 @@
     "record": {
      "estimate": 0.9777388434662663,
      "jobs": 14,
-     "on_time": 12
+     "on_time": 12,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3000
@@ -1581,7 +1673,8 @@
     "record": {
      "estimate": 0.974295355493717,
      "jobs": 4,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2950
@@ -1597,7 +1690,8 @@
     "record": {
      "estimate": 0.9621434463074615,
      "jobs": 14,
-     "on_time": 5
+     "on_time": 5,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1600
@@ -1613,7 +1707,8 @@
     "record": {
      "estimate": 0.9760800338879663,
      "jobs": 10,
-     "on_time": 8
+     "on_time": 8,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1350
@@ -1629,7 +1724,8 @@
     "record": {
      "estimate": 0.9642943462912199,
      "jobs": 4,
-     "on_time": 2
+     "on_time": 2,
+     "thin": false
     },
     "record_shared": null,
     "workers": 650
@@ -1645,7 +1741,8 @@
     "record": {
      "estimate": 0.9680719372548673,
      "jobs": 14,
-     "on_time": 11
+     "on_time": 11,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1050
@@ -1661,7 +1758,8 @@
     "record": {
      "estimate": 0.9759420010133426,
      "jobs": 5,
-     "on_time": 5
+     "on_time": 5,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1050
@@ -1677,7 +1775,8 @@
     "record": {
      "estimate": 0.9782593613549512,
      "jobs": 8,
-     "on_time": 8
+     "on_time": 8,
+     "thin": false
     },
     "record_shared": null,
     "workers": 4850
@@ -1693,7 +1792,8 @@
     "record": {
      "estimate": 0.9749071921692899,
      "jobs": 10,
-     "on_time": 9
+     "on_time": 9,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1550
@@ -1709,7 +1809,8 @@
     "record": {
      "estimate": 0.954299846723718,
      "jobs": 6,
-     "on_time": 5
+     "on_time": 5,
+     "thin": false
     },
     "record_shared": null,
     "workers": 4750
@@ -1725,7 +1826,8 @@
     "record": {
      "estimate": 0.9702239547377746,
      "jobs": 5,
-     "on_time": 4
+     "on_time": 4,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2400
@@ -1741,7 +1843,8 @@
     "record": {
      "estimate": 0.9720692505663456,
      "jobs": 2,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 1400
@@ -1757,7 +1860,8 @@
     "record": {
      "estimate": 0.9685543839604437,
      "jobs": 6,
-     "on_time": 5
+     "on_time": 5,
+     "thin": false
     },
     "record_shared": null,
     "workers": 800
@@ -1773,7 +1877,8 @@
     "record": {
      "estimate": 0.9784519029616173,
      "jobs": 11,
-     "on_time": 10
+     "on_time": 10,
+     "thin": false
     },
     "record_shared": null,
     "workers": 750
@@ -1789,7 +1894,8 @@
     "record": {
      "estimate": 0.9745113306934192,
      "jobs": 5,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 350
@@ -1805,7 +1911,8 @@
     "record": {
      "estimate": 0.9691718630138336,
      "jobs": 1,
-     "on_time": 0
+     "on_time": 0,
+     "thin": true
     },
     "record_shared": null,
     "workers": 3750
@@ -1821,7 +1928,8 @@
     "record": {
      "estimate": 0.9630808108531651,
      "jobs": 19,
-     "on_time": 17
+     "on_time": 17,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3450
@@ -1837,7 +1945,8 @@
     "record": {
      "estimate": 0.9646904767890537,
      "jobs": 6,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3000
@@ -1853,7 +1962,8 @@
     "record": {
      "estimate": 0.9757141571714418,
      "jobs": 4,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2250
@@ -1869,7 +1979,8 @@
     "record": {
      "estimate": 0.9731395131476039,
      "jobs": 9,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1900
@@ -1885,7 +1996,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 1250
@@ -1901,7 +2013,8 @@
     "record": {
      "estimate": 0.9483228863351606,
      "jobs": 3,
-     "on_time": 2
+     "on_time": 2,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1200
@@ -1917,7 +2030,8 @@
     "record": {
      "estimate": 0.9808062805639661,
      "jobs": 17,
-     "on_time": 16
+     "on_time": 16,
+     "thin": false
     },
     "record_shared": null,
     "workers": 900
@@ -1933,7 +2047,8 @@
     "record": {
      "estimate": 0.9788617807429283,
      "jobs": 14,
-     "on_time": 12
+     "on_time": 12,
+     "thin": false
     },
     "record_shared": null,
     "workers": 900
@@ -1949,7 +2064,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 750
@@ -1965,7 +2081,8 @@
     "record": {
      "estimate": 0.969272068432023,
      "jobs": 20,
-     "on_time": 12
+     "on_time": 12,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1600
@@ -1981,7 +2098,8 @@
     "record": {
      "estimate": 0.9740610586369224,
      "jobs": 3,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2100
@@ -1997,7 +2115,8 @@
     "record": {
      "estimate": 0.9801505299379273,
      "jobs": 20,
-     "on_time": 19
+     "on_time": 19,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1250
@@ -2013,7 +2132,8 @@
     "record": {
      "estimate": 0.9635279481827497,
      "jobs": 21,
-     "on_time": 19
+     "on_time": 19,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1050
@@ -2029,7 +2149,8 @@
     "record": {
      "estimate": 0.9691929525022323,
      "jobs": 5,
-     "on_time": 4
+     "on_time": 4,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1000
@@ -2045,7 +2166,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 700
@@ -2061,7 +2183,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 650
@@ -2077,7 +2200,8 @@
     "record": {
      "estimate": 0.974295355493717,
      "jobs": 4,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2800
@@ -2093,7 +2217,8 @@
     "record": {
      "estimate": 0.9707571566949135,
      "jobs": 13,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1250
@@ -2109,7 +2234,8 @@
     "record": {
      "estimate": 0.962076312154253,
      "jobs": 13,
-     "on_time": 12
+     "on_time": 12,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1000
@@ -2125,7 +2251,8 @@
     "record": {
      "estimate": 0.9763664737287692,
      "jobs": 12,
-     "on_time": 11
+     "on_time": 11,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2400
@@ -2141,7 +2268,8 @@
     "record": {
      "estimate": 0.9729897433972734,
      "jobs": 2,
-     "on_time": 2
+     "on_time": 2,
+     "thin": true
     },
     "record_shared": null,
     "workers": 1250
@@ -2157,7 +2285,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 1200
@@ -2173,7 +2302,8 @@
     "record": {
      "estimate": 0.9768147601816921,
      "jobs": 7,
-     "on_time": 6
+     "on_time": 6,
+     "thin": false
     },
     "record_shared": null,
     "workers": 950
@@ -2189,7 +2319,8 @@
     "record": {
      "estimate": 0.9635288627282634,
      "jobs": 1,
-     "on_time": 0
+     "on_time": 0,
+     "thin": true
     },
     "record_shared": null,
     "workers": 3350
@@ -2205,7 +2336,8 @@
     "record": {
      "estimate": 0.9792321004102328,
      "jobs": 15,
-     "on_time": 13
+     "on_time": 13,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1200
@@ -2221,7 +2353,8 @@
     "record": {
      "estimate": 0.9567558755504726,
      "jobs": 9,
-     "on_time": 8
+     "on_time": 8,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1150
@@ -2237,7 +2370,8 @@
     "record": {
      "estimate": 0.9723331080620302,
      "jobs": 8,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3350
@@ -2253,7 +2387,8 @@
     "record": {
      "estimate": 0.9672493427654795,
      "jobs": 21,
-     "on_time": 18
+     "on_time": 18,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2450
@@ -2269,7 +2404,8 @@
     "record": {
      "estimate": 0.9784491261309194,
      "jobs": 9,
-     "on_time": 8
+     "on_time": 8,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2450
@@ -2285,7 +2421,8 @@
     "record": {
      "estimate": 0.9512253803019302,
      "jobs": 18,
-     "on_time": 13
+     "on_time": 13,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1800
@@ -2301,7 +2438,8 @@
     "record": {
      "estimate": 0.9683276101331568,
      "jobs": 7,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 850
@@ -2317,7 +2455,8 @@
     "record": {
      "estimate": 0.9797903253770153,
      "jobs": 11,
-     "on_time": 8
+     "on_time": 8,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1950
@@ -2333,7 +2472,8 @@
     "record": {
      "estimate": 0.9732230198514673,
      "jobs": 6,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 750
@@ -2349,7 +2489,8 @@
     "record": {
      "estimate": 0.9783370067163044,
      "jobs": 6,
-     "on_time": 4
+     "on_time": 4,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1650
@@ -2365,7 +2506,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 1350
@@ -2381,7 +2523,8 @@
     "record": {
      "estimate": 0.9478608333080205,
      "jobs": 7,
-     "on_time": 4
+     "on_time": 4,
+     "thin": false
     },
     "record_shared": null,
     "workers": 600
@@ -2397,7 +2540,8 @@
     "record": {
      "estimate": 0.9757641877831592,
      "jobs": 16,
-     "on_time": 13
+     "on_time": 13,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2550
@@ -2413,7 +2557,8 @@
     "record": {
      "estimate": 0.9778384072206235,
      "jobs": 13,
-     "on_time": 12
+     "on_time": 12,
+     "thin": false
     },
     "record_shared": null,
     "workers": 850
@@ -2429,7 +2574,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 700
@@ -2445,7 +2591,8 @@
     "record": {
      "estimate": 0.9796331896796359,
      "jobs": 13,
-     "on_time": 12
+     "on_time": 12,
+     "thin": false
     },
     "record_shared": true,
     "workers": 700
@@ -2461,7 +2608,8 @@
     "record": {
      "estimate": 0.9702068150570285,
      "jobs": 4,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1700
@@ -2477,7 +2625,8 @@
     "record": {
      "estimate": 0.9514525354342407,
      "jobs": 8,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 800
@@ -2493,7 +2642,8 @@
     "record": {
      "estimate": 0.985359931705923,
      "jobs": 17,
-     "on_time": 13
+     "on_time": 13,
+     "thin": false
     },
     "record_shared": null,
     "workers": 700
@@ -2509,7 +2659,8 @@
     "record": {
      "estimate": 0.9775435096181445,
      "jobs": 7,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2700
@@ -2525,7 +2676,8 @@
     "record": {
      "estimate": 0.9580353747974255,
      "jobs": 4,
-     "on_time": 1
+     "on_time": 1,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2150
@@ -2541,7 +2693,8 @@
     "record": {
      "estimate": 0.9796851427900362,
      "jobs": 21,
-     "on_time": 17
+     "on_time": 17,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1500
@@ -2557,7 +2710,8 @@
     "record": {
      "estimate": 0.9640638960250271,
      "jobs": 24,
-     "on_time": 21
+     "on_time": 21,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1400
@@ -2573,7 +2727,8 @@
     "record": {
      "estimate": 0.9678903446962098,
      "jobs": 3,
-     "on_time": 1
+     "on_time": 1,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1300
@@ -2589,7 +2744,8 @@
     "record": {
      "estimate": 0.9644320197996878,
      "jobs": 19,
-     "on_time": 12
+     "on_time": 12,
+     "thin": false
     },
     "record_shared": null,
     "workers": 700
@@ -2605,7 +2761,8 @@
     "record": {
      "estimate": 0.9729897433972734,
      "jobs": 2,
-     "on_time": 2
+     "on_time": 2,
+     "thin": true
     },
     "record_shared": null,
     "workers": 950
@@ -2621,7 +2778,8 @@
     "record": {
      "estimate": 0.9801359774097854,
      "jobs": 11,
-     "on_time": 11
+     "on_time": 11,
+     "thin": false
     },
     "record_shared": null,
     "workers": 350
@@ -2637,7 +2795,8 @@
     "record": {
      "estimate": 0.9765511600931762,
      "jobs": 18,
-     "on_time": 15
+     "on_time": 15,
+     "thin": false
     },
     "record_shared": null,
     "workers": 3000
@@ -2653,7 +2812,8 @@
     "record": {
      "estimate": 0.9695561673592953,
      "jobs": 5,
-     "on_time": 2
+     "on_time": 2,
+     "thin": false
     },
     "record_shared": null,
     "workers": 500
@@ -2669,7 +2829,8 @@
     "record": {
      "estimate": 0.9803240780156058,
      "jobs": 15,
-     "on_time": 13
+     "on_time": 13,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1400
@@ -2685,7 +2846,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 550
@@ -2701,7 +2863,8 @@
     "record": {
      "estimate": 0.9750411801135545,
      "jobs": 4,
-     "on_time": 4
+     "on_time": 4,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2400
@@ -2717,7 +2880,8 @@
     "record": {
      "estimate": 0.9737073920847105,
      "jobs": 7,
-     "on_time": 5
+     "on_time": 5,
+     "thin": false
     },
     "record_shared": null,
     "workers": 850
@@ -2733,7 +2897,8 @@
     "record": {
      "estimate": 0.964794326386668,
      "jobs": 1,
-     "on_time": 0
+     "on_time": 0,
+     "thin": true
     },
     "record_shared": null,
     "workers": 750
@@ -2749,7 +2914,8 @@
     "record": {
      "estimate": 0.9766986204760989,
      "jobs": 14,
-     "on_time": 10
+     "on_time": 10,
+     "thin": false
     },
     "record_shared": null,
     "workers": 850
@@ -2765,7 +2931,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 850
@@ -2781,7 +2948,8 @@
     "record": {
      "estimate": 0.9728620821949535,
      "jobs": 21,
-     "on_time": 16
+     "on_time": 16,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1150
@@ -2797,7 +2965,8 @@
     "record": {
      "estimate": 0.9720650601391592,
      "jobs": 2,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 1000
@@ -2813,7 +2982,8 @@
     "record": {
      "estimate": 0.977515112495049,
      "jobs": 20,
-     "on_time": 16
+     "on_time": 16,
+     "thin": false
     },
     "record_shared": null,
     "workers": 500
@@ -2829,7 +2999,8 @@
     "record": {
      "estimate": 0.9664939790370526,
      "jobs": 10,
-     "on_time": 5
+     "on_time": 5,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1350
@@ -2845,7 +3016,8 @@
     "record": {
      "estimate": 0.9750411801135545,
      "jobs": 4,
-     "on_time": 4
+     "on_time": 4,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1100
@@ -2859,9 +3031,10 @@
     "proven": false,
     "qc_defect": 0.03655545077472752,
     "record": {
-     "estimate": 0.9705120724088101,
+     "estimate": null,
      "jobs": 0,
-     "on_time": 0
+     "on_time": 0,
+     "thin": false
     },
     "record_shared": null,
     "workers": 650
@@ -2877,7 +3050,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 1650
@@ -2893,7 +3067,8 @@
     "record": {
      "estimate": 0.9713082984583878,
      "jobs": 6,
-     "on_time": 5
+     "on_time": 5,
+     "thin": false
     },
     "record_shared": null,
     "workers": 800
@@ -2909,7 +3084,8 @@
     "record": {
      "estimate": 0.9775435096181445,
      "jobs": 7,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 700
@@ -2925,7 +3101,8 @@
     "record": {
      "estimate": 0.9782593613549512,
      "jobs": 8,
-     "on_time": 8
+     "on_time": 8,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1400
@@ -2941,7 +3118,8 @@
     "record": {
      "estimate": 0.9755742367911614,
      "jobs": 7,
-     "on_time": 6
+     "on_time": 6,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1000
@@ -2957,7 +3135,8 @@
     "record": {
      "estimate": 0.9716757793241386,
      "jobs": 5,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 800
@@ -2973,7 +3152,8 @@
     "record": {
      "estimate": 0.9704192502641701,
      "jobs": 13,
-     "on_time": 10
+     "on_time": 10,
+     "thin": false
     },
     "record_shared": null,
     "workers": 700
@@ -2989,7 +3169,8 @@
     "record": {
      "estimate": 0.9544323683669039,
      "jobs": 12,
-     "on_time": 5
+     "on_time": 5,
+     "thin": false
     },
     "record_shared": null,
     "workers": 400
@@ -3005,7 +3186,8 @@
     "record": {
      "estimate": 0.9806821453037567,
      "jobs": 14,
-     "on_time": 12
+     "on_time": 12,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2900
@@ -3021,7 +3203,8 @@
     "record": {
      "estimate": 0.9705598245298744,
      "jobs": 4,
-     "on_time": 2
+     "on_time": 2,
+     "thin": false
     },
     "record_shared": null,
     "workers": 2250
@@ -3037,7 +3220,8 @@
     "record": {
      "estimate": 0.9744444442156116,
      "jobs": 17,
-     "on_time": 12
+     "on_time": 12,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1300
@@ -3053,7 +3237,8 @@
     "record": {
      "estimate": 0.9729897433972734,
      "jobs": 2,
-     "on_time": 2
+     "on_time": 2,
+     "thin": true
     },
     "record_shared": null,
     "workers": 850
@@ -3069,7 +3254,8 @@
     "record": {
      "estimate": 0.9690148322340487,
      "jobs": 2,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 1250
@@ -3085,7 +3271,8 @@
     "record": {
      "estimate": 0.9767566258173788,
      "jobs": 4,
-     "on_time": 2
+     "on_time": 2,
+     "thin": false
     },
     "record_shared": null,
     "workers": 700
@@ -3101,7 +3288,8 @@
     "record": {
      "estimate": 0.979512768533783,
      "jobs": 11,
-     "on_time": 10
+     "on_time": 10,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1300
@@ -3117,7 +3305,8 @@
     "record": {
      "estimate": 0.9797263203602304,
      "jobs": 11,
-     "on_time": 10
+     "on_time": 10,
+     "thin": false
     },
     "record_shared": null,
     "workers": 850
@@ -3133,7 +3322,8 @@
     "record": {
      "estimate": 0.9554225877919037,
      "jobs": 15,
-     "on_time": 11
+     "on_time": 11,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1100
@@ -3149,7 +3339,8 @@
     "record": {
      "estimate": 0.9740610586369224,
      "jobs": 3,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 1000
@@ -3165,7 +3356,8 @@
     "record": {
      "estimate": 0.9742063160560299,
      "jobs": 4,
-     "on_time": 3
+     "on_time": 3,
+     "thin": false
     },
     "record_shared": null,
     "workers": 700
@@ -3181,7 +3373,8 @@
     "record": {
      "estimate": 0.9718127202459215,
      "jobs": 1,
-     "on_time": 1
+     "on_time": 1,
+     "thin": true
     },
     "record_shared": null,
     "workers": 200
@@ -3197,7 +3390,8 @@
     "record": {
      "estimate": 0.9759420010133426,
      "jobs": 5,
-     "on_time": 5
+     "on_time": 5,
+     "thin": false
     },
     "record_shared": null,
     "workers": 500
@@ -3213,7 +3407,8 @@
     "record": {
      "estimate": 0.9718646605435954,
      "jobs": 18,
-     "on_time": 15
+     "on_time": 15,
+     "thin": false
     },
     "record_shared": null,
     "workers": 350
@@ -3229,7 +3424,8 @@
     "record": {
      "estimate": 0.9765594962417937,
      "jobs": 9,
-     "on_time": 7
+     "on_time": 7,
+     "thin": false
     },
     "record_shared": null,
     "workers": 300
@@ -3245,7 +3441,8 @@
     "record": {
      "estimate": 0.9675786585276606,
      "jobs": 22,
-     "on_time": 21
+     "on_time": 21,
+     "thin": false
     },
     "record_shared": null,
     "workers": 550
@@ -3261,7 +3458,8 @@
     "record": {
      "estimate": 0.9763518847980666,
      "jobs": 21,
-     "on_time": 16
+     "on_time": 16,
+     "thin": false
     },
     "record_shared": null,
     "workers": 350
@@ -3277,7 +3475,8 @@
     "record": {
      "estimate": 0.9781309485517776,
      "jobs": 7,
-     "on_time": 6
+     "on_time": 6,
+     "thin": false
     },
     "record_shared": null,
     "workers": 500
@@ -3369,7 +3568,8 @@
   "record": {
    "estimate": 0.9790361491349069,
    "jobs": 18,
-   "on_time": 14
+   "on_time": 14,
+   "thin": false
   },
   "record_shared": true,
   "synthetic_history": {
@@ -3404,7 +3604,7 @@
    "name": null,
    "plan_id": null,
    "trial_until": null,
-   "workspace_id": "0bd346c59f4e5004ac3b7aa27aca57e0"
+   "workspace_id": "649e3aa0d37092cafd65a9d435825676"
   }
  },
  "GET /meta": {
@@ -3458,10 +3658,12 @@
     "explanation": "The factory experienced a delay because there was no electricity yesterday and their own backup generator was broken.",
     "fabric": null,
     "factory_id": "F1558",
-    "notes": [],
+    "notes": [
+     "The AI read this as the factory's side. A power cut, even with a broken generator, starts as unclear until there is more evidence."
+    ],
     "source": "cache",
-    "suggested": "factory",
-    "suggested_label": "the factory's side"
+    "suggested": "unclear",
+    "suggested_label": "unclear"
    }
   ]
  },
@@ -3509,6 +3711,7 @@
     "booked_kg": 204.0,
     "factory_id": "F0288",
     "last_day": null,
+    "note": "The delivery order says .1 kg a dozen for 4/6X, where the other styles say 1 kg. Followed as written it books 149 kg. Bunon did not follow it: it booked 204 kg at the usual rate. Confirm the rate with the buyer before buying fabric.",
     "received_kg": 0.0,
     "rolls": 0,
     "status": "not received",
@@ -3518,6 +3721,7 @@
     "booked_kg": 185.6,
     "factory_id": "F0288",
     "last_day": null,
+    "note": null,
     "received_kg": 0.0,
     "rolls": 0,
     "status": "not received",
@@ -3527,6 +3731,7 @@
     "booked_kg": 158.1,
     "factory_id": "F1558",
     "last_day": null,
+    "note": null,
     "received_kg": 0.0,
     "rolls": 0,
     "status": "not received",
@@ -3536,6 +3741,7 @@
     "booked_kg": 122.4,
     "factory_id": "F0288",
     "last_day": null,
+    "note": null,
     "received_kg": 0.0,
     "rolls": 0,
     "status": "not received",
@@ -3545,6 +3751,7 @@
     "booked_kg": 71.4,
     "factory_id": "F0288",
     "last_day": null,
+    "note": null,
     "received_kg": 0.0,
     "rolls": 0,
     "status": "not received",
@@ -3554,6 +3761,7 @@
     "booked_kg": 204.0,
     "factory_id": "F1558",
     "last_day": null,
+    "note": null,
     "received_kg": 0.0,
     "rolls": 0,
     "status": "not received",
@@ -3563,6 +3771,7 @@
     "booked_kg": 204.0,
     "factory_id": "F1558",
     "last_day": null,
+    "note": null,
     "received_kg": 0.0,
     "rolls": 0,
     "status": "not received",
@@ -3572,6 +3781,7 @@
     "booked_kg": 260.1,
     "factory_id": "F0288",
     "last_day": null,
+    "note": null,
     "received_kg": 0.0,
     "rolls": 0,
     "status": "not received",
@@ -3581,6 +3791,7 @@
     "booked_kg": 164.2,
     "factory_id": "F1558",
     "last_day": null,
+    "note": null,
     "received_kg": 0.0,
     "rolls": 0,
     "status": "not received",
@@ -3590,6 +3801,7 @@
     "booked_kg": 225.4,
     "factory_id": "F0288",
     "last_day": null,
+    "note": null,
     "received_kg": 0.0,
     "rolls": 0,
     "status": "not received",
@@ -6929,7 +7141,8 @@
     "record": {
      "estimate": 0.9767733679430384,
      "jobs": 6,
-     "on_time": 6
+     "on_time": 6,
+     "thin": false
     },
     "share": 0.6,
     "styles": [
@@ -6952,7 +7165,8 @@
     "record": {
      "estimate": 0.9790361491349069,
      "jobs": 18,
-     "on_time": 14
+     "on_time": 14,
+     "thin": false
     },
     "share": 0.4,
     "styles": [
@@ -8036,7 +8250,7 @@
     "quote": ".1 KG",
     "value": "0.1 kg/dzn"
    },
-   "note": "3 other styles (S02, S06, S07) book 4/6X at a median of 1 kg/dzn. At 0.1 kg/dzn the booking would be 10× too small if the others are right.",
+   "note": "3 other styles (S02, S06, S07) book 4/6X at a median of 1 kg/dzn. At 0.1 kg/dzn the booking would be 10× too small if the others are right. Bunon plans every style at 1 kg/dzn for 4/6X, not at this document's rate.",
    "right": {
     "label": "S02, 4/6X",
     "quote": "1 KG",
@@ -8095,7 +8309,7 @@
   }
  ],
  "POST /intake/documents@S01": {
-  "elapsed_s": 0.1,
+  "elapsed_s": 0.2,
   "fields": [
    {
     "kind": "text",
@@ -8180,7 +8394,7 @@
    }
   ],
   "issues": [],
-  "job_id": "3d3109de4411ccd4",
+  "job_id": "cfb89799627be0ba",
   "limit_s": 60.0,
   "message": null,
   "name": "S01.txt",
@@ -8645,7 +8859,7 @@
   }
  },
  "POST /intake/documents@S02": {
-  "elapsed_s": 0.1,
+  "elapsed_s": 0.2,
   "fields": [
    {
     "kind": "text",
@@ -8730,7 +8944,7 @@
    }
   ],
   "issues": [],
-  "job_id": "9f5a91df72b06121",
+  "job_id": "6d01d6953fef1510",
   "limit_s": 60.0,
   "message": null,
   "name": "S02.txt",
@@ -9280,7 +9494,7 @@
    }
   ],
   "issues": [],
-  "job_id": "1b80a94620c0fd8c",
+  "job_id": "1aecf8d3adbc583b",
   "limit_s": 60.0,
   "message": null,
   "name": "S06.txt",
@@ -9830,7 +10044,7 @@
    }
   ],
   "issues": [],
-  "job_id": "0ee4edba7e3c42db",
+  "job_id": "8cee098a57f43a72",
   "limit_s": 60.0,
   "message": null,
   "name": "S07.txt",

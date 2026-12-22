@@ -583,7 +583,9 @@ def _on_time(fid: str, shared: bool | None) -> M.OnTime:
     """The record a factory shares, and the model's estimate beside it."""
     jobs, k = ENGINE.records().get(fid, (0, 0))
     hidden = shared is False
-    return M.OnTime(jobs=None if hidden else jobs, on_time=None if hidden else k, estimate=ol.estimate(ENGINE.world, fid))
+    return M.OnTime(jobs=None if hidden else jobs, on_time=None if hidden else k,
+                    estimate=ol.estimate(ENGINE.world, fid) if jobs else None,   # no jobs: only the average of the others
+                    thin=not hidden and 0 < jobs < C.THIN_HISTORY_JOBS)
 
 
 @app.get("/orders/{order_id}/plan", response_model=M.PlanOut)

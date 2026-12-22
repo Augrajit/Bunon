@@ -621,3 +621,29 @@ def test_a_visitors_own_email_may_still_be_read_live(api, monkeypatch):
     assert asked == []
     v("post", "/intake/parse", json={"text": "Dear Sir, we need 9,100 pcs of a basic tee by 3 March 2027."})
     assert asked
+
+
+def test_marketplace_shows_no_estimate_without_a_record(api):
+    """D52, item 4: no past jobs reads "No record yet" with no percentage; thin records say so."""
+    v = Visitor(api)
+    fs = v("get", "/factories")["factories"]
+    none = [f for f in fs if f["record"]["jobs"] == 0]
+    assert "F0882" in {f["factory_id"] for f in none}
+    assert all(f["record"]["estimate"] is None and not f["record"]["thin"] for f in none)
+    seen = [f["record"] for f in fs if f["record"]["jobs"]]
+    assert seen and all(0 <= r["on_time"] <= r["jobs"] and r["estimate"] is not None for r in seen)
+    assert {r["jobs"] for r in seen if r["thin"]} <= {1, 2} and all(r["thin"] for r in seen if r["jobs"] < 3)
+    print(len(fs), len(none), sum(r["thin"] for r in seen))
+
+
+def test_the_fabric_page_says_s01s_rate_was_not_followed_and_the_cause_starts_unclear(api):
+    v = Visitor(api)
+    oid = v.confirm()
+    v.to_day12(oid)
+    rows = {r["style"]: r for r in v("get", f"/orders/{oid}/fabric")["rows"]}
+    assert "did not follow it" in rows["S01"]["note"] and rows["S06"]["note"] is None
+    assert rows["S01"]["booked_kg"] == rows["S06"]["booked_kg"] == 204.0
+    v("get", f"/orders/{oid}/updates")
+    d = v("get", f"/orders/{oid}/attribution")["delays"][0]
+    assert d["factory_id"] == "F1558" and d["suggested"] == "unclear" and d["decided"] is None
+    assert any("power cut" in x for x in d["notes"])

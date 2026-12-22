@@ -1810,6 +1810,11 @@ export interface components {
             factory_id: string;
             /** Last Day */
             last_day: number | null;
+            /**
+             * Note
+             * @description D52: the delivery order's own fabric rate was not followed, and why
+             */
+            note?: string | null;
             /** Received Kg */
             received_kg: number;
             /** Rolls */
@@ -2377,7 +2382,7 @@ export interface components {
         OnTime: {
             /**
              * Estimate
-             * @description Model estimate: ships within the plan's spare days (see estimate_note)
+             * @description Model estimate: ships within the plan's spare days (see estimate_note). None without past jobs: it would only be the other factories' average
              */
             estimate: number | null;
             /**
@@ -2390,6 +2395,11 @@ export interface components {
              * @description Of those, shipped on the promised date
              */
             on_time: number | null;
+            /**
+             * Thin
+             * @description Fewer than THIN_HISTORY_JOBS past jobs: the estimate is mostly the group average
+             */
+            thin: boolean;
         };
         /** OrderAnswerIn */
         OrderAnswerIn: {

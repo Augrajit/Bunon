@@ -291,7 +291,9 @@ class OnTime(_M):
     """D52: a factory's own record and the model's estimate, two different things shown apart on every page."""
     jobs: int | None = Field(description="Past jobs (synthetic history); None when the factory does not share its record")
     on_time: int | None = Field(description="Of those, shipped on the promised date")
-    estimate: float | None = Field(description="Model estimate: ships within the plan's spare days (see estimate_note)")
+    estimate: float | None = Field(description="Model estimate: ships within the plan's spare days (see estimate_note). "
+                                               "None without past jobs: it would only be the other factories' average")
+    thin: bool = Field(description="Fewer than THIN_HISTORY_JOBS past jobs: the estimate is mostly the group average")
 
 
 class WhyRow(_M):
@@ -1097,6 +1099,7 @@ class FabricRow(_M):
     rolls: int
     last_day: int | None
     status: str
+    note: str | None = Field(None, description="D52: the delivery order's own fabric rate was not followed, and why")
 
 
 class FabricOut(_M):

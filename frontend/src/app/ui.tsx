@@ -15,7 +15,7 @@ export const bdt = (v: number | null | undefined) => (v === null || v === undefi
 export const recordText = (r: S['OnTime']) => (r.jobs === null ? 'Record not shared' : r.jobs === 0 ? 'No record yet' : `${r.on_time} of ${r.jobs} on time`);
 export function RecordCell({r}: {r: S['OnTime']}) {
   return <><div>{recordText(r)}{!!r.jobs && <> <span className="badge">synthetic</span></>}</div>
-    {r.estimate !== null && <div className="note">Model estimate: {pct(r.estimate)}</div>}</>;
+    {r.estimate !== null && <div className="note">Model estimate: {pct(r.estimate)}{r.thin && ' (few jobs: mostly the average of all factories)'}</div>}</>;
 }
 export const dayDate = (iso: string) =>
   new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'});

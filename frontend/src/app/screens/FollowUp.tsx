@@ -87,7 +87,7 @@ function BeforeAfter({f, b}: {f: S['ForecastOut']; b: S['BeforeFloor']}) {
           <tr><td>Pieces finished</td><td className="r">{n(b.factory_count)}</td><td className="r"><b>{n(b.floor_count)}</b></td></tr>
           <tr><td>Pieces short by the ship-by date</td><td className="r">{n(b.order_shortfall)}</td><td className="r"><b>{n(f.order_shortfall)}</b></td></tr>
           <tr><td>Expected loss if you do nothing</td><td className="r">{bdt(b.loss?.do_nothing.total_bdt)}</td><td className="r"><b>{bdt(f.loss?.do_nothing.total_bdt)}</b></td></tr>
-          <tr><td>Best rescue you can decide alone</td><td className="r">{best(b.loss, b.order_shortfall)}</td><td className="r"><b>{best(f.loss, f.order_shortfall)}</b></td></tr>
+          <tr><td>Best rescue you can decide alone</td><td className="r wrap">{best(b.loss, b.order_shortfall)}</td><td className="r wrap"><b>{best(f.loss, f.order_shortfall)}</b></td></tr>
         </tbody>
       </table>
       <div className="body note">{text} Everything on this page now uses your count.</div>

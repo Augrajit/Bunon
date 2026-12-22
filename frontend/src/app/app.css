@@ -104,6 +104,8 @@ th, td { text-align: left; padding: 11px 18px; border-bottom: 1px solid var(--bo
 th { font-size: 14px; font-weight: 600; color: var(--muted); background: var(--head-row); }
 td.r, th.r { text-align: right; }
 td.r { white-space: nowrap; }
+td.wrap { white-space: normal; }
+td .badge { white-space: normal; }
 tr:last-child td { border-bottom: 0; }
 tr.disabled td { color: var(--muted); }
 tr.sel td { background: var(--accent-soft); }
@@ -152,6 +154,13 @@ footer { padding: 0 32px 28px; font-size: 14px; color: var(--muted); max-width: 
 .login.with-photo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 0; place-items: stretch; }
 .login .photo { background-size: cover; background-position: center; min-height: 100vh; }
 .login.with-photo .pane { display: grid; place-items: center; padding: 24px 32px; }
+/* a small laptop (1024 px, D52): side-by-side cards stack and the tables tighten, so none scrolls sideways */
+@media (max-width: 1200px) {
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .content, .steps { padding-left: 24px; padding-right: 24px; }
+  table { font-size: 15px; }
+  th, td { padding: 10px 12px; }
+}
 @media (max-width: 900px) {
   .login.with-photo { grid-template-columns: 1fr; }
   .login .photo { min-height: 220px; background-position: center 30%; }

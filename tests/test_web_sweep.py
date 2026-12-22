@@ -80,14 +80,20 @@ def server(tmp_path_factory):
         subprocess.run([npm, "--prefix", "frontend", "run", "build"], cwd=ROOT, check=True, capture_output=True)
     subprocess.run([sys.executable, "-m", "api.snapshot", "--if-stale", str(SNAPSHOT)], cwd=ROOT, check=True,
                    capture_output=True)
-    d = tmp_path_factory.mktemp("web")
+    yield from _serve(tmp_path_factory.mktemp("web"))
+
+
+def _serve(d: Path, network_off: bool = False):
     port = _free_port()
     env = {**os.environ, "BUNON_STORAGE": "local", "DATABASE_URL": "", "BUNON_STORE_DIR": str(d / "sessions"),
            "BUNON_CORE_DB": str(d / "core.db"), "BUNON_DECISIONS_DB": str(d / "decisions.db"),
            "BUNON_ENGINE_SNAPSHOT": str(SNAPSHOT), "BUNON_LLM_MODE": "offline", "PYTHONIOENCODING": "utf-8"}
     log = open(d / "server.log", "w", encoding="utf-8")
-    proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "api.serve:app", "--host", "127.0.0.1", "--port",
-                             str(port)], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+    cmd = ["-m", "uvicorn", "api.serve:app", "--host", "127.0.0.1", "--port", str(port)]
+    if network_off:   # live AI mode, a dummy key, and every outside connection refused and logged
+        env |= {"BUNON_LLM_MODE": "live", "GEMINI_API_KEY": "dummy", "BUNON_GEMINI_PAID": ""}
+        cmd = [str(ROOT / "tests" / "no_network_server.py"), str(port), str(d / "attempts.log")]
+    proc = subprocess.Popen([sys.executable, *cmd], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
     base = f"http://127.0.0.1:{port}"
     import httpx
     deadline = time.time() + 120
@@ -181,6 +187,8 @@ def test_web_default_demo_path(page):
     confirm_demo_order(page)
     see(page, "92.1%")
     see(page, "Decision memo")
+    for s in ("233,571", "Basic plan: ৳\u00a0459,502", "Basic plan: ৳\u00a01,618,480"):
+        see(page, s)
     m = main_text(page)
     assert "92.1%" in m and "1,765,173" in m and "16,800" in m, m[:600]
     assert "F0288" in m and "F1558" in m                                     # the memo names both factories
@@ -189,6 +197,7 @@ def test_web_default_demo_path(page):
     click(page, "Next: day 2, the factories reply")
     click(page, "Approve the split")
     see(page, "Fabric to the factories")
+    see(page, "Check S01's fabric rate.")                         # D52: not followed, and said so
     # D49: each factory confirms its order in its app before production; day 12 waits for both
     see(page, "Waiting for F0288 and F1558 to confirm the order.")
     expect(btn(page, "Next: day 12, the daily updates arrive")).to_be_disabled()
@@ -209,6 +218,7 @@ def test_web_default_demo_path(page):
     see(page, "Act today")
     see(page, "541,303")
     see(page, "cost about the same")
+    page.get_by_text("How this is worked out").first.click()        # D52: folded away
     for s in ("1,800 of 6,720 pieces done", "5,400", "64% of its daily", "95.5%", "Last day to rescue: today",
               "F1558 reports 1 day late", "Choose this rescue"):
         see(page, s)
@@ -216,6 +226,8 @@ def test_web_default_demo_path(page):
     click(page, "Post floor report")
     see(page, "F1558 is heading for 1,920 pieces short")
     see(page, "714,469")
+    for total in ("910,269", "588,112", "246,174"):               # D52: each card's total with the cancellation risk
+        see(page, f"Total with cancellation risk: ৳\u00a0{total}")
     see(page, "Counts differ at F1558 by 11%")
     role(page, "Merchandiser")
     row = page.get_by_role("row").filter(has_text="Move an unstarted style to another factory")
@@ -248,7 +260,10 @@ def test_web_factory_account_sees_only_its_request(page, browser, server):
     page.get_by_role("button", name="Use").first.click()         # fills the demo exporter's login
     page.locator("form").get_by_role("button", name="Log in").click()
     see(page, "exporter@demo.bunon.app")
+    see(page, re.compile("A new order from the buyer|Programme 1"))
+    page.evaluate("document.querySelector('main').dataset.before = '1'")
     click(page, "Reset demo")
+    expect(page.locator("main[data-before]")).to_have_count(0)   # the page is drawn afresh after the reset
     confirm_demo_order(page)
     click(page, "Approve the plan")
     click(page, "Approve and send the requests")
@@ -309,3 +324,159 @@ def test_web_phone_width_has_no_sideways_scroll(browser, server):
     widths["negotiation"] = pg.evaluate("document.documentElement.scrollWidth")
     ctx.close()
     assert all(w <= 376 for w in widths.values()), widths
+
+
+# --- D52: the network off, every click timed; and 1024 px ----------------------------------------------------------------
+
+SLOW_MS = 5_000      # a presenter should never wait longer than this for a click
+
+
+class Timed:
+    """Clicks and the time until the text that proves the answer is on screen."""
+
+    def __init__(self, page):
+        self.page, self.rows = page, []
+
+    def __call__(self, name: str, act, shows: str | re.Pattern) -> None:
+        t = time.perf_counter()
+        act()
+        see(self.page, shows)
+        self.rows.append((name, round((time.perf_counter() - t) * 1000)))
+
+
+def test_web_default_network_off_every_rescue_and_click_time(browser, server, tmp_path_factory):
+    """No click on the demo path needs the network: every rescue option at an ordinary and an unusual count, with the AI
+    in live mode and every outside connection refused and logged. Prints how long each click takes (run with -s)."""
+    if os.environ.get("BUNON_WEB_SWEEP_URL"):
+        pytest.skip("runs its own server with the network off")
+    d = tmp_path_factory.mktemp("offline")
+    run = _serve(d, network_off=True)
+    base = next(run)
+    outside: list[str] = []
+    rows: list[tuple[str, str, int]] = []
+    try:
+        for label, pieces, option in (("move", 1_600, "Move an unstarted style to another factory"),
+                                      ("overtime", 1_777, "Overtime at the same factory"),
+                                      ("ship short", 1_600, "Ship short on the date"),
+                                      ("ask the buyer", 1_600, "Renegotiate the date with the buyer")):
+            ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+            ctx.route(lambda u: not u.startswith((base, "data:", "blob:")),
+                      lambda r: (outside.append(r.request.url), r.abort()))
+            pg = ctx.new_page()
+            pg.set_default_timeout(WAIT)
+            pg.goto(base)
+            t = Timed(pg)
+            go = lambda name: (lambda: click(pg, name))  # noqa: E731
+            t("Enter as the exporter", go("Enter as the exporter"), "A new order from the buyer")
+            if label == "move":     # the whole path by hand once; the others start from the demo shortcut
+                expect(pg.get_by_role("textbox", name="Buyer email")).to_have_value(re.compile("16,800"))
+                t("Read the email", go("Read the email"), "What the email says")
+                t("Read all 10 delivery orders", go("Read all 10 demo delivery orders"), "Use these 10 styles for the order")
+                t("Confirm order", go("Confirm order"), "Recommendation.")          # the plan and its memo
+                t("Approve the plan", go("Approve the plan"), "Approve and send the requests")
+                t("Approve and send the requests", go("Approve and send the requests"), "Next: day 2, the factories reply")
+                t("Day 2: the replies", go("Next: day 2, the factories reply"), "Approve the split")
+                t("Approve the split", go("Approve the split"), "Fabric to the factories")
+                role(pg, "Factory owner")
+                for after in ("F1558", None):
+                    pg.get_by_role("region", name="Order to confirm").get_by_role("button", name="Confirm the order").click()
+                    if after:
+                        expect(pg.get_by_label("Factory", exact=True)).to_have_value(after)
+                see(pg, "You confirmed this order on day 2")
+                role(pg, "Merchandiser")
+                t("Day 12: the updates", go("Next: day 12, the daily updates arrive"), "F1558 is heading for 1,320 pieces short")
+            else:
+                t("Jump to day 12", go("Jump to day 12"), "F1558 is heading for 1,320 pieces short")
+            role(pg, "Floor representative")
+            pg.get_by_label("Pieces counted").fill(str(pieces))
+            t(f"Post a floor count of {pieces:,}", go("Post floor report"), f"{pieces:,} of 6,720 pieces done")
+            role(pg, "Production manager")
+            see(pg, "Suggested:")
+            pg.get_by_label(option).check()
+            chosen = "Approve the move plan" if label == "move" else "Messages to approve" if label == "overtime" else "Next: day 26"
+            t(f"Choose: {label}", go("Choose this rescue"), re.compile(chosen))
+            if label == "move":
+                t("Approve the move plan (drafts the message)", go("Approve the move plan"), "Messages to approve")
+            if label in ("move", "overtime"):
+                m = pg.get_by_role("region", name="Messages to approve")
+                expect(m).to_contain_text(re.compile("AI, cached answer|Written by code"))      # labelled as such
+                t(f"Approve and send ({label})", go("Approve and send"), re.compile("^Next: day 26"))
+            t("Day 26: the goods arrive", go("Next: day 26, the goods arrive for inspection"), "Receive and QC")
+            rows += [(label, *x) for x in t.rows]
+            ctx.close()
+    finally:
+        run.close()
+    print("\n" + "\n".join(f"{ms:>6} ms  {path:<14} {name}" for path, name, ms in rows))
+    tried = (d / "attempts.log").read_text(encoding="utf-8") if (d / "attempts.log").exists() else ""
+    assert tried == "" and outside == [], f"server tried: {tried!r}; the page tried: {outside}"
+    assert all(ms < SLOW_MS for *_, ms in rows), [x for x in rows if x[2] >= SLOW_MS]
+
+
+WIDE = """() => [...document.querySelectorAll('main, .card, .scroll-x, .tabline')]
+  .filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0)
+  .map((e) => `${e.getAttribute('aria-label') || e.className}: ${e.scrollWidth} > ${e.clientWidth}`)
+  .concat(document.documentElement.scrollWidth > innerWidth ? [`page ${document.documentElement.scrollWidth}`] : [])"""
+
+
+def test_web_default_no_table_scrolls_sideways_at_1024(browser, server):
+    ctx = browser.new_context(viewport={"width": 1024, "height": 768})
+    pg = ctx.new_page()
+    pg.set_default_timeout(WAIT)
+    pg.goto(server)
+    wide: dict[str, list[str]] = {}
+
+    def look(name: str, shows: str | re.Pattern):
+        see(pg, shows)
+        pg.wait_for_load_state("networkidle")
+        if found := pg.evaluate(WIDE):
+            wide[name] = found
+        text = pg.locator("body").inner_text()
+        assert not re.search(r"ashulia_savar|dhaka_city|\['RSC'", text), name
+
+    nav = lambda x: pg.get_by_role("navigation").first.get_by_role("button", name=x).click()  # noqa: E731
+    click(pg, "Enter as the exporter")
+    expect(pg.get_by_role("textbox", name="Buyer email")).to_have_value(re.compile("16,800"))
+    click(pg, "Read the email")
+    look("intake", "RSC, BSCI")
+    click(pg, "Read all 10 demo delivery orders")
+    look("intake, delivery orders", "Use these 10 styles for the order")
+    nav("Marketplace")
+    look("marketplace", "Ranked factories")
+    pg.get_by_role("button", name=re.compile("^Show all")).click()
+    look("marketplace, all rows", "No record yet")               # F0882: no past job, so no percentage
+    nav("Exporter")
+    look("intake again", "What the email says")                 # the reading is kept
+    click(pg, "Confirm order")
+    look("plan", "Recommendation.")
+    pg.get_by_text(re.compile("^Compare F1558")).click()
+    look("plan, comparison open", "Expected total*")
+    click(pg, "Jump to day 12")
+    look("day 12", "Suggested:")
+    role(pg, "Floor representative")
+    click(pg, "Post floor report")
+    look("day 12, floor count", "What your floor count changed at F1558")
+    for step, shows in (("Negotiation", "Day 2: replies and offers"), ("Fabric & handover", "Check S01's fabric rate.")):
+        pg.get_by_role("button", name=re.compile(step)).click()
+        look(step, shows)
+    nav("Show the maths")
+    look("maths", "Candidates (ranked)")
+    nav("Plans")
+    look("plans", "Demo, no payment taken")
+    nav("Factory")
+    look("factory", "The factory's app")
+    pg.get_by_role("button", name="বাংলা").click()
+    look("factory in Bangla", "কারখানার অ্যাপ")
+    nav("Exporter")
+    role(pg, "Production manager")
+    pg.get_by_role("button", name=re.compile("Follow-up")).click()
+    pg.get_by_label("Overtime at the same factory").check()
+    click(pg, "Choose this rescue")
+    look("messages", "Messages to approve")
+    click(pg, "Approve and send")
+    click(pg, "Next: day 26, the goods arrive for inspection")
+    role(pg, "Quality inspector")
+    look("gate QC", "Receive and QC")
+    click(pg, "Record QC")
+    look("record", re.compile("Initial plan approved"))
+    ctx.close()
+    assert not wide, "\n".join(f"{k}: {v}" for k, v in wide.items())

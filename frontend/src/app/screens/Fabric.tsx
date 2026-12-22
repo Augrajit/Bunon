@@ -1,6 +1,7 @@
 // Step 3, fabric & handover: the exporter supplies the fabric. The booking per style comes from the delivery orders;
 // fabric received is recorded from each challan (typed, or read from a photo and confirmed field by field, D43), and the
 // code compares it with the booking: short, above the booking, late, or at another factory. Nothing here is invented.
+import {Fragment} from 'react';
 import {api, type S} from '../api';
 import {Card, ErrorLine, Loaded, n, useAction, useApp, useLoad} from '../ui';
 import {PhotoReader} from './PhotoReader';
@@ -46,10 +47,11 @@ export function Fabric({order}: {order: S['OrderOut']}) {
               <thead><tr><th>Style</th><th>Factory</th><th className="r">Booked, kg</th><th className="r">Received, kg</th>
                 <th className="r hide-xs">Rolls</th><th>Status</th></tr></thead>
               <tbody>{f.rows.map((r) => (
-                <tr key={r.style}><td>{r.style}</td><td>{r.factory_id}</td><td className="r">{n(r.booked_kg)}</td>
+                <Fragment key={r.style}><tr className={r.note ? 'attention noted' : ''}><td>{r.style}</td><td>{r.factory_id}</td><td className="r">{n(r.booked_kg)}</td>
                   <td className="r">{r.received_kg ? r.received_kg.toLocaleString('en-US', {maximumFractionDigits: 1}) : '—'}</td>
                   <td className="r hide-xs">{r.rolls || '—'}</td>
                   <td className={r.status === 'received in full' ? 'okt' : r.status === 'not received' ? 'note' : 'warnt'}>{r.status}</td></tr>
+                  {r.note && <tr className="attention"><td colSpan={6}><b>Check {r.style}'s fabric rate.</b> {r.note}</td></tr>}</Fragment>
               ))}</tbody>
             </table>
             <div className="body note">{f.note} Needed by day {f.needed_by_day}. Fabric and trim prices are placeholders;

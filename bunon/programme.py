@@ -4,6 +4,9 @@ subcontracted. A style always goes whole to one factory (interview). Read from `
 from __future__ import annotations
 
 import json
+import re
+from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 from bunon import config as C
@@ -30,6 +33,40 @@ def fabric_kg_per_piece(style: StyleOrder) -> float:
         return C.FABRIC_KG_PER_TEE
     kg = sum(q * C.FABRIC_KG_PER_PIECE_BY_RANGE.get(r, C.FABRIC_KG_PER_TEE) for r, q in style.qty_by_range.items())
     return kg / sum(style.qty_by_range.values()) * (1 + C.FABRIC_WASTE_PCT)
+
+
+@dataclass(frozen=True)
+class DocFabric:
+    """What a demo delivery order itself says about fabric (code-parsed text, no AI)."""
+    rates: dict[str, str]        # size range -> kg per dozen, as written (".1", "1.40")
+    booking_kg: float            # the document's own booking, all colours
+
+
+_FABRIC_LINE = re.compile(r"TOP FABRIC\s+.+?\s(4/6X|7/16)\s+([\d.]+) KG\s+[\d.]+%\s+[\d.,]+ KG\s+([\d.,]+) KG")
+
+
+@lru_cache(maxsize=None)
+def document_fabric(style_id: str) -> DocFabric | None:
+    path = PROGRAMME_PATH.parent / f"{style_id}.txt"
+    if not re.fullmatch(r"S\d{2}", style_id) or not path.exists():
+        return None
+    rows = _FABRIC_LINE.findall(path.read_text(encoding="utf-8"))
+    return DocFabric({r: rate for r, rate, _ in rows}, sum(float(kg.replace(",", "")) for *_, kg in rows)) if rows else None
+
+
+def fabric_note(style: StyleOrder, booked_kg: float) -> str | None:
+    """D52: said on screen when a delivery order's own fabric rate is not the one Bunon books at. The booking uses one
+    standard rate per size range (config.FABRIC_KG_PER_PIECE_BY_RANGE), so a wrong rate on one document is not followed."""
+    doc = document_fabric(style.style_id)
+    if doc is None:
+        return None
+    odd = [(r, rate, C.FABRIC_KG_PER_PIECE_BY_RANGE[r] * 12) for r, rate in doc.rates.items()
+           if r in style.qty_by_range and abs(float(rate) - C.FABRIC_KG_PER_PIECE_BY_RANGE[r] * 12) > 0.005]
+    if not odd:
+        return None
+    says = "; ".join(f"{rate} kg a dozen for {r}, where the other styles say {std:g} kg" for r, rate, std in odd)
+    return (f"The delivery order says {says}. Followed as written it books {doc.booking_kg:,.0f} kg. Bunon did not follow it: it "
+            f"booked {booked_kg:,.0f} kg at the usual rate. Confirm the rate with the buyer before buying fabric.")
 
 
 def material_bdt_per_piece(style: StyleOrder) -> float:

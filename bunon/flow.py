@@ -788,7 +788,10 @@ def fabric_booking(engine: Engine, book: sv.OrderBook, oid: str) -> dict[str, tu
 
 def fabric_view(engine: Engine, book: sv.OrderBook, oid: str) -> list[dict]:
     """Fabric received against the booking, per style; needed by day 2, when production starts (loop.REPLY_DAY)."""
-    return book.fabric_status(oid, fabric_booking(engine, book, oid), lp.REPLY_DAY)
+    from bunon import programme as pg
+    by_style = {s.style_id: s for s in book.order(oid).styles}
+    return [{**r, "note": pg.fabric_note(by_style[r["style"]], r["booked_kg"])}
+            for r in book.fabric_status(oid, fabric_booking(engine, book, oid), lp.REPLY_DAY)]
 
 
 def photo_context(engine: Engine, book: sv.OrderBook, oid: str):

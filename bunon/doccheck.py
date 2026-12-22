@@ -155,7 +155,9 @@ def check_rates(docs: list[Doc]) -> list[Finding]:
                                    Side(f"{ref_style}, {rng}", f"{_fmt(ref_rate)} kg/dzn", ref_quote),
                                    f"{len(others)} other styles ({names}) book {rng} at a median of {_fmt(med)} kg/dzn. "
                                    f"At {_fmt(rate)} kg/dzn the booking would be {_fmt(round(max(rate, med) / min(rate, med), 1)) if rate else '—'}× "
-                                   f"{'too small' if rate < med else 'too large'} if the others are right."))
+                                   f"{'too small' if rate < med else 'too large'} if the others are right."
+                                   + (f" Bunon plans every style at {_fmt(C.FABRIC_KG_PER_PIECE_BY_RANGE[rng] * 12)} kg/dzn for {rng}, "
+                                      "not at this document's rate." if rng in C.FABRIC_KG_PER_PIECE_BY_RANGE else "")))
     return out
 
 

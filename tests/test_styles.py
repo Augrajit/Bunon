@@ -231,3 +231,17 @@ def test_programme_memo_templates_pass_their_own_checks():
     fs = ag.factsheet_for_replan(b.facts, rp)
     assert ag.memo_required(fs) == ["new.short_cost"]
     assert not ag.validate_memo(ag.template_memo("replan", fs), fs)
+
+
+def test_only_s01s_fabric_rate_is_not_followed_and_the_note_says_so():
+    """D52: Bunon's booking equals the delivery order's own for nine styles; S01's .1 kg a dozen is not followed."""
+    from bunon import programme as pg
+    for s in pg.load_styles():
+        booked = pg.fabric_kg_per_piece(s) * s.qty
+        doc, note = pg.document_fabric(s.style_id), pg.fabric_note(s, booked)
+        if s.style_id == "S01":
+            assert round(doc.booking_kg) == 149 and round(booked) == 204
+            assert ".1 kg a dozen for 4/6X" in note and "149 kg" in note and "204 kg" in note and "Confirm" in note
+        else:
+            assert abs(doc.booking_kg - booked) < 0.5 and note is None, s.style_id
+    assert pg.document_fabric("../S01") is None and pg.document_fabric("S99") is None

@@ -200,6 +200,7 @@ label.attention { padding-left: 8px; }
 
 /* D44: delivery orders read at intake */
 .scroll-x { overflow-x: auto; }
+tr.noted td { border-bottom: 0; }
 tr.attention td:first-child { border-left: 4px solid var(--warn); }
 details > summary { cursor: pointer; padding: 6px 0; }
 .finding-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }

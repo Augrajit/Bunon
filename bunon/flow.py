@@ -766,7 +766,7 @@ def ranked(b: sv.PlanBundle) -> list:
 
 def _split_point(engine: Engine, book: sv.OrderBook, oid: str):
     """The approved split (the plan the factories work to), or None before it is approved."""
-    res, _, _, _ = split(engine, book, oid, None)
+    res, _, _, _ = split(engine, book, oid, offline_copy(None))
     return res.recommended if res is not None and split_approved(book, oid) else None
 
 

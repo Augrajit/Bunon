@@ -39,10 +39,14 @@ function PlanCard({order, plan: p}: {order: S['OrderOut']; plan: S['PlanOut']}) 
   return (
     <>
       <div className="grid3">
-        <Metric k="Chance every factory ships on its date" v={pct(p.chance, 1)} s={`Naive plan (declared capacity, lowest price): ${pct(p.naive_chance, 1)}`} />
-        <Metric k="Pieces allocated" v={n(p.pieces)} s={p.buffer_pcs ? `+${n(p.buffer_pcs)} over-cut` : 'No over-cut needed'} />
-        <Metric k="Cash cost" v={bdt(p.cost_total_bdt)} s={p.short_cost_bdt !== null ? `Expected short pieces and rejects: ${bdt(p.short_cost_bdt)}` : undefined} />
+        <Metric k="Chance every factory ships on its date" v={pct(p.chance, 1)} s={`Basic plan: ${pct(p.naive_chance, 1)}`} />
+        {p.short_cost_bdt !== null
+          ? <Metric k="Expected short pieces and rejects" v={bdt(p.short_cost_bdt)} s={`Basic plan: ${bdt(p.naive_short_cost_bdt)}`} />
+          : <Metric k="Pieces allocated" v={n(p.pieces)} s={p.buffer_pcs ? `+${n(p.buffer_pcs)} over-cut` : 'No over-cut needed'} />}
+        <Metric k="Cash cost" v={bdt(p.cost_total_bdt)} s={`Basic plan: ${bdt(p.naive_cost_bdt)}`} />
       </div>
+      <p className="note num">Basic plan: the lowest prices at the capacity the factories declare. {p.short_cost_bdt !== null && <>{n(p.pieces)} pieces
+        allocated, {p.buffer_pcs ? `${n(p.buffer_pcs)} of them over-cut` : 'no over-cut needed'}.</>}</p>
       {!p.target_met && <Banner kind="warn">No plan reaches the {pct(p.target)} target; this is the most likely one.</Banner>}
       <div className="grid2">
         <Card title="The plan">

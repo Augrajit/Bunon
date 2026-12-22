@@ -143,6 +143,7 @@ h3 { font-size:1.08rem !important; font-weight:600 !important; color:var(--bn-te
 </style>
 """
 st.markdown(THEME_CSS, unsafe_allow_html=True)
+st.markdown("Older version, see [bunon.onrender.com](https://bunon.onrender.com)")
 
 
 # =============================================================================

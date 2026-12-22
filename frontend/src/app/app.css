@@ -61,7 +61,9 @@ input[type="number"] { width: 100%; }
 
 .main { min-width: 0; }
 .topbar { display: none; }
+.tabline { display: flex; align-items: end; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 4; background: var(--bg); }
 .tabs { display: flex; gap: 6px; padding: 16px 32px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.tabline .tabs { border-bottom: 0; }
 .tab { padding: 10px 14px; border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; font-size: 15px; color: var(--muted); background: none; cursor: pointer; }
 .tab[aria-selected="true"] { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600; margin-bottom: -1px; }
 .steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 18px 32px 0; max-width: 1240px; }
@@ -89,6 +91,8 @@ h1 { font-size: 34px; line-height: 1.2; margin: 0 0 10px; }
 .metric .k { font-size: 14px; color: var(--muted); }
 .metric .v { font-size: 28px; font-weight: 600; font-family: var(--head); }
 .metric .s { font-size: 14px; color: var(--muted); }
+.metric .total { font-size: 15px; font-weight: 600; margin: 2px 0 6px; }
+.how p { margin: 4px 0 10px; max-width: 100ch; }
 .note { font-size: 15px; color: var(--muted); }
 .flag { color: var(--bad); font-weight: 600; }
 .okt { color: var(--ok); font-weight: 600; }
@@ -160,9 +164,10 @@ footer { padding: 0 32px 28px; font-size: 14px; color: var(--muted); max-width: 
 .msg { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
 .msg.out { border-left: 4px solid var(--accent); }
 
-/* chat drawer */
-.chat { position: fixed; right: 16px; bottom: 16px; z-index: 5; }
-.chat .panel { width: min(440px, calc(100vw - 32px)); max-height: 75vh; overflow: auto; margin-bottom: 10px; }
+/* "Ask Bunon" sits in the order bar, so it never covers the page (D52); its panel opens under the bar */
+.chat { padding: 10px 32px 8px 0; flex: none; }
+.chat .primary { padding: 7px 14px; min-height: 40px; font-size: 15px; }
+.chat .panel { position: fixed; right: 16px; top: 64px; z-index: 5; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 80px); overflow: auto; box-shadow: 0 8px 30px rgb(0 0 0 / .18); }
 
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; }
@@ -172,6 +177,7 @@ footer { padding: 0 32px 28px; font-size: 14px; color: var(--muted); max-width: 
   .topbar .logo svg { height: 34px; }
   .topbar button { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 8px; min-width: 44px; min-height: 44px; }
   .tabs, .steps, .content, footer { padding-left: 16px; padding-right: 16px; }
+  .tabline { position: static; } .chat { padding-right: 16px; } .chat .panel { top: 72px; z-index: 11; }
   .steps { grid-template-columns: 1fr; }
   .step:not(.now) { display: none; }
   .step.now b::after { content: " of 6"; }

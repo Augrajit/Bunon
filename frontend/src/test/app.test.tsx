@@ -39,7 +39,10 @@ describe('the exporter steps', () => {
     enter('negotiation');
     expect(await screen.findByText('92.1%')).toBeTruthy();
     expect(screen.getByText('৳ 1,765,173')).toBeTruthy();
-    expect(screen.getByText(/Naive plan .*90\.0%/)).toBeTruthy();
+    expect(screen.getByText('Basic plan: 90.0%')).toBeTruthy();
+    expect(screen.getByText('৳ 233,571')).toBeTruthy();
+    expect(screen.getByText('Basic plan: ৳ 459,502')).toBeTruthy();
+    expect(screen.getByText('Basic plan: ৳ 1,618,480')).toBeTruthy();
     expect(await screen.findByText(/New entrant: F0882/)).toBeTruthy();
     expect(screen.getAllByText(/AI, cached answer|Written by code/).length).toBeGreaterThan(0);  // the memo's source
     fireEvent.click(screen.getByRole('button', {name: 'Approve the plan'}));

@@ -112,9 +112,24 @@ class Ctx:
         self.session, self.role, self.user = session, role, user
         self.book = sv.OrderBook(open_store(session))
 
+    @property
+    def demo(self) -> bool:
+        """A one-click visitor's workspace or a published demo account's: everything the demo shows."""
+        return self.user is None or _demo_workspace(self.session)
+
     def client(self) -> LLMClient:
+        """The AI client for an order's steps. D52: a demo workspace replays cached answers only, so no click on the
+        demo path waits for (or pays for) a live call; without a cached answer the code's template is used, labelled."""
+        return llm.offline_copy(self.live_client()) if self.demo else self.live_client()
+
+    def live_client(self) -> LLMClient:
+        """May call the AI live (BUNON_LLM_MODE=live): only for text a visitor brings, like their own buyer's email."""
         llm.set_visitor(self.session)  # per-visitor live-call cap (same thread as the call)
         return LLMClient()
+
+    def email_client(self, text: str) -> LLMClient:
+        demo_email = C.DEMO_EMAIL_PATH.read_text(encoding="utf-8")
+        return self.client() if text.split() == demo_email.split() else self.live_client()
 
     def need_role(self) -> str:
         if self.role is None:
@@ -123,6 +138,14 @@ class Ctx:
 
 
 _seen: dict[str, float] = {}
+_demo_ws: dict[str, bool] = {}   # a workspace never changes between demo and real
+
+
+def _demo_workspace(ws: str) -> bool:
+    if ws not in _demo_ws:
+        w = ac.workspace(ws)
+        _demo_ws[ws] = w is None or bool(w["is_demo"]) or w["kind"] == "visitor"
+    return _demo_ws[ws]
 
 
 def _touch(ws: str) -> None:
@@ -394,7 +417,7 @@ def _intake_out(intake) -> M.IntakeOut:
 
 @app.post("/intake/parse", response_model=M.IntakeOut)
 def intake_parse(body: M.Text, c: Ctx = Depends(ctx)):
-    return _intake_out(sv.read_email(body.text, c.client()))
+    return _intake_out(sv.read_email(body.text, c.email_client(body.text)))
 
 
 def _styles():
@@ -472,7 +495,7 @@ def read_document(body: M.DocIn, c: Ctx = Depends(ctx)):
     else:
         raise HTTPException(422, "send a demo delivery order's name, or pdf_base64")
     session = c.session
-    job = fl.read_document(ENGINE, session, name, text, demo, lambda: (llm.set_visitor(session), LLMClient())[1])
+    job = fl.read_document(ENGINE, session, name, text, demo, c.client if demo else c.live_client)
     return _doc_out(job)
 
 
@@ -520,7 +543,7 @@ def confirm_order(body: M.ConfirmIn, c: Ctx = Depends(ctx)):
     role = c.need_role()
     if body.own_capacity_qty >= body.total_qty:
         raise HTTPException(409, "your own capacity covers the order: nothing to subcontract")
-    intake = sv.read_email(body.email, c.client())
+    intake = sv.read_email(body.email, c.email_client(body.email))
     order = sv.order_from_intake(intake, body.total_qty, body.own_capacity_qty, date.fromisoformat(body.deadline),
                                  body.fob_usd_per_piece, body.late_penalty_pct_per_week, body.quality_aql,
                                  styles=_confirmed_styles(body.styles) if body.styles else (_styles() or None))
@@ -581,7 +604,9 @@ def plan(order_id: str, c: Ctx = Depends(ctx)):
         expected_short_pcs=r.expected_short_pcs if r and b.params.styles else None,
         expected_reject_pcs=r.expected_reject_pcs if r and b.params.styles else None,
         short_cost_bdt=op.quality_cost_bdt(r, b.params) if r and b.params.styles else None,
-        naive_chance=bl.risk.p_meet_qty if bl.risk else None, whole_styles=bool(b.params.styles),
+        naive_chance=bl.risk.p_meet_qty if bl.risk else None,
+        naive_cost_bdt=bl.plan.cost_total if bl.risk else None,
+        naive_short_cost_bdt=op.quality_cost_bdt(bl.risk, b.params) if bl.risk and b.params.styles else None, whole_styles=bool(b.params.styles),
         lines=[M.PlanLine(factory_id=ln.factory_id, district=by_id[ln.factory_id].district, styles=_styles_of(ln),
                           pieces=ln.qty, share=ln.share, cm_bdt_per_piece=ln.unit_price_bdt,
                           transit_days=by_id[ln.factory_id].transit_days,
@@ -768,7 +793,7 @@ def _follow_up(c: Ctx, order_id: str) -> fl.FollowUp:
 
 def _choice(x: ol.Choice | None) -> M.LossChoice | None:
     return None if x is None else M.LossChoice(kind=x.kind, title=x.title, total_bdt=x.total_bdt, risk_bdt=x.risk_bdt,
-                                               with_risk_bdt=x.with_risk)
+                                               with_risk_bdt=round(x.total_bdt) + round(x.risk_bdt))   # adds up as shown
 
 
 def _loss_out(x: ol.Losses | None) -> M.LossOut | None:

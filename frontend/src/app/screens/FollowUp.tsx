@@ -58,7 +58,12 @@ function Headline({f}: {f: S['ForecastOut']}) {
               <td className="r">{pct(x.output_ratio)}</td><td className="r">{n(x.projected)}</td><td className="r">{n(x.shortfall)}</td></tr>)}</tbody></table>
         </Card>
       )}
-      <p className="note num">{CHANCE_LABEL}: <b>{pct(f.chance_after, 1)}</b>{f.chance_after !== f.chance_before && <> (planned: {pct(f.chance_before, 1)})</>}. {f.chance_note}</p>
+      <details className="how note num">
+        <summary>How this is worked out</summary>
+        {f.loss && f.order_shortfall > 0 && <p>The cancellation risk is an assumption: {bdt(f.loss.cancel_loss_bdt)} lost if a late factory makes the buyer cancel the
+          order, times the chance of that. Options within {pct(f.loss.tie_pct)} of each other, risk included, are called about the same.</p>}
+        <p>{CHANCE_LABEL}: <b>{pct(f.chance_after, 1)}</b>{f.chance_after !== f.chance_before && <> (planned: {pct(f.chance_before, 1)})</>}. {f.chance_note}</p>
+      </details>
     </section>
   );
 }
@@ -90,6 +95,12 @@ function BeforeAfter({f, b}: {f: S['ForecastOut']; b: S['BeforeFloor']}) {
   );
 }
 
+// The cancellation risk is always beside its label "assumption", and the two add up on screen (the API's sum)
+function Risk({c}: {c: S['LossChoice']}) {
+  return <><div className="s">+ {bdt(c.risk_bdt)} cancellation risk (assumption)</div>
+    <div className="total">Total with cancellation risk: {bdt(c.with_risk_bdt)}</div></>;
+}
+
 const SHORT: Record<string, string> = {move: 'Move the unstarted styles', surge: 'Overtime', accept_shortfall: 'Do nothing'};
 
 // D52: the headline is the expected loss in taka: doing nothing against the rescues the exporter can decide alone. When
@@ -108,12 +119,12 @@ function LossHeadline({f, l}: {f: S['ForecastOut']; l: S['LossOut']}) {
       <div className="card"><div className="metric"><div className="k">If you do nothing: expected loss</div>
         <div className="v flag">{bdt(l.do_nothing.total_bdt)}</div>
         {l.normal_bdt !== null && <div className="s">About {bdt(l.normal_bdt)} is normal for this order even on target. The delay adds {bdt(l.delay_bdt)}.</div>}
-        <div className="s">+ {bdt(l.do_nothing.risk_bdt)} cancellation risk*</div></div></div>
+        <Risk c={l.do_nothing} /></div></div>
       <div className="card"><div className="metric"><div className="k">{open ? 'Rescues you can decide alone' : 'Cheapest rescue you can decide alone'}</div>
         {shown.length === 0 ? <><div className="v">None today</div><div className="s">See why under Rescue options.</div></> : (
           <>
             <div className="v okt">{lo === hi ? bdt(lo.total_bdt) : <>{bdt(lo.total_bdt)}–{n(hi.total_bdt)}</>}</div>
-            {shown.map((o) => <div key={o.kind} className="s">{SHORT[o.kind] ?? o.title}{lo !== hi && <>: {bdt(o.total_bdt)}</>}, + {bdt(o.risk_bdt)} cancellation risk*</div>)}
+            {shown.map((o) => <div key={o.kind}><div className="s">{SHORT[o.kind] ?? o.title}{lo !== hi && <>: {bdt(o.total_bdt)}</>}</div><Risk c={o} /></div>)}
             {l.verdict === 'same' && <div className="s"><b>{l.best.map((k) => SHORT[k]).join(' and ')} cost about the same</b> once that risk is included: your call.</div>}
             {l.verdict === 'depends' && <div className="s"><b>{SHORT[l.best[0]]} is lower without that risk, {SHORT[l.best[1]].toLowerCase()} with it</b>: your call.</div>}
           </>
@@ -121,9 +132,7 @@ function LossHeadline({f, l}: {f: S['ForecastOut']; l: S['LossOut']}) {
       <div className="card"><div className="metric"><div className="k">Ask the buyer for a new date</div>
         <div className="v">{l.buyer ? bdt(l.buyer.total_bdt) : '—'}</div>
         <div className="s"><b>Needs the buyer's agreement.</b> Any discount they ask for is not included.</div>
-        {l.buyer && <div className="s">+ {bdt(l.buyer.risk_bdt)} cancellation risk*</div>}</div></div>
-      <p className="note num wide-row">*Cancellation risk is an assumption: {bdt(l.cancel_loss_bdt)} lost if a late factory makes the buyer cancel the order,
-        times the chance of that. Options within {pct(l.tie_pct)} of each other, risk included, are called about the same.</p>
+        {l.buyer && <Risk c={l.buyer} />}</div></div>
     </div>
   );
 }
@@ -254,7 +263,7 @@ function Rescue({order, f}: {order: S['OrderOut']; f: S['ForecastOut']}) {
               <Card title="Rescue options">
                 <table>
                   <thead><tr><th aria-label="Choose" /><th>Option</th><th className="r hide-xs">Extra cash</th>
-                    <th className="r hide-sm">Short pieces</th><th className="r">Expected loss</th><th className="r hide-xs">Cancellation risk*</th>
+                    <th className="r hide-sm">Short pieces</th><th className="r">Expected loss</th><th className="r hide-xs">Cancellation risk (assumption)</th>
                     <th className="r hide-sm">Every factory ships on its date</th></tr></thead>
                   <tbody>{r.options.map((o) => (
                     <tr key={o.kind} className={!o.allowed ? 'disabled' : (chosen ? chosen.kind : sel) === o.kind ? 'sel' : ''}>
@@ -267,7 +276,7 @@ function Rescue({order, f}: {order: S['OrderOut']; f: S['ForecastOut']}) {
                       <td className="r hide-xs">{bdt(o.cancel_risk_bdt)}</td><td className="r hide-sm">{pct(o.chance, 1)}</td></tr>
                   ))}</tbody>
                 </table>
-                {r.cancel_loss_bdt && <div className="body note num">Expected loss = extra cash + short pieces and rejects, if the order ships. *Cancellation risk
+                {r.cancel_loss_bdt && <div className="body note num">Expected loss = extra cash + short pieces and rejects, if the order ships. The cancellation risk
                   is an assumption: {bdt(r.cancel_loss_bdt)} per cancelled order. The last column counts dates only, never the pieces short.</div>}
                 <div className="actions">
                   {!chosen && <button className="primary" type="button" disabled={act.busy || !can || !sel}

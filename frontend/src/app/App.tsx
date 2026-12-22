@@ -255,6 +255,7 @@ function Exporter() {
 
   return (
     <>
+      <div className="tabline">
       <div className="tabs" role="tablist" aria-label="Orders">
         {list.map((o, i) => (
           <button key={o.order_id} className="tab" role="tab" aria-selected={!showIntake && current?.order_id === o.order_id}
@@ -262,6 +263,8 @@ function Exporter() {
             Programme {i + 1} · {o.subcontract_qty.toLocaleString('en-US')} pcs</button>
         ))}
         <button className="tab" role="tab" aria-selected={showIntake} onClick={() => { setSelected('new'); setViewing(null); }}>+ New order</button>
+      </div>
+      {!showIntake && current && <Chat orderId={current.order_id} />}
       </div>
       <nav className="steps num" aria-label="Order steps">
         {STEPS.map((s, i) => {
@@ -285,7 +288,6 @@ function Exporter() {
             {step === 'follow_up' && <FollowUp order={current} />}
             {step === 'gate_qc' && <Qc order={current} />}
             {step === 'track_record' && <Record order={current} />}
-            <Chat orderId={current.order_id} />
           </>
         )}
       </main>

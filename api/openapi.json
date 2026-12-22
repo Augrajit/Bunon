@@ -2859,6 +2859,7 @@
       "type": "number"
      },
      "with_risk_bdt": {
+      "description": "total_bdt + risk_bdt, each rounded to a taka, so the screen adds up",
       "title": "With Risk Bdt",
       "type": "number"
      }
@@ -4235,6 +4236,30 @@
       ],
       "title": "Naive Chance"
      },
+     "naive_cost_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The basic plan's cash cost (declared capacity, lowest price)",
+      "title": "Naive Cost Bdt"
+     },
+     "naive_short_cost_bdt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The basic plan's expected short pieces and rejects",
+      "title": "Naive Short Cost Bdt"
+     },
      "pieces": {
       "title": "Pieces",
       "type": "integer"
@@ -4307,6 +4332,8 @@
      "expected_reject_pcs",
      "short_cost_bdt",
      "naive_chance",
+     "naive_cost_bdt",
+     "naive_short_cost_bdt",
      "whole_styles",
      "lines",
      "why",

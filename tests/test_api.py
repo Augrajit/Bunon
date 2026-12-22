@@ -558,3 +558,66 @@ def test_every_page_shows_the_same_record_and_estimate(walk):
     assert [w["factory_id"] for w in plan["why"]] == ["F1558"]
     hidden = [f["record"] for f in market["factories"] if f["record_shared"] is False]
     assert all(r["jobs"] is None and r["on_time"] is None for r in hidden)
+
+
+# --- D52: totals add up on screen, the basic plan beside ours, and no live AI call in a demo workspace ----------------
+
+def _all_live(monkeypatch):
+    """Live mode with a provider that fails the test if anything asks it."""
+    from bunon import llm
+    asked = []
+    monkeypatch.setenv(C.LLM_MODE_ENV, "live")
+
+    def refuse(self):
+        asked.append(self)
+        raise llm.LLMError("a live AI call was attempted")
+    monkeypatch.setattr(llm.LLMClient, "_provider_or_create", refuse)
+    monkeypatch.setattr(llm.LLMClient, "spend", lambda self: None)
+    return asked
+
+
+def test_plan_shows_the_basic_plans_cost_and_short_pieces(api):
+    v = Visitor(api)
+    p = v("get", f"/orders/{v.confirm()}/plan")
+    assert round(p["short_cost_bdt"]) == 233_571 and round(p["naive_short_cost_bdt"]) == 459_502
+    assert round(p["cost_total_bdt"]) == 1_765_173 and round(p["naive_cost_bdt"]) == 1_618_480
+
+
+@pytest.mark.parametrize("pieces,kind", [(1_777, "surge"), (2_000, "surge"), (1_600, "accept_shortfall"),
+                                         (1_600, "renegotiate_date"), (1_600, "move")])
+def test_no_live_ai_call_on_any_rescue_path(api, monkeypatch, pieces, kind):
+    asked = _all_live(monkeypatch)
+    v = Visitor(api)
+    oid = v.confirm()
+    v("get", f"/orders/{oid}/memo")
+    v.to_day12(oid)
+    v("post", f"/orders/{oid}/floor-report", FLOOR, json={"factory_id": "F1558", "pieces_done": pieces, "note": ""})
+    v("get", f"/orders/{oid}/warning")
+    v("get", f"/orders/{oid}/attribution")
+    loss = v("get", f"/orders/{oid}/forecast")["loss"]
+    for c in (loss["do_nothing"], loss["buyer"], *loss["own"]):
+        assert c["with_risk_bdt"] == round(c["total_bdt"]) + round(c["risk_bdt"])
+    if pieces == 1_600:
+        got = {c["kind"]: round(c["with_risk_bdt"]) for c in (loss["do_nothing"], loss["buyer"], *loss["own"])}
+        assert (got["accept_shortfall"], got["move"], got["renegotiate_date"]) == (910_269, 588_112, 246_174)
+    v("post", f"/orders/{oid}/rescue/choice", PM, json={"kind": kind})
+    if kind == "move":
+        v("post", f"/orders/{oid}/decisions", PM, json={"step": "rescue", "decision": "approved"})
+    msgs = v("get", f"/orders/{oid}/rescue/messages")["messages"]
+    assert all(m["source"] in ("cache", "template") and m["text"] for m in msgs)
+    assert bool(msgs) == (kind in ("surge", "move"))      # ship short and a new date need no message to a factory
+    if msgs:
+        v("post", f"/orders/{oid}/rescue/messages/send", PM)
+        v("get", f"/orders/{oid}/rescue/messages")
+    v("post", f"/orders/{oid}/advance", PM, json={"to": "qc"})
+    v("get", f"/orders/{oid}/qc")
+    assert asked == []
+
+
+def test_a_visitors_own_email_may_still_be_read_live(api, monkeypatch):
+    asked = _all_live(monkeypatch)
+    v = Visitor(api)
+    v("post", "/intake/parse", json={"text": api.get("/demo/email").json()["text"]})
+    assert asked == []
+    v("post", "/intake/parse", json={"text": "Dear Sir, we need 9,100 pcs of a basic tee by 3 March 2027."})
+    assert asked

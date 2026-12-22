@@ -343,6 +343,8 @@ class PlanOut(_M):
     expected_reject_pcs: float | None
     short_cost_bdt: float | None = Field(description="Expected cost of short pieces and rejects (lost FOB less salvage)")
     naive_chance: float | None
+    naive_cost_bdt: float | None = Field(description="The basic plan's cash cost (declared capacity, lowest price)")
+    naive_short_cost_bdt: float | None = Field(description="The basic plan's expected short pieces and rejects")
     whole_styles: bool
     lines: list[PlanLine]
     why: list[WhyFactory] = Field(description="D52: planned factories whose own record is below 90% on time")
@@ -550,7 +552,7 @@ class LossChoice(_M):
     title: str
     total_bdt: float = Field(description="Extra cash plus expected short pieces and rejects, if the order ships")
     risk_bdt: float = Field(description="Cancellation risk: (1 - chance) x cancel_loss_bdt (an assumption)")
-    with_risk_bdt: float
+    with_risk_bdt: float = Field(description="total_bdt + risk_bdt, each rounded to a taka, so the screen adds up")
 
 
 class LossOut(_M):

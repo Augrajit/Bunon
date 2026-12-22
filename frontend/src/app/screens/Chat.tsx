@@ -98,7 +98,7 @@ export function Chat({orderId}: {orderId: string}) {
           </div>
         </Card>
       )}
-      {!open && <button className="primary" type="button" onClick={() => setOpen(true)}><MessageSquare aria-hidden size={16} style={{verticalAlign: -3, marginRight: 8}} />Ask Bunon</button>}
+      <button className="primary" aria-expanded={open} type="button" onClick={() => setOpen(!open)}><MessageSquare aria-hidden size={16} style={{verticalAlign: -3, marginRight: 8}} />Ask Bunon</button>
     </div>
   );
 }

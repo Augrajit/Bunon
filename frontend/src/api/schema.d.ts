@@ -2172,7 +2172,10 @@ export interface components {
              * @description Extra cash plus expected short pieces and rejects, if the order ships
              */
             total_bdt: number;
-            /** With Risk Bdt */
+            /**
+             * With Risk Bdt
+             * @description total_bdt + risk_bdt, each rounded to a taka, so the screen adds up
+             */
             with_risk_bdt: number;
         };
         /**
@@ -2631,6 +2634,16 @@ export interface components {
             lines: components["schemas"]["PlanLine"][];
             /** Naive Chance */
             naive_chance: number | null;
+            /**
+             * Naive Cost Bdt
+             * @description The basic plan's cash cost (declared capacity, lowest price)
+             */
+            naive_cost_bdt: number | null;
+            /**
+             * Naive Short Cost Bdt
+             * @description The basic plan's expected short pieces and rejects
+             */
+            naive_short_cost_bdt: number | null;
             /** Pieces */
             pieces: number;
             /** Plan Id */

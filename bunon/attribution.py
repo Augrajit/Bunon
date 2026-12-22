@@ -59,6 +59,26 @@ def mentions_fabric(text: str | None) -> bool:
     return bool(text and FABRIC_WORDS.search(text))
 
 
+# --- D52: a power cut starts as "unclear" (code; the person still decides) --------------------------------------------
+# electricity, load shedding, generator, "current chilo na" (Banglish), "বিদ্যুৎ", "কারেন্ট" (Bangla)
+POWER_WORDS = re.compile(r"\b(electricity|load[ -]?shedding|gen[ea]rator|power (?:cuts?|failure|outage|supply)|no power|"
+                         r"bidd?yut|biddut|current (?:chilo|cilo|nai|nei|gese|gelo|ase|ashe|jay|chole))\b|"
+                         r"বিদ্যুৎ|কারেন্ট|লোডশেডিং|জেনারেটর", re.IGNORECASE)
+
+
+def mentions_power(text: str | None) -> bool:
+    return bool(text and POWER_WORDS.search(text))
+
+
+def apply_power_rule(category: str | None, notes: list[str], stated: str | None) -> tuple[str | None, list[str]]:
+    """A power cut is not the factory's doing by itself, and a broken generator does not settle whose side it was: the
+    suggestion starts as unclear. A recorded outage still makes it an outside event (the rule above)."""
+    if category != "factory" or not mentions_power(stated):
+        return category, notes
+    return "unclear", [*notes, "The AI read this as the factory's side. A power cut, even with a broken generator, starts as "
+                               "unclear until there is more evidence."]
+
+
 @dataclass(frozen=True)
 class FabricEvidence:
     """The factory says fabric came late: what the challans recorded on this order show."""

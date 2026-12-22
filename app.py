@@ -1650,7 +1650,7 @@ def section_attribution(oid: str) -> None:
                     (f", in its words: “{d.cause_quote}”" if d.cause_quote else ", with no reason given"))
         if res.category:
             ev = f" Evidence: {', '.join(i.split(':')[-1] for i in res.evidence_event_ids)}." if res.evidence_event_ids else ""
-            st.info(f"AI suggests: **{at.LABELS[res.category]}**." + ev + (f" {res.explanation}" if res.explanation
+            st.info(f"Suggested: **{at.LABELS[res.category]}**." + ev + (f" {res.explanation}" if res.explanation
                                                                             else ""))
         if fab is not None:
             st.caption(f"Fabric: the factory says “{fab.stated_quote}”. Planned handover: day {fab.needed_day}. "

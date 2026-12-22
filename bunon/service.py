@@ -334,6 +334,7 @@ def suggest_cause(delay, events: list, client=None, fabric=None):
     is checked against the challans: 'our side (exporter)' only if one shows the fabric late."""
     res = ag.suggest_attribution(delay, list(events), client)
     res.category, res.notes = at.apply_fabric_rule(res.category, res.notes, fabric)
+    res.category, res.notes = at.apply_power_rule(res.category, res.notes, delay.cause_quote or delay.update_text)
     return res
 
 

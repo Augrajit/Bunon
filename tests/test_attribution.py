@@ -234,3 +234,22 @@ def test_a_late_challan_shows_beside_the_delay_and_a_person_still_decides(tmp_pa
     finally:
         for k, val in old.items():
             os.environ.pop(k, None) if val is None else os.environ.__setitem__(k, val)
+
+
+# --- D52: a power cut starts as unclear ----------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("text,yes", [("Gotokal sara din current chilo na, generator o noshto chilo", True),
+                                      ("There was no electricity", True), ("Load-shedding all day", True),
+                                      ("সারাদিন বিদ্যুৎ ছিল না", True), ("our current order is late", False),
+                                      ("manpower short", False), ("Two operators left", False)])
+def test_a_power_cut_is_named_in_the_factorys_words(text, yes):
+    assert at.mentions_power(text) is yes
+
+
+def test_a_power_cut_is_never_suggested_as_the_factorys_side():
+    said = "Gotokal sara din current chilo na, generator o noshto chilo"
+    cat, notes = at.apply_power_rule("factory", [], said)
+    assert cat == "unclear" and "until there is more evidence" in notes[0]
+    assert at.apply_power_rule("outside_event", [], said) == ("outside_event", [])   # a recorded outage still counts
+    assert at.apply_power_rule("factory", [], "Two operators left") == ("factory", [])
+    assert at.apply_power_rule(None, [], said) == (None, [])

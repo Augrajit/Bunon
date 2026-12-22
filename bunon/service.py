@@ -846,9 +846,9 @@ class OrderBook:
         pieces above REPORT_MISMATCH_PCT (placeholder) of the larger count. Both are shown; nobody is overruled."""
         rows = [u for u in self.store.rows("progress_updates", order_id)
                 if u["parse_status"] != "from offer" and u["pieces_done_cum"] is not None]
-        latest = {(u["factory_id"], u["story_day"]): u["update_id"] for u in rows if u["reporter"] == "floor_rep"}
-        rows = [u for u in rows if u["reporter"] != "floor_rep"    # D52: a corrected count replaces the earlier one
-                or latest[(u["factory_id"], u["story_day"])] == u["update_id"]]
+        latest = {(u["factory_id"], u["story_day"]): i for i, u in enumerate(rows) if u["reporter"] == "floor_rep"}
+        rows = [u for i, u in enumerate(rows) if u["reporter"] != "floor_rep"   # D52: a corrected count replaces the
+                or latest[(u["factory_id"], u["story_day"])] == i]              # earlier one the same day
         out = []
         for u in rows:
             if u["reporter"] != "floor_rep":

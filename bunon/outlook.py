@@ -61,7 +61,9 @@ class Losses:
 
     @property
     def delay_bdt(self) -> float | None:
-        return None if self.normal_bdt is None else max(0.0, self.do_nothing.total_bdt - self.normal_bdt)
+        if self.normal_bdt is None:
+            return None
+        return float(max(0, round(self.do_nothing.total_bdt) - round(self.normal_bdt)))   # adds up as shown on screen
 
 
 def cancel_risk_bdt(chance: float | None, cancel_loss: float) -> float | None:

@@ -117,7 +117,10 @@ The login page has a "Continue as demo exporter" button; nothing typed there is 
 7. Attribution evidence is entered by hand. The automatic news check is roadmap only.
 8. Same-day forecast rows: `record_forecast` writes once per day and factory (D22). The drop rule reads only earlier days, so it is unaffected.
 9. **Backlog, not fixed (found 15 Dec 2026, D51):** after a factory falls behind, the engine treats its projected pieces as certain (`loop._certain`), so it can no longer be late in the simulation. The on-time chance can then show 100% while a factory is still thousands of pieces short. Example: on day 14, with both factories updated, the chance is 100% and F0288 is projected 3,840 of 10,080 pieces short. The short pieces appear only in the short-piece cost. Since D52 the day-12 screen leads with that cost and says the percentage counts dates only; the engine is unchanged. Whoever picks this up should decide how uncertain a projection is (a research question, not a tuning one), then re-pin the published numbers and re-warm the cache.
-10. **Waiting for the product owner (D52):** the standby quantity (10,080 instead of 15,300), a check of FACTORY_BANGLA.md by a Bangla speaker, and whether to regenerate the cached memo that still says "naive plan".
+10. **After the final (decided 24 Dec 2026, not before; both need live AI calls):**
+    - **The standby quantity (D52 item 6).** F2314 stays asked for 15,300 pieces, its full spare capacity, and the screen says why. Proposal: ask for 10,080 (F0288's whole load) and name the styles in the message. It changes `loop.sourcing_list` (engine) and needs the cached message and the reading of the reply refreshed. Measurements in SPEC D52.
+    - **The decision memo's wording.** The cached memo says "naive plan" where the cards say "Basic plan"; a line under it explains the term. Changing it means one regeneration.
+11. **Open:** a check of FACTORY_BANGLA.md by a Bangla speaker.
 
 **Privacy (real documents):**
 - **Where they live:** the real PDFs, the style-sheet OCR archive and the interview notes are only in the ignored `data/Documents/` on the developer's machine.

@@ -192,7 +192,11 @@ def test_web_default_demo_path(page):
     m = main_text(page)
     assert "92.1%" in m and "1,765,173" in m and "16,800" in m, m[:600]
     assert "F0288" in m and "F1558" in m                                     # the memo names both factories
+    see(page, "Naive plan = the basic plan on the cards above")
     click(page, "Approve the plan")
+    see(page, "Standby: asked for its full spare capacity, in case a planned factory says no")
+    expect(page.get_by_text("Standby: asked for its full")).to_have_count(1)
+    expect(page.get_by_role("row").filter(has_text="Standby: asked")).to_contain_text("15,300")
     click(page, "Approve and send the requests")
     click(page, "Next: day 2, the factories reply")
     click(page, "Approve the split")

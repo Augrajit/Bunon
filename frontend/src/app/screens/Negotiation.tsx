@@ -79,7 +79,8 @@ function PlanCard({order, plan: p}: {order: S['OrderOut']; plan: S['PlanOut']}) 
         </Card>
         <Card title="Decision memo" className="brief">
           <div className="body">
-            <Loaded q={memo} what="Writing the memo…">{(m) => <><Markdown text={m.markdown} /><Source source={m.source} /></>}</Loaded>
+            <Loaded q={memo} what="Writing the memo…">{(m) => <><Markdown text={m.markdown} /><Source source={m.source} />
+              <p className="note">Naive plan = the basic plan on the cards above</p></>}</Loaded>
           </div>
         </Card>
       </div>
@@ -137,7 +138,8 @@ function Round({order}: {order: S['OrderOut']}) {
             <table>
               <thead><tr><th>Factory</th><th className="r">Asked for</th><th className="hide-xs">Finish by</th><th>Message</th><th className="hide-sm">Written by</th><th>Status</th></tr></thead>
               <tbody>{r.drafts.map((d) => (
-                <tr key={d.factory_id}><td>{d.factory_id}{d.record_shared === false && <div className="note">record not shared</div>}</td>
+                <tr key={d.factory_id}><td>{d.factory_id}{d.record_shared === false && <div className="note">record not shared</div>}
+                    {d.standby && <div className="note">Standby: asked for its full spare capacity, in case a planned factory says no</div>}</td>
                   <td className="r">{n(d.qty)}</td><td className="hide-xs">{d.finish_by}</td>
                   <td className="note">{d.text}</td><td className="hide-sm">{d.written_by === 'llm' ? 'AI (checked)' : 'template'}</td>
                   <td>{d.sent ? 'sent' : 'draft'}</td></tr>

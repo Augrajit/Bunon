@@ -405,6 +405,7 @@ class Draft(_M):
     written_by: Literal["llm", "template"]
     sent: bool
     record_shared: bool | None
+    standby: bool = Field(description="Outside the plan: asked in case a planned factory says no")
 
 
 class RoundOut(_M):

@@ -1459,6 +1459,11 @@
       "title": "Sent",
       "type": "boolean"
      },
+     "standby": {
+      "description": "Outside the plan: asked in case a planned factory says no",
+      "title": "Standby",
+      "type": "boolean"
+     },
      "text": {
       "title": "Text",
       "type": "string"
@@ -1480,7 +1485,8 @@
      "text",
      "written_by",
      "sent",
-     "record_shared"
+     "record_shared",
+     "standby"
     ],
     "title": "Draft",
     "type": "object"

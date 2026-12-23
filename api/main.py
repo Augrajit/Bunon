@@ -729,7 +729,8 @@ def sourcing_round(order_id: str, c: Ctx = Depends(ctx)):
     drafts = c.book.draft_round(oid, b, fl.personas(),
                                 c.client() if not c.book.store.rows("sourcing_rounds", oid) else None)
     reqs = c.book.requests(oid)
-    return M.RoundOut(drafts=[M.Draft(factory_id=m["factory_id"], qty=reqs[m["factory_id"]]["qty"],
+    planned = {ln.factory_id for ln in b.rec.plan.lines}
+    return M.RoundOut(drafts=[M.Draft(standby=m["factory_id"] not in planned, factory_id=m["factory_id"], qty=reqs[m["factory_id"]]["qty"],
                                       finish_by=reqs[m["factory_id"]]["finish_by"], language=m["language"],
                                       text=m["text"], written_by="llm" if m["draft_of"] == "llm" else "template",
                                       sent=m["sent_day"] is not None,

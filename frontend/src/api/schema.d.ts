@@ -1719,6 +1719,11 @@ export interface components {
             record_shared: boolean | null;
             /** Sent */
             sent: boolean;
+            /**
+             * Standby
+             * @description Outside the plan: asked in case a planned factory says no
+             */
+            standby: boolean;
             /** Text */
             text: string;
             /**

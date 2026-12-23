@@ -3606,7 +3606,7 @@
    "name": null,
    "plan_id": null,
    "trial_until": null,
-   "workspace_id": "447217504e4fd0fc9b31bf2c28afc7d8"
+   "workspace_id": "bced3bd59a94201a29f2c0e4f7ad7e59"
   }
  },
  "GET /meta": {
@@ -7599,6 +7599,7 @@
     "qty": 10080,
     "record_shared": true,
     "sent": false,
+    "standby": false,
     "text": "Dear partner, could you please let us know if your factory can handle our kids t-shirt programme for styles S01, S02, S04, S05, S08 and S10, totaling 10,080 pcs? Each style must be completed by one facility. We will supply the fabric. Production needs to be fully finished by 22 Jan 2027. Kindly confirm your availability and quote your rate per piece.",
     "written_by": "llm"
    },
@@ -7609,6 +7610,7 @@
     "qty": 6720,
     "record_shared": true,
     "sent": false,
+    "standby": false,
     "text": "Salam bhai. Amader kids T-shirt programme er styles S03, S06, S07 and S09 baniye dite parben? Total 6,720 pcs kaj hobe ebong protiti style ekta factory thekei complete korte hobe. Fabric amra supply korbo. Kajti aboshshoi 22 Jan 2027 er modhye sesh korte hobe. Apni ki eta korte parben? Parle please apnar per piece rate ta amake janaben.",
     "written_by": "llm"
    },
@@ -7619,6 +7621,7 @@
     "qty": 15300,
     "record_shared": true,
     "sent": false,
+    "standby": true,
     "text": "Dear partner, we have a new subcontract order for a basic crew-neck T-shirt. We need you to make 15,300 pcs with fabric supplied by us. Could you please confirm if you can take this volume and complete production by 22 Jan 2027? Also, kindly let us know your best rate per piece. Thank you.",
     "written_by": "llm"
    }
@@ -8396,7 +8399,7 @@
    }
   ],
   "issues": [],
-  "job_id": "2d3d657e83bd09b8",
+  "job_id": "170c076fb092116a",
   "limit_s": 60.0,
   "message": null,
   "name": "S01.txt",
@@ -8946,7 +8949,7 @@
    }
   ],
   "issues": [],
-  "job_id": "c7c83053f9a18a28",
+  "job_id": "86fe8d3472fc8f0d",
   "limit_s": 60.0,
   "message": null,
   "name": "S02.txt",
@@ -9496,7 +9499,7 @@
    }
   ],
   "issues": [],
-  "job_id": "d89e0b5682616bee",
+  "job_id": "88d52ecc3403ffb8",
   "limit_s": 60.0,
   "message": null,
   "name": "S06.txt",
@@ -10046,7 +10049,7 @@
    }
   ],
   "issues": [],
-  "job_id": "ff9cd2e458df580e",
+  "job_id": "7888caf1cf9ab4a1",
   "limit_s": 60.0,
   "message": null,
   "name": "S07.txt",

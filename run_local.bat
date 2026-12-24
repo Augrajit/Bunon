@@ -56,6 +56,8 @@ if not errorlevel 1 (
   echo Port %PORT% is already in use. Close what uses it, or set BUNON_PORT to another port.
   goto :fail
 )
+rem The first Ask Bunon example, once, so it answers at once
+start "" /b python tools\warm_ask.py http://127.0.0.1:%PORT%
 if not "%BUNON_NO_BROWSER%"=="1" start "" /b python tools\open_when_ready.py %URL%
 echo.
 echo Bunon is starting at %URL%   (Ctrl+C to stop)

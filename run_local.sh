@@ -42,5 +42,6 @@ PYEOF
 if [ "${BUNON_NO_BROWSER:-}" != "1" ]; then
   "$PY" tools/open_when_ready.py "$URL" >/dev/null 2>&1 &
 fi
+"$PY" tools/warm_ask.py "http://127.0.0.1:$PORT" &      # the first Ask Bunon example, once, so it answers at once
 printf '\nBunon is starting at %s   (Ctrl+C to stop)\n\n' "$URL"
 exec "$PY" -m uvicorn api.serve:app --host 127.0.0.1 --port "$PORT"

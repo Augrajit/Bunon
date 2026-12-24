@@ -94,6 +94,8 @@ def main() -> None:
     go("get", f"/orders/{oid}/qc")
     snaps["GET /orders@gate_qc"] = go("get", "/orders")
     go("post", f"/orders/{oid}/qc", "Quality inspector", json={"rows": snaps["GET /orders/{id}/qc"]["prefill"]})
+    from api.main import WHATIF_EXAMPLES
+    go("post", f"/orders/{oid}/ask", "Merchandiser", key="POST /orders/{id}/ask", json={"question": WHATIF_EXAMPLES[0]})   # D53
     for p in ("record", "ratings", "timeline", "maths"):
         go("get", f"/orders/{oid}/{p}")
     snaps["GET /orders@track_record"] = go("get", "/orders")

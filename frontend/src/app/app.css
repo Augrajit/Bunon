@@ -183,7 +183,7 @@ footer { padding: 0 32px 28px; font-size: 14px; color: var(--muted); max-width: 
 /* "Ask Bunon" sits in the order bar, so it never covers the page (D52); its panel opens under the bar */
 .chat { padding: 10px 32px 8px 0; flex: none; }
 .chat .primary { padding: 7px 14px; min-height: 40px; font-size: 15px; }
-.chat .panel { position: fixed; right: 16px; top: 64px; z-index: 5; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 80px); overflow: auto; box-shadow: 0 8px 30px rgb(0 0 0 / .18); }
+.chat .panel { position: fixed; right: 16px; top: 64px; z-index: 5; width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 80px); overflow: auto; box-shadow: 0 8px 30px rgb(0 0 0 / .18); }
 
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; }
@@ -209,6 +209,26 @@ footer { padding: 0 32px 28px; font-size: 14px; color: var(--muted); max-width: 
 @media (prefers-reduced-motion: no-preference) { .progress span { transition: width 400ms ease-out; } }
 .steplist { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
 .steplist .now { font-weight: 600; }
+/* D53: Ask Bunon on a projector: the question, the agent's steps and the answer */
+.answer { font-size: 19px; line-height: 1.45; scroll-margin-top: 70px; }
+.answer > b { font-size: 21px; }
+.answer > :last-child:not(details) { font-size: 16px; }
+.agent { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 16px; background: var(--head-row); }
+.agent summary { font-size: 19px; font-weight: 600; cursor: pointer; }
+.agent ol { margin: 10px 0 0; padding-left: 26px; display: grid; gap: 12px; }
+.agent li { font-size: 20px; }
+.agent code { font-size: 16px; color: var(--muted); }
+.agent dl { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.agent dl > div { display: flex; gap: 8px; }
+.agent dt { color: var(--muted); } .agent dt::after { content: ":"; }
+.agent dd { margin: 0; font-weight: 600; }
+/* D53: the story so far, after the demo shortcut */
+.story { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 12px 18px 14px; }
+.story h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; } .story h2 .note { font-weight: 400; margin-left: 8px; }
+.story ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1.8fr 1.1fr 1.1fr; gap: 18px; font-size: 16px; }
+.story li { border-top: 3px solid var(--accent); padding-top: 6px; }
+@media (max-width: 1200px) { .story ol { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .story ol { grid-template-columns: 1fr; } }
 
 /* photo reading (D43): fields the AI was unsure of, or that a check flagged */
 .attention { border-left: 4px solid var(--warn); background: var(--warn-soft); }

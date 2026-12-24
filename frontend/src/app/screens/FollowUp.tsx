@@ -4,7 +4,7 @@
 import {useState} from 'react';
 import {PhotoReader} from './PhotoReader';
 import {api, type S} from '../api';
-import {Banner, bdt, bold, Card, ErrorLine, Loaded, n, pct, Simulated, Source, useAction, useApp, useLoad, dayDate} from '../ui';
+import {Banner, bdt, bold, Card, ErrorLine, Loaded, n, pct, Simulated, Source, tidy, useAction, useApp, useLoad, dayDate} from '../ui';
 
 // D52: the level comes from the pieces short and the days left to act (the API), never from the percentage
 const LEVEL: Record<string, string> = {'act today': 'bad', 'act soon': 'watch', 'behind target': 'watch', watch: 'watch', 'on track': 'ok'};
@@ -20,6 +20,7 @@ export function FollowUp({order}: {order: S['OrderOut']}) {
   const updates = useLoad(() => api.updates(id), [id]);
   return (
     <>
+      <StorySoFar id={id} />
       <Loaded q={forecast} what="Reading today's updates and re-forecasting the order…">
         {(f) => <Headline f={f} />}
       </Loaded>
@@ -31,6 +32,35 @@ export function FollowUp({order}: {order: S['OrderOut']}) {
       {forecast.data && <Rescue order={order} f={forecast.data} />}
       {forecast.data && <Attribution id={id} />}
     </>
+  );
+}
+
+// D53: after "Jump to day 12" only: what the shortcut went through, from the order's own timeline, replies and updates.
+// Nothing here is written for the strip; a step missing from the timeline is not shown.
+function StorySoFar({id}: {id: string}) {
+  const timeline = useLoad(() => api.timeline(id), [id]);
+  const offers = useLoad(() => api.offers(id), [id]);
+  const updates = useLoad(() => api.updates(id), [id]);
+  const ev = timeline.data;
+  if (!ev || !offers.data || !updates.data || !ev.some((e) => e.kind === 'demo_shortcut')) return null;
+  const last = (kind: string, starts = '') => ev.filter((e) => e.kind === kind && e.summary.startsWith(starts)).pop();
+  const sent = last('requests_sent'), replied = last('offer_reply_received'), split = last('plan_approved', 'Split from offers');
+  const up = updates.data.updates[0];
+  const reply = offers.data.offers.find((o) => o.factory_id === up?.factory_id);
+  const val = (k: string) => up?.fields.find((x) => x.name === k && x.status === 'ok')?.value ?? null;
+  const done = val('pieces_done'), late = val('delay_days');
+  return (
+    <section className="story" aria-label="Story so far">
+      <h2>Story so far <span className="note">from this order's timeline; the factories are simulated</span></h2>
+      <ol>
+        {sent && <li><b>Day {sent.day}: requests sent</b><div>{sent.summary}</div></li>}
+        {replied && <li><b>Day {replied.day}: the factories reply</b>
+          {reply && <div>{reply.factory_id}: <span className="quote">“{reply.text}”</span></div>}</li>}
+        {split && <li><b>Day {split.day}: split approved</b><div>{tidy(split.summary.replace(/^.*?\((.*)\)$/, '$1').replace(/, P [\d.]+/, ''))}</div></li>}
+        {up && <li><b>Day {up.day}: daily update</b><div>{up.factory_id}: {done !== null && <>{n(Number(done))} pieces done</>}
+          {done !== null && late !== null && ', '}{late !== null && <>{late} {late === '1' ? 'day' : 'days'} late</>}{done === null && late === null && 'see Today\'s reports'}</div></li>}
+      </ol>
+    </section>
   );
 }
 

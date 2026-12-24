@@ -4,11 +4,12 @@
 import {readdirSync, readFileSync, existsSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {describe, expect, it} from 'vitest';
-import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import App from '../app/App';
 import {forgetSession} from '../app/api';
 import {texts} from '../app/factoryText';
 import {mock} from './setup';
+import fixtures from './api_fixtures.json';
 
 function enter(stage: typeof mock.stage) {
   forgetSession();
@@ -134,6 +135,39 @@ describe('the other views', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Show the maths'}));
     expect(await screen.findByText("Bunon's plan")).toBeTruthy();
     expect(screen.getAllByText('92.1%').length).toBeGreaterThan(0);
+  });
+});
+
+describe('D53: Ask Bunon and the story so far', () => {
+  it('shows the agent\'s steps open, with each tool\'s inputs in words and the cached label', async () => {
+    enter('follow_up');
+    fireEvent.click(await screen.findByRole('button', {name: 'Ask Bunon'}));
+    fireEvent.click(screen.getByRole('button', {name: /Ashulia stoppage/}));
+    const head = await screen.findByText('What the agent did: 2 engine calls');
+    const box = head.closest('details')!;
+    expect(box.open).toBe(true);
+    expect(box.textContent).toMatch(/Simulating a disruption run_simulationAreaAshulia\/SavarSeverityhigh/);
+    expect(box.textContent).toMatch(/Solving a new plan solve_plan.*Days7/);
+    expect(document.querySelector('.answer')!.textContent).toMatch(/cached answer/);
+    expect(document.body.textContent).not.toMatch(/ashulia_savar/);
+  });
+
+  it('tells the story from the timeline, the reply and the update, after the shortcut only', async () => {
+    const F = fixtures as unknown as Record<string, unknown>;
+    enter('follow_up');
+    await screen.findByText(/F1558 is heading for/);
+    expect(screen.queryByText(/Story so far/)).toBeNull();          // by hand: no strip
+    cleanup();
+    mock.overrides.push({match: /\/timeline$/, status: 200, times: Infinity, body: [
+      {day: 0, date: '2027-01-03', kind: 'demo_shortcut', summary: 'Demo shortcut used', role: 'Merchandiser', source: 'platform'},
+      ...(F['GET /orders/{id}/timeline'] as unknown[])]});
+    enter('follow_up');
+    const strip = await screen.findByRole('region', {name: 'Story so far'});
+    const items = [...strip.querySelectorAll('li')].map((x) => x.textContent);
+    expect(items[0]).toMatch(/^Day 0: requests sent3 requests approved and sent/);
+    expect(items[1]).toMatch(/^Day 2: the factories replyF1558: “Assalamualaikum bhai\. Order dekhsi/);
+    expect(items[2]).toMatch(/^Day 2: split approved2 factories, 16,800 pcs, 1,765,173 BDT$/);
+    expect(items[3]).toBe('Day 12: daily updateF1558: 1,800 pieces done, 1 day late');
   });
 });
 

@@ -1093,3 +1093,12 @@ Reproduced and checked with a local server on Neon's test branch in `bunon_test_
 **Numbers unchanged:** 714,469 / 228,192 / 582,686 / 172,914 / 92.1% / 90.0% / 459,502 / 233,571. The MCP server's fields and numbers are unchanged.
 
 **Tests:** API tests for each item; no live AI on any rescue path; the browser sweep adds the whole path with the network off in live mode (every outside connection refused and logged: none was tried; each click timed) and every page at 1024 px.
+
+### D53: 25 Dec 2026: three display changes for the final (branch `demo-display`)
+
+No engine, data or number change.
+1. **Ask Bunon shows its steps.** "What the agent did" is open by default and sized for a projector: each engine call with its inputs in words (area, severity, days, limits, factories left out). The panel is wider and a new answer scrolls into view. The "cached" label stays.
+2. **"Story so far"** on the day-12 page, only after "Jump to day 12": requests sent, the reply of the factory that sent the update (quoted), the approved split, the daily update. Built from the order's timeline, offers and updates; a step not in the timeline is not shown.
+3. **`tools/warm_ask.py`:** `run_local.sh` and `run_local.bat` ask the first example once at start, in a visitor's own workspace. The saved demo results already held the three examples, so this confirms it and covers a missing or old file.
+
+**Tests:** front-end tests for both displays; the network-off browser test asks the first example on every path and times it; `tests/test_warm_ask.py`.

@@ -391,6 +391,20 @@ def test_web_default_network_off_every_rescue_and_click_time(browser, server, tm
                 t("Day 12: the updates", go("Next: day 12, the daily updates arrive"), "F1558 is heading for 1,320 pieces short")
             else:
                 t("Jump to day 12", go("Jump to day 12"), "F1558 is heading for 1,320 pieces short")
+            story = pg.get_by_role("region", name="Story so far")          # D53: after the shortcut only
+            if label == "move":
+                expect(story).to_have_count(0)
+            else:
+                expect(story.get_by_role("listitem")).to_have_count(4)
+                for s in ("3 requests approved and sent", "Order dekhsi, kono problem nai", "split approved", "1,800 pieces done, 1 day late"):
+                    expect(story).to_contain_text(s)
+            t("Open Ask Bunon", go("Ask Bunon"), "Examples (fixed questions")
+            t("Ask the first example", lambda: pg.get_by_role("button", name=re.compile("^If the Ashulia")).click(),
+              "What the agent did: 2 engine calls")
+            expect(pg.locator(".agent")).to_have_attribute("open", "")
+            expect(pg.locator(".agent")).to_contain_text("Ashulia/Savar")
+            expect(pg.locator(".answer")).to_contain_text("AI, cached answer")
+            click(pg, "Close")
             role(pg, "Floor representative")
             pg.get_by_label("Pieces counted").fill(str(pieces))
             t(f"Post a floor count of {pieces:,}", go("Post floor report"), f"{pieces:,} of 6,720 pieces done")

@@ -3606,7 +3606,7 @@
    "name": null,
    "plan_id": null,
    "trial_until": null,
-   "workspace_id": "bced3bd59a94201a29f2c0e4f7ad7e59"
+   "workspace_id": "82a6e0cbf509ab9b6cdfbd221246fd3a"
   }
  },
  "GET /meta": {
@@ -8399,7 +8399,7 @@
    }
   ],
   "issues": [],
-  "job_id": "170c076fb092116a",
+  "job_id": "27f87f3dc58a9cd4",
   "limit_s": 60.0,
   "message": null,
   "name": "S01.txt",
@@ -8949,7 +8949,7 @@
    }
   ],
   "issues": [],
-  "job_id": "86fe8d3472fc8f0d",
+  "job_id": "cbac5e9d70c8bf31",
   "limit_s": 60.0,
   "message": null,
   "name": "S02.txt",
@@ -9499,7 +9499,7 @@
    }
   ],
   "issues": [],
-  "job_id": "88d52ecc3403ffb8",
+  "job_id": "a4a07b864b919a45",
   "limit_s": 60.0,
   "message": null,
   "name": "S06.txt",
@@ -10049,7 +10049,7 @@
    }
   ],
   "issues": [],
-  "job_id": "7888caf1cf9ab4a1",
+  "job_id": "4df58cd04140df4d",
   "limit_s": 60.0,
   "message": null,
   "name": "S07.txt",
@@ -10608,6 +10608,121 @@
   "styles": 10,
   "subcontract_qty": 16800,
   "total_qty": 16800
+ },
+ "POST /orders/{id}/ask": {
+  "answer": {
+   "answer_markdown": "We simulated the disruption on **F1558** (ashulia_savar), which drops our delivery probability to 0%. We then solved a new subcontracting plan, replacing the affected unit with **F1819** to achieve a success rate of 91.8%. A human decides and nothing is sent automatically, using synthetic data.",
+   "calls": [
+    {
+     "args": {
+      "area": "ashulia_savar",
+      "severity": "high"
+     },
+     "error": "",
+     "facts": {
+      "c1.affected": "F1558",
+      "c1.delay_days": "7 days",
+      "c1.event_days": "7 days",
+      "c1.n_affected": "1",
+      "c1.output_share": "65%",
+      "c1.p_change": "-92.1 percentage points",
+      "c1.p_meet": "0%"
+     },
+     "name": "run_simulation",
+     "ok": true
+    },
+    {
+     "args": {
+      "shock_area": "ashulia_savar",
+      "shock_duration_days": 7,
+      "shock_severity": "high"
+     },
+     "error": "",
+     "facts": {
+      "c2.buffer_pct": "0%",
+      "c2.cost_delta": "-8,771 BDT",
+      "c2.cost_total": "1,756,403 BDT",
+      "c2.event_days": "7 days",
+      "c2.factories": "F0288, F1819",
+      "c2.n_factories": "2",
+      "c2.p_meet": "91.8%",
+      "c2.shock": "ashulia_savar (high)",
+      "c2.target_met": "yes"
+     },
+     "name": "solve_plan",
+     "ok": true
+    }
+   ],
+   "examples": [
+    "If the Ashulia stoppage turns severe, what happens to our plan, and what should we do?",
+    "Should we stop using F2184 and keep any district under 50%? Compare that with the current plan.",
+    "If a nationwide hartal lasts 2 days, can any plan still reach our target?"
+   ],
+   "source": "cache"
+  },
+  "elapsed_s": 6.7,
+  "job_id": "060506fe6ce09e7a",
+  "limit_s": 60.0,
+  "message": null,
+  "question": "If the Ashulia stoppage turns severe, what happens to our plan, and what should we do?",
+  "status": "done",
+  "steps": [
+   {
+    "args": {},
+    "done": true,
+    "kind": "prepare",
+    "name": "plans",
+    "ok": true
+   },
+   {
+    "args": {
+     "step": 1
+    },
+    "done": false,
+    "kind": "model",
+    "name": "thinking",
+    "ok": true
+   },
+   {
+    "args": {
+     "area": "ashulia_savar",
+     "severity": "high"
+    },
+    "done": true,
+    "kind": "tool",
+    "name": "run_simulation",
+    "ok": true
+   },
+   {
+    "args": {
+     "step": 2
+    },
+    "done": false,
+    "kind": "model",
+    "name": "thinking",
+    "ok": true
+   },
+   {
+    "args": {
+     "shock_area": "ashulia_savar",
+     "shock_duration_days": 7,
+     "shock_severity": "high"
+    },
+    "done": true,
+    "kind": "tool",
+    "name": "solve_plan",
+    "ok": true
+   },
+   {
+    "args": {
+     "step": 3
+    },
+    "done": false,
+    "kind": "model",
+    "name": "thinking",
+    "ok": true
+   }
+  ]
  },
  "POST /session": {
   "roles": {

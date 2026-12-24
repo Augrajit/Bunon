@@ -32,3 +32,10 @@ design/reference/
 
 # Build-time engine snapshot (api/snapshot.py)
 data/engine_snapshot.pkl
+
+# The demo video (video/make_video.py): the outputs, never the script
+video/*.mp4
+video/*.wav
+video/*.mp3
+video/frames/
+video/my_voice/

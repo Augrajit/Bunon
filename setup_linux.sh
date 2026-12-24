@@ -5,6 +5,7 @@
 # Safe to run again: it keeps what is already there. It never uses sudo and installs nothing outside this folder.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
+unset PYTHONPATH      # other software (ROS, for example) puts its own Python packages here; Bunon uses only its .venv
 export BUNON_STORAGE=local BUNON_LLM_MODE=offline
 PY=.venv/bin/python
 NODE_VERSION=v22.24.0          # used only if the laptop has no suitable Node.js; unpacked into .venv/node
